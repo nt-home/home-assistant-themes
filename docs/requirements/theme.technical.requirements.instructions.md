@@ -1,0 +1,890 @@
+# Technical Requirements — Home Assistant Theme
+
+| Field                   | Value                                                       |
+| ----------------------- | ----------------------------------------------------------- |
+| Document version        | 0.1 (draft)                                                 |
+| Date                    | 2026-12-08                                                  |
+| Owner                   | Project owner of the home-assistant-theme repository        |
+| Status                  | Draft for review                                            |
+| Security classification | Public (open-source, no personal or confidential data)      |
+| Target platform         | Home Assistant Core 2026.12 (released 2026-12-02) and later |
+
+Evidence IDs such as E05 refer to the References section. Requirement IDs follow the pattern TR-AREA-nn. Assumptions are quoted lines starting with Assumption and are consolidated in the Appendices. This document is not legal advice; the licensing, accessibility and trademark statements need legal review before release.
+
+## Overview
+
+The project delivers one or more Home Assistant themes that restyle every user-facing surface of the Home Assistant frontend, not only dashboards, and that track the current Home Assistant theme specification. The technical foundation is a source-of-truth token set, a deterministic generator, an automated verification pipeline and a HACS-compatible release, so that the visual result stays correct as Home Assistant ships a new frontend every month.
+
+### Purpose and Alignment
+
+The project exists so that a Home Assistant user can switch the entire interface (dashboards, sidebar, header, settings panels, dialogs, forms, energy, history, map, code editors, charts and browser chrome) to a coherent, accessible look by selecting one theme. Home Assistant defines themes as named maps of CSS custom properties under `frontend: themes:`, with optional `light` and `dark` sub-maps under a `modes` key (E01). The frontend adds the `--` prefix to every key and sets the variables on the page (E05). Technical choices therefore have to guarantee correct YAML, complete variable coverage and measurable accessibility.
+
+| Business objective                          | User need                                                  | Technical choice family                                                                        | Requirement area |
+| ------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------- |
+| Full-interface theming, not only dashboards | One consistent look on every screen                        | Surface coverage manifest mapped to variables and visual tests                                 | TR-COV           |
+| Always current with Home Assistant          | Theme keeps working after monthly upgrades                 | Compatibility matrix against stable and beta releases, drift detection against frontend source | TR-CMP           |
+| Easy install and trust                      | Install from HACS or by copying one file                   | HACS theme layout, tagged releases, attested artefacts                                         | TR-REL, TR-SEC   |
+| Readable and usable for everyone            | Sufficient contrast, visible focus, no colour-only meaning | WCAG 2.2 AA gates in CI, optional high-contrast variant                                        | TR-A11Y          |
+| Low maintenance                             | Few hand-edited values, no regressions                     | Token files plus generator, committed generated output                                         | TR-GEN           |
+| Privacy by default                          | Theme never contacts third parties                         | Value allow-list that forbids remote URLs, no JavaScript                                       | TR-SEC           |
+
+**Security classification.** The application is a public, open-source artefact consisting of static YAML, documentation and test tooling. It processes no personal data and holds no secrets at runtime. The data classification is Public. The protection level that follows is integrity and availability of the published release (no tampering, no malicious value injection), plus protection of the maintainers' accounts and CI secrets. Confidentiality controls apply only to the repository's own credentials.
+
+> Assumption A01: The project's working name is "Home Assistant Theme" and the first deliverable is a single theme family with light and dark modes. The final theme name and visual identity are not yet decided.
+
+### Technical Hypothesis
+
+**Problem.** Home Assistant exposes hundreds of undocumented or partially documented variables. The official page documents only `primary-color`, `accent-color`, the `state-*` patterns and three panel backgrounds, and warns that other variables in `color.globals.ts` may change between releases (E01). Over the last year the frontend introduced semantic design tokens and removed or neutralised many older variables (E08). A hand-maintained YAML file therefore tends to cover only dashboards and to break silently after upgrades.
+
+**Approach.** Keep design intent in a small set of tokens, generate the final theme YAML deterministically, and verify the output against three independent oracles: the Home Assistant frontend source (variable names), WCAG 2.2 maths (contrast) and a real Home Assistant instance rendered in a browser (visual and accessibility results). Larger community themes already follow the template-and-generate pattern and commit the generated file (E26, E27).
+
+**Rationale.** Home Assistant resolves a theme in layers: default theme variables, then the theme's top-level variables, then the selected mode's variables (E01). Colour palettes derive automatically from `primary-color` unless the theme defines its own `ha-color-primary-*` keys (E05). A generator can exploit both rules on purpose, and a validator can prove that every required variable is present.
+
+**How each challenge is overcome.**
+
+- Incomplete coverage is addressed by a surface coverage manifest (TR-COV-01) that fails CI when a surface has no variable or no screenshot test.
+- Upgrade drift is addressed by a monthly compatibility job that compares the manifest with `src/resources/theme` in the frontend repository (E04) and runs the visual suite on the beta release.
+- Accessibility regressions are addressed by computed contrast checks on every foreground and background pair plus axe-core scans of rendered pages (E14, E16).
+- Supply-chain risk is addressed by pinned dependencies, read-only workflow tokens and attested releases (E17, E19).
+
+**What will be validated.** The assumptions below are validated in the first implementation iteration.
+
+> Assumption A02: The mapping of variables to surfaces in Appendix tables is derived from variable names and release notes, not from a trace of component source. Task TR-COV-02 confirms every mapping by inspection and by rendered tests.
+
+> Assumption A03: Home Assistant's profile "Auto" theme choice and the exact variables read by the Android and iOS companion apps could not be confirmed from source and are validated empirically. A later source audit established that the login, onboarding and authorisation pages do not load user themes and that the neon map style cannot be themed.
+
+## System Architecture
+
+The system is a build-and-verify pipeline that turns design tokens into a Home Assistant theme file, plus the distribution and runtime path through HACS and the user's Home Assistant instance.
+
+### High-Level Architecture
+
+**Pattern.** A static generation pipeline with a verification gate (pipes-and-filters). Inputs are declarative token files. The generator is pure and deterministic. Validators are independent read-only filters. The only runtime artefact is a YAML file that Home Assistant already knows how to load, so no runtime component is added to the user's system.
+
+```mermaid
+flowchart TD
+    subgraph CONTRIB["Contributor zone - untrusted input"]
+        TOK["Token source files"]
+        MAN["Surface coverage manifest"]
+    end
+    subgraph BUILD["Build zone - CI with read-only token"]
+        GEN["Theme generator"]
+        VAL["Static validators<br/>yamllint, value allow-list, variable check"]
+        CON["Contrast checker<br/>WCAG 2.2"]
+        VIS["Visual and accessibility harness<br/>Playwright and axe-core"]
+    end
+    subgraph REL["Release zone - protected tag and attestation"]
+        PKG["Release packager"]
+        GH["GitHub release and attestation"]
+    end
+    subgraph USER["User zone - Home Assistant instance"]
+        HACS["HACS or manual copy"]
+        HA["Home Assistant frontend integration"]
+        FE["Browser frontend"]
+    end
+    TOK --> GEN
+    MAN --> VAL
+    GEN --> VAL
+    VAL --> CON
+    CON --> VIS
+    VIS --> PKG
+    PKG --> GH
+    GH --> HACS
+    HACS --> HA
+    HA --> FE
+```
+
+The diagram shows contributor input flowing through generation and three verification gates into a release, then to the user's Home Assistant. Trust boundaries separate untrusted contributions, the CI build, the protected release step and the user's instance.
+
+| Decision                                                  | Alternatives considered                                    | Rationale                                                                                                                                                           |
+| --------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Generate YAML from tokens                                 | Hand-edited YAML; JavaScript module via `extra_module_url` | Pure YAML needs no code execution on the user's system; generation removes duplication. JavaScript is excluded for privacy and supply-chain reasons (see TR-SEC-01) |
+| Commit generated output                                   | Generate only at release time                              | Users and HACS read the file directly from the repository; reviews see exact diffs (E10, E26)                                                                       |
+| One theme file per repository, several named themes in it | Several files                                              | HACS manages only the first theme file when more than one exists (E10)                                                                                              |
+| `modes` with `light` and `dark` in each theme             | Separate light and dark theme names                        | Both modes let the user choose the mode in the profile, and a theme with only one mode forces that mode (E01, E05)                                                  |
+| Real Home Assistant instance as test oracle               | Static checks only                                         | Variables are undocumented and change; only rendering proves coverage                                                                                               |
+| Own palette or derived palette selectable per theme       | Always derived                                             | Defining any `ha-color-primary-*` key disables auto-generation, which gives exact control when needed (E05)                                                         |
+
+**Requirements.**
+
+| ID        | Requirement                                                                                                                                                                            |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TR-ARC-01 | The deliverable theme shall be pure YAML containing only variable definitions; it shall not require `extra_module_url`, `extra_js_url_es5`, card-mod or any other custom frontend code |
+| TR-ARC-02 | The generator shall be deterministic: identical inputs produce byte-identical output on every supported platform                                                                       |
+| TR-ARC-03 | Each verification stage shall be runnable locally and in CI with the same command                                                                                                      |
+| TR-ARC-04 | The repository shall contain exactly one file under `themes/` and that file shall be directly usable via `!include_dir_merge_named` (E01, E10)                                         |
+
+### Technology Stack
+
+Versions below are minimums or policies. Exact versions are fixed in lock files at implementation time and recorded in the release notes.
+
+| Layer                            | Technology                                                                      | Version policy                                                                      | Licence                              | Justification linked to constraint                                                             |
+| -------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| Target platform                  | Home Assistant Core and its bundled frontend                                    | Tested on the latest stable (2026.12.x, E07) and the two preceding monthly releases | Apache-2.0 (frontend, E24)           | Themes must follow the current frontend; monthly cadence (E22)                                 |
+| Theme format                     | YAML under `frontend: themes:`                                                  | As specified by E01                                                                 | Not applicable                       | Mandatory platform format                                                                      |
+| Token and generator language     | Python                                                                          | A currently supported 3.x release, pinned in CI                                     | PSF                                  | Same ecosystem as Home Assistant Core tooling and the existing community generators (E26, E27) |
+| Templating                       | Jinja2                                                                          | Latest stable, pinned by hash                                                       | BSD-3-Clause                         | Template-driven output used by existing themes (E26)                                           |
+| YAML parsing and emitting        | PyYAML or a YAML 1.1 compatible equivalent                                      | Pinned by hash                                                                      | MIT                                  | Output must be YAML that Home Assistant's loader accepts                                       |
+| Lint                             | yamllint                                                                        | Pinned                                                                              | GPL-3.0 (tool only, not distributed) | Same lint as the community template (E10)                                                      |
+| Colour maths                     | Small internal module implementing sRGB relative luminance and OKLCH conversion | Internal                                                                            | Project licence                      | WCAG formula is normative (E14); avoids dependency                                             |
+| Test runner (generator)          | pytest                                                                          | Pinned                                                                              | MIT                                  | Unit and property tests                                                                        |
+| Visual and accessibility harness | Playwright and `@axe-core/playwright` on Node.js LTS                            | Pinned, browser build pinned by container image                                     | Apache-2.0 / MPL-2.0                 | Screenshot assertions and WCAG tag scans (E15, E16)                                            |
+| Test instance                    | Official Home Assistant container with the `demo` integration                   | Matrix of tested versions                                                           | Apache-2.0                           | Realistic entities without real devices (E21)                                                  |
+| Config validation                | `hass --script check_config`                                                    | Same version as the test instance                                                   | Apache-2.0                           | Official configuration check (E20)                                                             |
+| CI and release                   | GitHub Actions, `hacs/action`, GitHub artifact attestations                     | Actions pinned to commit SHA                                                        | Service terms                        | HACS validation and provenance (E13, E17, E19)                                                 |
+| Dependency updates               | Dependabot or Renovate                                                          | Weekly                                                                              | Not applicable                       | Keeps pins current (E13, E17)                                                                  |
+
+> Assumption A04: Python and Node.js are chosen because the community generators and Playwright tooling use them. No source code exists yet in the repository, so the choice is not constrained by existing code.
+
+**Third-party assessment.** Each dependency is reviewed for maintenance, advisories and licence before it is added (see Third-Party Dependencies). Anything with a viral licence is allowed only as a development tool that is not redistributed.
+
+### Infrastructure Design
+
+There is no hosted service. Infrastructure consists of the maintainer's workstation or dev container, GitHub (repository, Actions runners, releases), a throw-away Home Assistant test container used by CI, and the end user's own Home Assistant instance.
+
+```mermaid
+flowchart LR
+    subgraph DEV["Developer workstation or dev container"]
+        IDE["Editor and local pipeline"]
+    end
+    subgraph GHB["GitHub"]
+        REPO["Repository with protected main branch"]
+        RUN["Hosted runners"]
+        REL["Releases and attestations"]
+    end
+    subgraph TEST["Ephemeral test network inside runner"]
+        HAC["Home Assistant container<br/>demo integration"]
+        PW["Playwright browser container"]
+    end
+    subgraph ENDU["End-user network"]
+        HAI["Home Assistant instance"]
+        HAC2["HACS"]
+        BR["User browser or companion app"]
+    end
+    IDE -->|"push, pull request"| REPO
+    REPO -->|"workflow trigger"| RUN
+    RUN --> HAC
+    PW -->|"HTTP on localhost"| HAC
+    RUN -->|"publish"| REL
+    REL -->|"download over HTTPS"| HAC2
+    HAC2 --> HAI
+    HAI -->|"theme variables"| BR
+```
+
+The diagram shows developers pushing to GitHub, runners starting an isolated Home Assistant and browser pair for tests, and releases flowing over HTTPS to HACS on the user's instance.
+
+| Concern      | Decision                                                                                                               | Meets need                         |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Deployment   | Release = Git tag plus GitHub release; HACS installs the latest release and lets users pick one of the last five (E10) | Simple rollback and version choice |
+| Network      | Test containers communicate only on the runner's loopback; no outbound access beyond image and package fetches         | Isolation, no secrets exposure     |
+| Scalability  | Test matrix (Home Assistant versions × modes × viewports × surfaces) runs as parallel jobs                             | CI time within target              |
+| Secrets      | None needed for tests; release job uses the workflow's short-lived token with only the permissions it needs (E17, E19) | Least privilege                    |
+| Environments | Local, pull-request CI, beta-compatibility CI, release                                                                 | Clear promotion path               |
+
+| ID        | Requirement                                                                                                                 |
+| --------- | --------------------------------------------------------------------------------------------------------------------------- |
+| TR-INF-01 | CI shall run the full verification in an ephemeral environment that is destroyed after the job                              |
+| TR-INF-02 | CI jobs for pull requests shall run with a read-only `GITHUB_TOKEN` and no repository secrets (E17)                         |
+| TR-INF-03 | The Home Assistant test container image shall be referenced by version tag per matrix entry and recorded in the test report |
+
+## Technical Design
+
+The design consists of build-time modules, the interface contracts with Home Assistant and HACS, and a file-based data model for tokens, themes and coverage.
+
+### Module Specifications
+
+| Module                              | Responsibility                                                                           | Functional requirement served | Interfaces and protocol                  | Data flows                                | Security controls                                                   | User experience contribution |
+| ----------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------- | ---------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------- | ---------------------------- |
+| M1 Token sources                    | Hold palette, semantic roles, typography, radius, spacing, shadow and per-mode overrides | TR-GEN-01                     | YAML files read by M2                    | Files to M2                               | Schema-validated; allow-list of value types                         | Consistent look across modes |
+| M2 Generator                        | Render tokens into `themes/<name>.yaml`                                                  | TR-GEN-02, TR-GEN-03          | CLI, file I/O                            | M1 and templates to theme file            | No network, no code evaluation of token values, pinned dependencies | Reproducible themes          |
+| M3 Coverage manifest                | List every UI surface, its variables and its test                                        | TR-COV-01                     | Markdown or YAML table read by M4 and M6 | Manifest to M4, M6                        | Reviewed on every change                                            | Every screen themed          |
+| M4 Validator                        | Lint, value allow-list, quoting, variable-name check against frontend source, size limit | TR-VAL-01 to TR-VAL-04        | CLI, exit codes, annotations             | Theme file and manifest to report         | Rejects remote URLs and unknown syntax                              | No broken or unsafe themes   |
+| M5 Contrast checker                 | Compute WCAG ratios for declared text, UI and state pairs in each mode                   | TR-A11Y-01 to TR-A11Y-04      | CLI                                      | Theme file to ratio table                 | Pure computation                                                    | Readable interface           |
+| M6 Visual and accessibility harness | Start Home Assistant, apply the theme, capture screenshots and run axe-core              | TR-TST-01 to TR-TST-04        | Playwright over HTTP on loopback         | Browser and HA to screenshots and reports | Isolated container, no credentials beyond a generated test user     | Verified rendering           |
+| M7 Compatibility monitor            | Diff manifest against frontend `src/resources/theme` and run suite on beta               | TR-CMP-01, TR-CMP-02          | GitHub API read, scheduled workflow      | Frontend source to drift report           | Read-only token                                                     | Fast reaction to upgrades    |
+| M8 Release packager                 | Version, changelog, attestation, HACS metadata                                           | TR-REL-01 to TR-REL-04        | GitHub release API                       | Verified artefacts to release             | Protected tag, attestation (E19)                                    | Simple install and rollback  |
+| M9 Documentation and gallery        | README, screenshots, install guide, coverage table                                       | TR-DOC-01                     | Markdown, images                         | Test screenshots to docs                  | No external embeds                                                  | Trust and discoverability    |
+
+```mermaid
+flowchart LR
+    M1["M1 Token sources"] --> M2["M2 Generator"]
+    M2 --> M4["M4 Validator"]
+    M3["M3 Coverage manifest"] --> M4
+    M3 --> M6["M6 Visual and accessibility harness"]
+    M4 --> M5["M5 Contrast checker"]
+    M2 --> M5
+    M5 --> M8["M8 Release packager"]
+    M6 --> M8
+    M7["M7 Compatibility monitor"] --> M3
+    M6 --> M9["M9 Documentation and gallery"]
+    M8 --> M9
+```
+
+The diagram shows tokens feeding the generator, the manifest feeding validation and tests, and the verified results feeding the release and documentation.
+
+```mermaid
+sequenceDiagram
+    participant C as Contributor
+    participant CI as CI workflow
+    participant G as M2 Generator
+    participant V as M4 Validator
+    participant K as M5 Contrast checker
+    participant H as M6 Harness
+    C->>CI: open pull request
+    CI->>G: generate theme from tokens
+    G-->>CI: themes file
+    CI->>V: validate file and manifest
+    V-->>CI: report
+    CI->>K: check contrast per mode
+    K-->>CI: ratio table
+    CI->>H: render surfaces on Home Assistant
+    H-->>CI: screenshots and axe results
+    CI-->>C: status checks and artefacts
+```
+
+The sequence shows how a pull request passes through generation, validation, contrast checking and rendering before the contributor receives results.
+
+**Functional requirements.**
+
+| ID        | Requirement                                                                                                                                                                                                                                                                                                                                                               |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TR-GEN-01 | Token files shall define every colour once and reference it by role; mode-specific values shall be declared per mode                                                                                                                                                                                                                                                      |
+| TR-GEN-02 | The generator shall write variable keys without the `--` prefix and quote every value that begins with `#` (E01)                                                                                                                                                                                                                                                          |
+| TR-GEN-03 | The generator shall emit a `modes` block with both `light` and `dark` for each theme so that the user can choose the mode (E01)                                                                                                                                                                                                                                           |
+| TR-GEN-04 | The generator shall either omit all `ha-color-primary-*` keys (to use Home Assistant's derived palette) or emit the complete scale `05, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95`, never a partial scale (E05)                                                                                                                                                              |
+| TR-GEN-05 | Where a variable is a hex colour, the generator shall emit a matching `rgb-<name>` key only when the theme needs a value different from the automatic companion that Home Assistant derives (E05)                                                                                                                                                                         |
+| TR-COV-01 | The coverage manifest shall list every surface in Appendix surface table, the variables that style it and at least one visual test per mode; CI shall fail when any surface lacks an entry                                                                                                                                                                                |
+| TR-COV-02 | Every variable-to-surface mapping shall be confirmed by inspecting component source or by a rendered difference test before the first release                                                                                                                                                                                                                             |
+| TR-COV-03 | The theme shall define the variable groups in the Appendix catalogue for: primary and accent, text, backgrounds, cards, borders and dividers, status, inputs, sidebar, header, panel backgrounds, tables, dialogs, switches and sliders, chips and buttons, energy, history, code editor, chart palette, state colours, typography, radius, spacing, shadow and animation |
+| TR-COV-04 | The theme shall set `app-theme-color` for each mode so that the browser's theme colour matches the interface (E05)                                                                                                                                                                                                                                                        |
+| TR-CMP-01 | A scheduled job shall compare variable names in the manifest with the frontend repository's `src/resources/theme` directory and open an issue on any addition, removal or rename (E04)                                                                                                                                                                                    |
+| TR-CMP-02 | A scheduled job shall run the visual suite against the current beta release during each monthly beta period (E22)                                                                                                                                                                                                                                                         |
+| TR-CMP-03 | The theme shall not depend on variables that Home Assistant has declared to have no effect; the list in the Appendix shall be updated each release (E08)                                                                                                                                                                                                                  |
+
+### API Design
+
+The system exposes no network API. Its interfaces are file and service contracts with Home Assistant and HACS.
+
+| Interface                | Style                                            | Consumer                            | Contract                                                                                                                                                                     |
+| ------------------------ | ------------------------------------------------ | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Theme file               | Declarative YAML                                 | Home Assistant frontend integration | Map of theme name to variable map; optional `modes.light` and `modes.dark`; all values strings; hex quoted (E01)                                                             |
+| `frontend.reload_themes` | Home Assistant action, no parameters, admin only | User or automation                  | Reloads themes from `configuration.yaml` without restart (E03)                                                                                                               |
+| `frontend.set_theme`     | Home Assistant action, admin only                | User or automation                  | `name` for light, `name_dark` for dark; at least one required; omitted fields keep their value; `default` selects the standard theme, `none` removes the dark override (E02) |
+| `hacs.json`              | JSON manifest                                    | HACS                                | `name` required; optional `homeassistant` minimum version (E11)                                                                                                              |
+| Generator CLI            | Command line                                     | Maintainer, CI                      | `generate`, `validate`, `contrast`, `coverage`, exit code 0 on success, non-zero on any failure                                                                              |
+| Report format            | Markdown and JUnit-style XML                     | CI, contributors                    | Stable names for checks; one line per failure                                                                                                                                |
+
+```mermaid
+sequenceDiagram
+    participant A as Administrator
+    participant HAC as Home Assistant Core frontend integration
+    participant FE as Browser frontend
+    participant YF as Theme file
+    A->>HAC: frontend.reload_themes
+    HAC->>YF: read themes from configuration
+    YF-->>HAC: theme definitions
+    A->>HAC: frontend.set_theme name and name_dark
+    HAC-->>A: stored default theme names
+    FE->>HAC: request available themes
+    HAC-->>FE: theme variable maps
+    FE->>FE: choose mode, layer variables, set --key on page
+    FE-->>A: themed interface
+```
+
+The sequence shows an administrator reloading and selecting a theme, and the browser fetching the theme maps and applying them as CSS variables.
+
+**Security measures and risk controls.** Because no network API is defined, the OWASP API Security Top 10 risks are mapped to the interfaces that exist.
+
+| Risk                                                                | Control                                                                                               |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Broken access control on actions                                    | Reliance on Home Assistant's admin-only actions; the project adds no endpoints (E02, E03)             |
+| Unrestricted resource consumption                                   | Theme file size limit (TR-PRF-01); generator input size limit                                         |
+| Server-side request forgery and unsafe consumption of external data | Generator and theme perform no network access; compatibility monitor reads only the public GitHub API |
+| Security misconfiguration                                           | Pinned workflows, read-only tokens, protected branches (E17)                                          |
+| Improper inventory management                                       | `hacs.json` minimum Home Assistant version and release notes list the tested versions                 |
+
+| ID        | Requirement                                                                                                 |
+| --------- | ----------------------------------------------------------------------------------------------------------- |
+| TR-API-01 | Generator CLI commands shall be documented in the README and return deterministic exit codes                |
+| TR-API-02 | Documentation of the YAML contract shall be kept in the repository and updated with every release           |
+| TR-API-03 | `hacs.json` shall set `name` and shall set `homeassistant` to the oldest release in the tested matrix (E11) |
+
+### Database Design
+
+No database is used. The data model is a set of version-controlled files. Git provides history, access control and integrity.
+
+```mermaid
+erDiagram
+    THEME_FAMILY ||--|{ THEME : "contains"
+    THEME ||--|{ MODE : "has light and dark"
+    TOKEN_SET ||--|{ TOKEN : "defines"
+    TOKEN ||--o{ VARIABLE_BINDING : "feeds"
+    THEME ||--|{ VARIABLE_BINDING : "emits"
+    SURFACE ||--|{ COVERAGE_ENTRY : "tracked by"
+    COVERAGE_ENTRY }o--|{ VARIABLE_BINDING : "references"
+    COVERAGE_ENTRY ||--|{ TEST_EVIDENCE : "proved by"
+    THEME_FAMILY {
+        string name PK "Public"
+        string version "Public"
+    }
+    THEME {
+        string key PK "Public"
+        string family FK "Public"
+    }
+    MODE {
+        string theme FK "Public"
+        string kind "light or dark"
+    }
+    TOKEN {
+        string id PK "Public"
+        string value "Public"
+    }
+    VARIABLE_BINDING {
+        string name PK "Public"
+        string mode "Public"
+        string tokenRef FK "Public"
+    }
+    SURFACE {
+        string id PK "Public"
+        string title "Public"
+    }
+    COVERAGE_ENTRY {
+        string surfaceId FK "Public"
+        string variable FK "Public"
+    }
+    TEST_EVIDENCE {
+        string testId PK "Public"
+        string result "Public"
+    }
+```
+
+The diagram shows families, themes and modes emitting variable bindings from tokens, with surfaces linked to bindings and test evidence through the coverage manifest.
+
+| Aspect                      | Decision                                                                                                                                                              |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Technology                  | Plain YAML and Markdown files in Git; no server database is justified for a static artefact                                                                           |
+| Classification              | All entities are Public; no personal data is stored                                                                                                                   |
+| Encryption                  | Transport encryption by GitHub (HTTPS and SSH); no at-rest encryption beyond GitHub's own                                                                             |
+| Access control              | Write access limited to maintainers; protected main branch; pull-request review required                                                                              |
+| Backup and lifecycle        | Git history is the record; a second remote mirror is kept; releases are immutable once published; deprecated releases are marked in the changelog rather than deleted |
+| Retention of test artefacts | Screenshots and reports retained 90 days in CI and attached to releases for the released version                                                                      |
+
+> Assumption A05: Retention of 90 days for CI artefacts follows the default GitHub retention setting and is not a project requirement that has been confirmed with the owner.
+
+## Security Implementation
+
+The security objectives are integrity of the published theme, privacy of users (no third-party requests) and protection of the maintainers' accounts and pipeline. The baseline follows the NIST SSDF and OpenSSF Scorecard practices used for open-source repositories (E18) and the GitHub Actions hardening guidance (E17).
+
+### Threat Model
+
+**Method.** STRIDE applied to the data flow diagram below, with likelihood and impact rated Low, Medium or High. Assets are the theme file, the release artefacts, the maintainers' credentials, the CI configuration and users' browsers. The attack surface is pull requests, workflow files, dependencies, release assets, the theme value grammar and the HACS installation path.
+
+```mermaid
+flowchart LR
+    subgraph TB1["Trust boundary 1 - Public contributors"]
+        EXT["Contributor or attacker"]
+    end
+    subgraph TB2["Trust boundary 2 - GitHub and CI"]
+        PR["Pull request and workflow files"]
+        CIJ["CI jobs"]
+        DEP["Package registries"]
+        REL["Release artefacts"]
+    end
+    subgraph TB3["Trust boundary 3 - User instance"]
+        HACS["HACS"]
+        HA["Home Assistant"]
+        BRW["Browser"]
+    end
+    EXT -->|"T01 malicious value, T02 workflow change"| PR
+    PR --> CIJ
+    DEP -->|"T03 compromised package"| CIJ
+    CIJ -->|"T04 tampered artefact"| REL
+    REL --> HACS
+    HACS --> HA
+    HA -->|"T01 remote URL request, T05 renamed variable"| BRW
+    EXT -->|"T09 account takeover"| REL
+```
+
+The diagram shows where threats T01 to T09 enter: contributions, dependencies, release artefacts, the user's browser and maintainer accounts. T06, T07, T08 and T10 act on the content of the theme itself.
+
+| ID  | Threat                                                                                                                     | STRIDE                                       | Business impact               | Likelihood | Risk   | Mitigation                                                                                                                               | Residual risk |
+| --- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ----------------------------- | ---------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| T01 | Theme value contains a remote `url()`, font or image that leaks the user's IP address and browser details to a third party | Information disclosure                       | Loss of user trust            | Medium     | Medium | Value allow-list forbids remote URLs; only inline `data:` images up to the size limit may appear; reviewer checklist                     | Low           |
+| T02 | Pull request edits a workflow to read secrets or push to the repository                                                    | Elevation of privilege                       | Compromised releases          | Medium     | High   | Pull-request workflows use `pull_request`, read-only token, no secrets; workflow files require owner review; actions pinned to SHA (E17) | Low           |
+| T03 | A generator dependency or action is compromised                                                                            | Tampering                                    | Malicious output in release   | Low        | Medium | Hash-pinned lock files, Dependabot, dependency review, output diff review of the generated file                                          | Low           |
+| T04 | Release artefact differs from the reviewed source                                                                          | Tampering                                    | Users install altered theme   | Low        | High   | Release built only from a protected tag by CI; artifact attestation verified with `gh attestation verify` (E19)                          | Low           |
+| T05 | Home Assistant removes or renames a variable                                                                               | Denial of service (loss of styling)          | Broken surfaces after upgrade | High       | Medium | TR-CMP-01 and TR-CMP-02; compatibility matrix; release notes list the tested versions                                                    | Medium        |
+| T06 | A state or status colour is unreadable or relies on colour alone                                                           | Repudiation of safe use (accessibility harm) | Users miss alarms or states   | Medium     | High   | Contrast gates for text and non-text pairs, state colours included (E14); do not use colour alone                                        | Low           |
+| T07 | Unquoted hex value is read as a YAML comment and silently dropped (E01)                                                    | Tampering (accidental)                       | Missing styling               | Medium     | Low    | Generator always quotes; validator parses output and checks every key                                                                    | Low           |
+| T08 | Crafted value with unusual CSS syntax breaks styling                                                                       | Tampering                                    | Broken rendering              | Low        | Low    | Allow-list grammar; frontend applies values as style properties, so the impact is limited to styling                                     | Low           |
+| T09 | Maintainer account takeover                                                                                                | Spoofing                                     | Malicious release             | Low        | High   | Two-factor authentication, branch and tag protection, release requires second maintainer when more than one exists                       | Medium        |
+| T10 | Use of Home Assistant or third-party branding implies endorsement or violates a licence                                    | Repudiation (legal)                          | Takedown                      | Low        | Medium | Descriptive use only, no logos, licence file present, notices checked in CI                                                              | Low           |
+
+> Assumption A06: Risk ratings are the author's estimates in the absence of project telemetry and need review by the owner.
+
+### Authentication and Authorization
+
+The theme has no runtime identity system. Access control exists in three places.
+
+| Area           | Requirement                                                                                                                                                                                                                   |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home Assistant | Selecting a system-wide theme uses the admin-only actions `frontend.set_theme` and `frontend.reload_themes` (E02, E03); each user may also select a theme in their own profile (E01). The project adds no authorization logic |
+| Repository     | Maintainers use two-factor authentication; `main` is protected; pull-request review is required; direct pushes and force pushes are blocked; tags are protected                                                               |
+| CI             | Workflows declare minimum `permissions`; release jobs request only `contents`, `id-token` and `attestations` write permissions needed for attestations (E19); no long-lived personal tokens                                   |
+
+| ID        | Requirement                                                                    |
+| --------- | ------------------------------------------------------------------------------ |
+| TR-SEC-02 | No workflow shall use `pull_request_target` with checkout of untrusted code    |
+| TR-SEC-03 | Every workflow shall set top-level `permissions` to the minimum required (E17) |
+| TR-SEC-04 | Releases shall be created only by a workflow triggered from a protected tag    |
+
+### Cryptography
+
+The theme performs no encryption. Cryptography is used only for transport and for integrity of releases.
+
+| Use               | Requirement                                                                                                                                                           |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Transport         | All fetches by CI, HACS and maintainers use HTTPS with TLS 1.2 or higher as provided by GitHub; no custom TLS code                                                    |
+| Release integrity | Artifact attestations (Sigstore based) created in CI and verifiable with the GitHub CLI (E19); a SHA-256 checksum of the theme file is published in the release notes |
+| Commit signing    | Maintainers sign commits and tags where their platform permits                                                                                                        |
+| Key management    | No project-held private keys; signing identities are short-lived OIDC identities issued to the workflow (E19)                                                         |
+| Random generation | Not required; the generator contains no random behaviour (TR-ARC-02)                                                                                                  |
+| Crypto agility    | Checksums and attestations use whatever algorithms GitHub currently supports; the documentation names no deprecated algorithm                                         |
+
+> Assumption A07: SLSA level claims are not made because the GitHub attestation documentation reviewed does not state a level (E19). A target level can be added after review.
+
+### Data Protection
+
+| Data class             | Examples                                                       | Protection                                                                             |
+| ---------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Public                 | Theme file, tokens, documentation, screenshots                 | Integrity by Git and attestation                                                       |
+| Test credentials       | Generated test user for the temporary Home Assistant container | Created per run, never stored, never reused; no real Home Assistant data is used (E21) |
+| Maintainer credentials | GitHub accounts, any release secrets                           | Two-factor authentication, no secrets in code, secret scanning enabled                 |
+| User data              | None processed                                                 | The theme never reads entity data, states or attributes                                |
+
+| ID        | Requirement                                                                                                                         |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| TR-DAT-01 | The repository shall contain no screenshots or fixtures that include real names, addresses, locations, tokens or device identifiers |
+| TR-DAT-02 | Screenshots shall be produced only from the demo integration or synthetic entities (E21)                                            |
+| TR-DAT-03 | Secret scanning and push protection shall be enabled on the repository                                                              |
+
+### Input Validation and Output Encoding
+
+The inputs are token files and contributor changes. The output is YAML read by Home Assistant. There is no user-facing web application hosted by the project, so Content Security Policy headers do not apply; the Home Assistant frontend controls its own CSP.
+
+| ID        | Requirement                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TR-VAL-01 | Token files shall be validated against a schema with an allow-list of value types: quoted hex colours, `rgb()`, `rgba()`, `hsl()`, `hsla()`, `oklch()`, `var(--name)` references to existing variables, numbers with CSS length or time units, CSS keywords (such as `none` and `transparent`), `linear-gradient()` built only from permitted colours, `box-shadow` lists, and font family lists made of generic or system font names |
+| TR-VAL-02 | The validator shall reject `url()` values except `data:image/svg+xml` and `data:image/png` payloads not larger than 16 KiB each, reject `@import`, `expression()`, `javascript:` and any value containing `;`, `{`, `}` or a newline                                                                                                                                                                                                  |
+| TR-VAL-03 | The validator shall reject unquoted hex scalars, duplicate keys and keys that start with `--` (the frontend adds the prefix, E05)                                                                                                                                                                                                                                                                                                     |
+| TR-VAL-04 | The validator shall warn on any variable name not present in the frontend's current theme source or in the manifest, and fail on names listed as having no effect (E04, E08)                                                                                                                                                                                                                                                          |
+| TR-VAL-05 | The generator shall emit YAML through a YAML library with explicit string quoting, never by raw string concatenation of untrusted values                                                                                                                                                                                                                                                                                              |
+| TR-VAL-06 | Documentation generated from tokens shall escape Markdown special characters                                                                                                                                                                                                                                                                                                                                                          |
+
+> Assumption A08: The 16 KiB limit for inline images and the decision to allow only inline images are project policy chosen to keep the file small and offline; they are not Home Assistant requirements.
+
+## Integration Implementation
+
+The only integrations are Home Assistant itself, HACS, GitHub and the test tooling.
+
+### External Systems Integration
+
+| System                              | Direction                     | Protocol and format                              | Authentication                                | Rate limits and errors                                    | Fallback                      |
+| ----------------------------------- | ----------------------------- | ------------------------------------------------ | --------------------------------------------- | --------------------------------------------------------- | ----------------------------- |
+| Home Assistant frontend integration | Theme consumed by HA          | YAML under `frontend: themes:` (E01)             | None                                          | A malformed file fails `check_config` or is ignored       | Default theme remains active  |
+| HACS                                | Distribution to users         | GitHub release assets and `hacs.json` (E10, E11) | None for public repository                    | GitHub API limits apply to HACS                           | Manual copy of the theme file |
+| GitHub Actions and API              | Build and release             | HTTPS, JSON                                      | Workflow token with minimum permissions (E17) | Retries with backoff for read calls                       | Local pipeline run            |
+| Frontend source repository          | Read by compatibility monitor | GitHub API, raw files (E04)                      | Unauthenticated or read-only token            | On failure the job reports a warning and retries next run | Previous drift report remains |
+| Home Assistant test container       | Test oracle                   | HTTP on loopback, WebSocket                      | Generated test user                           | Start-up timeout 120 seconds                              | Job fails with logs attached  |
+
+**Reliability.** Network calls use a timeout of 30 seconds and at most three retries with exponential backoff. The release job fails closed: it never publishes if any verification stage failed. The HACS validation action must pass without ignored checks except those that do not apply (E13).
+
+| ID        | Requirement                                                                                                                                                                                               |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TR-INT-01 | The repository shall pass `hacs/action` with `category: theme` on every push, pull request and daily schedule (E13)                                                                                       |
+| TR-INT-02 | The repository shall satisfy the HACS default-list criteria: public, not archived, description, topics, issues enabled, full release, OSI-approved licence detected by GitHub, images in the README (E12) |
+| TR-INT-03 | The README shall document installation by HACS and by manual copy with `!include_dir_merge_named`, and the need to reload themes after changes (E01)                                                      |
+
+### Third-Party Dependencies
+
+| Component                                | Purpose                                      | Licence             | Security assessment                                           | Update policy                            |
+| ---------------------------------------- | -------------------------------------------- | ------------------- | ------------------------------------------------------------- | ---------------------------------------- |
+| Python packages (Jinja2, PyYAML, pytest) | Generation and unit tests                    | BSD, MIT            | Checked against advisory databases before adoption and weekly | Weekly automated pull requests, reviewed |
+| yamllint                                 | Lint (E10)                                   | GPL-3.0             | Development tool only, not redistributed                      | Weekly                                   |
+| Playwright and `@axe-core/playwright`    | Rendering and accessibility scans (E15, E16) | Apache-2.0, MPL-2.0 | Browser binaries come from the pinned container image         | Weekly                                   |
+| Home Assistant container image           | Test oracle                                  | Apache-2.0          | Official image by version tag                                 | Matrix updated monthly                   |
+| `hacs/action`                            | HACS validation (E13)                        | MIT                 | Pinned to a commit SHA; docs suggest pinning and Dependabot   | Dependabot                               |
+| `actions/attest`                         | Artefact attestation (E19)                   | MIT                 | Pinned to a commit SHA                                        | Dependabot                               |
+| Scorecard action                         | Repository posture (E18)                     | Apache-2.0          | Pinned to a commit SHA                                        | Dependabot                               |
+
+**Supply-chain controls.** Lock files with hashes; GitHub Actions pinned to full commit SHAs, verified to come from the action's own repository (E17); Dependabot for packages and actions; dependency review on pull requests; OpenSSF Scorecard run weekly with results reviewed (E18); a Security Policy file with a reporting channel; release artefacts attested (E19). The theme itself has no runtime dependencies, so a software bill of materials covers only the development toolchain and is generated for the release as an optional attachment.
+
+| ID        | Requirement                                                                                         |
+| --------- | --------------------------------------------------------------------------------------------------- |
+| TR-DEP-01 | Every dependency shall be pinned by version and hash and justified in the pull request that adds it |
+| TR-DEP-02 | No dependency shall be added that performs network access at generation time                        |
+| TR-DEP-03 | A new dependency shall have an OSI-approved licence compatible with the project licence             |
+
+> Assumption A09: The project licence will be MIT or Apache-2.0, both OSI-approved as HACS requires (E12). The owner has not yet chosen.
+
+## Performance and Scalability Implementation
+
+The targets are a small theme file, no network cost at runtime, short CI time and the ability to add themes and Home Assistant versions without redesign.
+
+### Performance Implementation
+
+A theme is parsed once by Home Assistant and applied as CSS custom properties, so runtime cost is dominated by the number and complexity of values.
+
+| ID        | Target                                                                                                                   | Method                                                                                     |
+| --------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| TR-PRF-01 | The theme file is at most 256 KiB, and each theme definition at most 64 KiB                                              | File size check in the validator                                                           |
+| TR-PRF-02 | The theme triggers zero external network requests when applied                                                           | Playwright request log must show no request to a host other than the Home Assistant origin |
+| TR-PRF-03 | Switching theme or mode produces no visible layout shift and completes within 1 second on the reference browser in CI    | Playwright timing and screenshot comparison                                                |
+| TR-PRF-04 | Heavy effects (large blurs, filters, animated gradients) are not used by default; any use is justified in the token file | Reviewer checklist and validator warning for `filter` and `backdrop-filter` values         |
+| TR-PRF-05 | Full CI verification finishes within 20 minutes for a pull request                                                       | CI duration metric                                                                         |
+
+> Assumption A10: The 256 KiB, 1 second and 20 minute figures are project targets chosen to be generous for a pure variable file; they should be revised after the first measurements.
+
+Home Assistant also collapses its animation durations when the user prefers reduced motion (E04); the theme shall not override the animation duration variables in a way that disables this.
+
+### Scalability Implementation
+
+The scaling dimensions are the number of themes and accents, the number of tested Home Assistant versions, and the number of surfaces.
+
+- **Scaling strategy.** The CI matrix runs jobs in parallel per Home Assistant version, mode and viewport; surfaces are split across shards.
+- **Load balancing and caching.** Not applicable at runtime. In CI, package caches and container layers are cached by lock-file hash; screenshots baselines are stored per browser, platform and Home Assistant version because rendering differs across environments (E15).
+- **Data scaling.** Token files grow linearly with the number of variables; adding an accent means adding a token set, not copying the theme.
+- **Growth alignment.** HACS manages one theme file per repository (E10), so additional named themes are added inside the same file until it nears the size limit in TR-PRF-01; beyond that a second repository is created.
+
+| ID        | Requirement                                                                                         |
+| --------- | --------------------------------------------------------------------------------------------------- |
+| TR-SCL-01 | Adding a new accent or variant shall require changing token files only, not generator code          |
+| TR-SCL-02 | The test matrix shall be configured by a single list of Home Assistant versions                     |
+| TR-SCL-03 | Screenshot baselines shall be keyed by Home Assistant version, browser, platform, mode and viewport |
+
+## Error Handling and Observability
+
+Failures must stop bad themes before release and give contributors and users clear, safe information.
+
+### Error Handling
+
+**Build time.** The pipeline fails closed. Each stage returns a non-zero exit code and a one-line, actionable message that names the file, key and rule. Errors are never swallowed. Partial output is deleted.
+
+**Run time in Home Assistant.** Home Assistant's own behaviour defines the failure modes. A variable that a theme omits falls back to the default theme value, and many variables inherit from others (E26). A theme file with invalid YAML makes the configuration check fail (E20). If a selected theme no longer exists, the frontend returns to the default theme (E05).
+
+| Situation                         | Behaviour required                                                          |
+| --------------------------------- | --------------------------------------------------------------------------- |
+| Unknown or removed variable       | Validator warns or fails per TR-VAL-04; theme still loads in Home Assistant |
+| Home Assistant renames a variable | Compatibility job opens an issue; theme documents the supported range       |
+| Theme file cannot be parsed       | Release is blocked; users never receive the file                            |
+| Test instance does not start      | Job fails with container logs attached; no retries beyond one               |
+| Flaky screenshot                  | One retry; a second failure is a failure; baseline updates require review   |
+
+**Error messages.** Messages contain file paths relative to the repository, rule identifiers and a fix hint. They never include tokens, environment variables or absolute local paths. User-facing documentation explains how to revert to the default theme with `frontend.set_theme` set to `default` (E02).
+
+| ID        | Requirement                                                                   |
+| --------- | ----------------------------------------------------------------------------- |
+| TR-ERR-01 | Every validator rule shall have an identifier, a message and a documented fix |
+| TR-ERR-02 | CI shall attach failing screenshots, diffs and logs as artefacts              |
+| TR-ERR-03 | The README shall describe how to recover from a broken theme                  |
+
+### Logging and Monitoring
+
+There is no server to monitor. Observability covers the pipeline, the release and the project's health.
+
+| Area                 | Requirement                                                                                                                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Logging architecture | Structured, line-based logs from every CLI command with level, rule ID and file; summary written to the job summary                                                                  |
+| Security events      | Workflow changes, new dependencies, failed attestation verification, failed Scorecard checks and secret-scanning alerts are tracked through GitHub's native alerts and the audit log |
+| Metrics              | Pass rate per matrix entry, contrast ratio minimums per mode, theme file size, CI duration, number of open compatibility issues                                                      |
+| Alerting             | Failed scheduled jobs (daily HACS validation, weekly Scorecard, monthly compatibility) notify maintainers by GitHub notification or email                                            |
+| Log protection       | Logs contain no secrets; GitHub masks registered secrets; retention follows repository settings                                                                                      |
+| Browser diagnostics  | Test harness records console errors and failed network requests from the Home Assistant frontend and fails on external requests (TR-PRF-02)                                          |
+
+> Assumption A11: No external SIEM is used because the project holds no sensitive data; GitHub audit and security alerts are the security monitoring channel.
+
+## Testing Strategy
+
+Test levels are unit, integration (Home Assistant instance), end-to-end visual and accessibility, and security checks. The quality gates are lint, validation, contrast, coverage, rendering and supply-chain checks, all required on pull requests.
+
+### Functional Testing
+
+| Level           | Scope                                                                                                                                   | Tools                                  | Target                                                              |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------- |
+| Unit            | Colour maths, token resolution, YAML emission, value grammar                                                                            | pytest                                 | 90 percent line and branch coverage of generator and validator code |
+| Property tests  | Determinism and idempotence (generate twice gives identical bytes)                                                                      | pytest                                 | All generator entry points                                          |
+| Integration     | `hass --script check_config` against the generated file; load through `!include_dir_merge_named` (E01, E20)                             | Home Assistant container               | Pass for each matrix version                                        |
+| Selection tests | Apply theme with `frontend.set_theme` and `frontend.reload_themes`; verify mode behaviour for light only, dark only and both (E01, E02) | Playwright against the test instance   | Each case passes                                                    |
+| End-to-end      | Every surface in the Appendix surface table in light and dark at desktop, tablet and phone viewports                                    | Playwright screenshot assertions (E15) | 100 percent of surfaces covered per TR-COV-01                       |
+| Regression      | Existing screenshots compared against baselines with a documented threshold                                                             | `toHaveScreenshot` (E15)               | Differences reviewed before baseline update                         |
+
+| ID        | Requirement                                                                                                       |
+| --------- | ----------------------------------------------------------------------------------------------------------------- |
+| TR-TST-01 | Each requirement with a TR identifier shall map to at least one automated test or documented manual inspection    |
+| TR-TST-02 | Tests shall use only synthetic data from the demo integration (E21)                                               |
+| TR-TST-03 | Baselines shall be generated and compared in the same pinned container environment (E15)                          |
+| TR-TST-04 | The suite shall include a deliberately broken theme fixture proving that each validator rule fails when it should |
+
+### Security Testing
+
+| Method                          | Scope                                                                                                                                                           | Frequency                                |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Static analysis of workflows    | Workflow permissions, untrusted input in expressions, unpinned actions (E17)                                                                                    | Every pull request                       |
+| Dependency and licence scanning | Python and Node lock files, GitHub Actions                                                                                                                      | Every pull request and weekly            |
+| Secret scanning                 | Entire repository and history                                                                                                                                   | Continuous                               |
+| OpenSSF Scorecard               | Repository posture, including Token-Permissions, Pinned-Dependencies, Dangerous-Workflow, Security-Policy (E18)                                                 | Weekly                                   |
+| Dynamic checks                  | Network request log of the rendered Home Assistant with the theme applied must contain no external host                                                         | Every pull request                       |
+| Fuzzing                         | Property-based fuzzing of the value grammar and YAML emission with random strings to prove no unsafe value passes the validator                                 | Every pull request, bounded to 2 minutes |
+| Penetration testing             | Not applicable to a static artefact; the release path (tag protection, workflow permissions) is reviewed by a second person before the first release and yearly | Yearly                                   |
+
+Vulnerability triage: critical or high findings block release; medium findings are fixed within 30 days; low findings are tracked.
+
+> Assumption A12: The 30-day fix time for medium findings is a proposed service level; the owner has not set one.
+
+### Performance Testing
+
+| Test                     | Method                                                                                                  | Pass criteria                                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Load of themed interface | Playwright navigation timing on the dashboard, a settings panel and a dialog with and without the theme | No regression greater than 5 percent in load time against the default theme on the same container |
+| Theme switch             | Repeated switches between light and dark and between themes, 50 iterations                              | Each switch finishes within 1 second; no console errors                                           |
+| Endurance                | Leave the themed interface open for 30 minutes with simulated state changes from the demo integration   | No growth in memory beyond 10 percent and no external requests                                    |
+| Size and parse           | Measure file size and `check_config` time                                                               | TR-PRF-01 satisfied                                                                               |
+| Bottleneck analysis      | Browser performance traces captured on failure                                                          | Attached to the job                                                                               |
+
+Stress and spike testing of a network service do not apply because the project operates none.
+
+## Compliance Implementation
+
+The applicable obligations are open-source licensing, accessibility (WCAG 2.2 and related European standards), privacy law (GDPR) and the platform's own requirements (HACS and Home Assistant). This section is not legal advice and requires legal review.
+
+### Compliance Controls
+
+| Requirement source                        | Requirement                                                                                                                              | Technical implementation                                                                                    | Evidence                        | Verification       |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------- | ------------------ |
+| WCAG 2.2 SC 1.4.3 Contrast (Minimum), AA  | Text at least 4.5:1, large text at least 3:1 (E14)                                                                                       | Contrast checker over all declared text and background pairs in each mode                                   | Ratio table per release         | TR-A11Y-01         |
+| WCAG 2.2 SC 1.4.11 Non-text Contrast, AA  | UI components, states and graphical objects at least 3:1 (E14)                                                                           | Checks for borders, focus, toggles, sliders and chart series                                                | Ratio table                     | TR-A11Y-02         |
+| WCAG 2.2 SC 1.4.1 Use of Colour, A        | Colour is not the only means of conveying information (E14)                                                                              | State colours documented with icon or text counterparts; rendered review of state surfaces                  | Review checklist                | TR-A11Y-03         |
+| WCAG 2.2 SC 2.4.11 Focus Not Obscured, AA | Focused items are not hidden by author-created content (E14)                                                                             | Theme does not add overlays; axe and keyboard walkthrough test                                              | Test report                     | TR-A11Y-04         |
+| WCAG 2.2 SC 1.4.6 and 2.4.13, AAA         | Optional high-contrast variant: 7:1 text, 4.5:1 large text, focus indicator at least 2 CSS pixels with 3:1 change of contrast (E14)      | Separate named theme in the same file                                                                       | Ratio table                     | TR-A11Y-05         |
+| EN 301 549 and European Accessibility Act | Presumption of conformity currently tied to EN 301 549 V3.2.1 (WCAG 2.1 AA); V4.1.1 aligned to WCAG 2.2 reported published in 2026 (E25) | Meeting WCAG 2.2 AA covers the web-content part; applicability to a free community theme is not established | Statement in README             | Legal review       |
+| Licence terms                             | OSI-approved licence detected by GitHub (E12)                                                                                            | Licence file; dependency licence check                                                                      | Licence file, dependency report | TR-DEP-03          |
+| HACS rules                                | Default-list criteria (E12) and theme layout (E10)                                                                                       | TR-INT-01 and TR-INT-02                                                                                     | Action result                   | Daily workflow     |
+| Home Assistant frontend licence           | Apache-2.0 (E24); no use of Home Assistant logos                                                                                         | Notice in README; descriptive use of the name only                                                          | Review                          | Release checklist  |
+| GDPR                                      | No personal data processed, no third-party requests                                                                                      | TR-VAL-02, TR-PRF-02                                                                                        | Network log                     | Every pull request |
+
+| ID         | Requirement                                                                                                                                                                                                                   |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TR-A11Y-01 | Every text and background pair that the theme declares shall reach 4.5:1 (3:1 for large text) in each mode, and the checker shall list the pairs                                                                              |
+| TR-A11Y-02 | Borders, focus indicators, toggles, slider tracks and chart series shall reach 3:1 against adjacent colours                                                                                                                   |
+| TR-A11Y-03 | Active, inactive, unavailable, warning and error state colours shall be distinguishable by more than hue and shall be reviewed in the rendered history and dashboard views                                                    |
+| TR-A11Y-04 | Automated axe scans with `wcag2a` and `wcag2aa` tags shall pass on the surfaces in the coverage manifest; automated scans do not prove full conformance, so a keyboard and zoom review is part of the release checklist (E16) |
+| TR-A11Y-05 | A high-contrast theme variant shall be provided in the same file, targeting the AAA values above                                                                                                                              |
+| TR-CMP-04  | Audit evidence (ratio tables, network logs, test reports, licence report) shall be attached to each release                                                                                                                   |
+
+### Privacy Implementation
+
+- **Data minimisation.** The theme and tooling process no personal data. The project does not collect analytics, telemetry or usage data.
+- **Purpose limitation.** Test data is synthetic and used only for rendering tests (E21).
+- **Consent management.** Not needed because no data is collected. If documentation pages or issue forms ever add analytics, consent shall be obtained before collection.
+- **Data subject requests and erasure.** Contributor names and e-mail addresses appear in Git history under GitHub's terms; the project publishes a contact route and removes personal data from issues on request where Git history permits.
+- **Third-party requests.** Remote fonts, images and scripts are prohibited in the theme (TR-VAL-02), which keeps users' network details private. Larger community themes offer locally hosted background variants for the same reason (E27).
+- **Retention.** CI artefacts follow the retention in the Database Design section.
+
+| ID        | Requirement                                                                                 |
+| --------- | ------------------------------------------------------------------------------------------- |
+| TR-PRV-01 | The project shall not add telemetry to the theme, the tooling or the documentation          |
+| TR-PRV-02 | The README shall state that the theme makes no network requests and processes no data       |
+| TR-PRV-03 | Issue templates shall instruct reporters not to attach screenshots containing personal data |
+
+## Deployment and Operations
+
+Releases are produced by a pipeline that verifies, packages and attests the theme. Operations consist of tracking Home Assistant's monthly releases, maintaining the project and responding to issues.
+
+### Deployment Strategy
+
+```mermaid
+flowchart LR
+    subgraph PRC["Pull request pipeline"]
+        L["Lint and validate"]
+        U["Unit tests"]
+        C["Contrast gate"]
+        R["Render and axe gate"]
+    end
+    subgraph MAIN["Main branch"]
+        M["Merge after review"]
+        D["Daily HACS validation"]
+    end
+    subgraph RELP["Release pipeline - protected tag"]
+        T["Tag vX.Y.Z"]
+        B["Build and re-verify"]
+        A["Attest artefact"]
+        P["Publish GitHub release"]
+    end
+    subgraph USR["Users"]
+        H["HACS update"]
+        RB["Rollback to previous release"]
+    end
+    L --> U --> C --> R --> M
+    M --> D
+    M --> T --> B --> A --> P --> H
+    H -.->|"fault found"| RB
+```
+
+The diagram shows the pull request gates, merge, daily validation, the release pipeline from protected tag to attested publication, and the rollback path chosen by users.
+
+**Pipeline stages and gates.** Lint and validate, unit tests, contrast gate, render and accessibility gate, HACS action, then merge. The release pipeline re-runs all gates on the tag, builds the file, creates the attestation, writes the checksum and changelog, and publishes a full GitHub release so that HACS reads the release version (E10, E11).
+
+**Environment management.** Local, pull-request CI, scheduled compatibility CI and release. Configuration lives in the repository; there are no per-environment secrets.
+
+**Release patterns.** Semantic versioning. Pre-releases are published for testing against Home Assistant betas and are marked as pre-release. A theme release has no server-side rollout, so canary and blue-green patterns do not apply. Controlled rollout uses pre-releases and the HACS option to install a specific version (E10).
+
+**Feature flags.** Optional features (high-contrast variant, extra accents, optional inline background images) are separate named themes or token sets, so users opt in by selecting them. No runtime flags exist.
+
+**Rollback.** Users can select one of the last five releases in HACS (E10) or copy the previous file. Maintainers withdraw a faulty release by marking it as pre-release or deleting it, publishing a fixed patch and recording the fault in the changelog.
+
+| ID        | Requirement                                                                                                                                                  |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| TR-REL-01 | Releases shall be produced only from a protected tag by the release workflow                                                                                 |
+| TR-REL-02 | Each release shall list the Home Assistant versions tested, the checksum of the theme file and the attestation reference                                     |
+| TR-REL-03 | The changelog shall follow Keep a Changelog and Semantic Versioning                                                                                          |
+| TR-REL-04 | A faulty release shall be superseded by a patch release within 7 days of confirmation of a high-impact fault, or withdrawn if no fix is available            |
+| TR-DOC-01 | The README shall include install steps (E01, E10), screenshots of all surfaces, the tested version table, the coverage table and the accessibility statement |
+
+> Assumption A13: The 7 day patch objective is a proposed service level for a volunteer project and needs the owner's confirmation.
+
+### Operational Considerations
+
+| Area                | Requirement                                                                                                                                                                                                                                                      |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Release tracking    | Home Assistant releases monthly, on the first Wednesday, with a beta in the preceding week (E22). The monthly compatibility job runs on the beta and the project publishes a compatible release or a documented known issue within 14 days of the stable release |
+| Supported versions  | Latest stable and two preceding releases are tested. Security reports for Home Assistant itself are accepted only for the latest stable and development versions (E23), so older versions are best effort                                                        |
+| Backup and recovery | Git is the source of truth; a mirror to a second Git host is updated daily. Recovery time objective is 24 hours to resume releases from the mirror; recovery point objective is the last push                                                                    |
+| Monitoring          | Scheduled workflows (HACS validation, Scorecard, compatibility, dependency updates) and GitHub alerts                                                                                                                                                            |
+| Incident response   | Security Policy file with reporting route. A suspected release compromise is handled by withdrawing the release, revoking and rotating credentials, publishing an advisory, verifying attestations of earlier releases and releasing a clean version             |
+| Maintenance         | Quarterly review of the variable catalogue, the list of ineffective variables, dependencies and accessibility results                                                                                                                                            |
+| Capacity            | CI minutes and artefact storage are checked quarterly against GitHub limits                                                                                                                                                                                      |
+| Support             | Issue templates request Home Assistant version, browser, mode and screenshot of the affected surface; triage within 7 days                                                                                                                                       |
+
+> Assumption A14: The 14 day compatibility target, the 24 hour recovery objective and the 7 day triage target are proposed service levels for a small open-source project.
+
+## References
+
+Access date for all online sources: 2026-12-08. Tier is the credibility tier from the research method (Tier 1 official specification or standards body, Tier 2 vendor or platform documentation, Tier 3 practitioner or community source).
+
+| ID  | Title                                                                                            | Publisher                                   | Year | URL                                                                                                                                                       | Tier |
+| --- | ------------------------------------------------------------------------------------------------ | ------------------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| E01 | Frontend integration, Defining themes                                                            | Home Assistant (Open Home Foundation)       | 2026 | https://www.home-assistant.io/integrations/frontend/                                                                                                      | 1    |
+| E02 | frontend.set_theme action                                                                        | Home Assistant                              | 2026 | https://www.home-assistant.io/actions/frontend.set_theme/                                                                                                 | 1    |
+| E03 | frontend.reload_themes action                                                                    | Home Assistant                              | 2026 | https://github.com/home-assistant/home-assistant.io/blob/current/source/_actions/frontend.reload_themes.markdown                                          | 1    |
+| E04 | Frontend repository, src/resources/theme                                                         | Home Assistant                              | 2026 | https://github.com/home-assistant/frontend/tree/dev/src/resources/theme                                                                                   | 1    |
+| E05 | apply_themes_on_element.ts, palette.ts, ws-themes.ts, themes-mixin.ts (theme application source) | Home Assistant                              | 2026 | https://raw.githubusercontent.com/home-assistant/frontend/dev/src/common/dom/apply_themes_on_element.ts                                                   | 1    |
+| E06 | Contributors guide, Frontend development                                                         | Home Assistant                              | 2026 | https://contributors.home-assistant.io/frontend/development/                                                                                              | 1    |
+| E07 | Release 2026.12 blog post                                                                        | Home Assistant                              | 2026 | https://www.home-assistant.io/blog/2026/12/02/release-202612/                                                                                             | 1    |
+| E08 | Frontend component updates 2026.4 to 2026.12 (developer blog)                                    | Home Assistant                              | 2026 | https://contributors.home-assistant.io/blog/2026/10/28/frontend-component-updates-2026.11/                                                                | 1    |
+| E09 | Supported Theming Variables (wiki, work in progress)                                             | Home Assistant                              | 2026 | https://github.com/home-assistant/frontend/wiki/[WIP]-Supported-Theming-Variables                                                                         | 2    |
+| E10 | HACS Theme publishing                                                                            | HACS                                        | 2026 | https://www.hacs.xyz/docs/publish/theme/                                                                                                                  | 2    |
+| E11 | HACS publish start (hacs.json)                                                                   | HACS                                        | 2026 | https://www.hacs.xyz/docs/publish/start/                                                                                                                  | 2    |
+| E12 | HACS default repository inclusion                                                                | HACS                                        | 2026 | https://www.hacs.xyz/docs/publish/include/                                                                                                                | 2    |
+| E13 | HACS Action                                                                                      | HACS                                        | 2026 | https://www.hacs.xyz/docs/publish/action/                                                                                                                 | 2    |
+| E14 | Web Content Accessibility Guidelines 2.2                                                         | W3C                                         | 2024 | https://www.w3.org/TR/WCAG22/                                                                                                                             | 1    |
+| E15 | Playwright visual comparisons                                                                    | Microsoft                                   | 2026 | https://playwright.dev/docs/test-snapshots                                                                                                                | 2    |
+| E16 | Playwright accessibility testing                                                                 | Microsoft                                   | 2026 | https://playwright.dev/docs/accessibility-testing                                                                                                         | 2    |
+| E17 | Security hardening for GitHub Actions                                                            | GitHub                                      | 2026 | https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions                                      | 2    |
+| E18 | OpenSSF Scorecard                                                                                | OpenSSF                                     | 2026 | https://github.com/ossf/scorecard                                                                                                                         | 2    |
+| E19 | Using artifact attestations to establish provenance                                              | GitHub                                      | 2026 | https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds | 2    |
+| E20 | check_config tool                                                                                | Home Assistant                              | 2026 | https://www.home-assistant.io/docs/tools/check_config/                                                                                                    | 1    |
+| E21 | Demo integration                                                                                 | Home Assistant                              | 2026 | https://www.home-assistant.io/integrations/demo/                                                                                                          | 1    |
+| E22 | Home Assistant release FAQ                                                                       | Home Assistant                              | 2026 | https://www.home-assistant.io/faq/release/                                                                                                                | 1    |
+| E23 | Home Assistant security policy                                                                   | Home Assistant                              | 2026 | https://www.home-assistant.io/security/                                                                                                                   | 1    |
+| E24 | Home Assistant frontend licence (Apache-2.0)                                                     | Home Assistant                              | 2026 | https://github.com/home-assistant/frontend/blob/dev/LICENSE.md                                                                                            | 1    |
+| E25 | EN 301 549 v4.1.1 is final (secondary source, unverified against ETSI text)                      | Deque Systems                               | 2026 | https://www.deque.com/blog/en-301-549-v4-1-1-is-final-what-changed-what-it-means-and-what-you-should-do/                                                  | 3    |
+| E26 | Community themes template and Catppuccin theme repository                                        | Home Assistant Community Themes; Catppuccin | 2026 | https://github.com/home-assistant-community-themes/template                                                                                               | 3    |
+| E27 | iOS Themes and Graphite theme repositories                                                       | Community maintainers                       | 2026 | https://github.com/basnijholt/lovelace-ios-themes                                                                                                         | 3    |
+
+Standards named in the text and confirmed online: WCAG 2.2 (E14), HACS publishing rules (E10 to E13), GitHub Actions hardening (E17), OpenSSF Scorecard (E18) and artifact attestations (E19). Standards referenced by name without a licensed copy being read: EN 301 549, the European Accessibility Act and GDPR; their normative text needs a legal review.
+
+## Conclusion
+
+The design turns theming of the whole Home Assistant interface into a repeatable engineering task: tokens define intent, a deterministic generator emits one HACS-ready YAML file, and automated gates prove variable coverage, contrast, privacy and rendering on a real Home Assistant instance. Because the deliverable is static YAML with no runtime code and no data collection, users gain a complete, accessible and private theme, and maintainers can follow Home Assistant's monthly frontend changes with a compatibility job rather than manual rework.
+
+## Appendices
+
+**Surface coverage table.** Each surface needs a manifest entry (TR-COV-01). Mappings are derived from variable names and release notes and are confirmed by TR-COV-02 (assumption A02).
+
+| ID  | Surface                                                                         | Main variables                                                                                                                                                                                                                     | Evidence       |
+| --- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| S01 | Dashboards, cards, tiles, badges, gauges                                        | `ha-panel-background`, `card-background-color`, `ha-card-background`, `primary-text-color`, `secondary-text-color`, `state-*-color`, `success-color`, `warning-color`, `error-color`, `ha-border-radius-*`, `ha-box-shadow-*`      | E01, E08       |
+| S02 | Sidebar                                                                         | `sidebar-background-color`, `sidebar-text-color`, `sidebar-icon-color`, `sidebar-selected-text-color`, `sidebar-selected-icon-color`, `ha-sidebar-width`                                                                           | E05, E08       |
+| S03 | App header and toolbars                                                         | `app-header-background-color`, `app-header-text-color`, `app-header-border-bottom`, `ha-panel-toolbar-background`                                                                                                                  | E01, E05       |
+| S04 | Settings, configuration panels and data tables                                  | `ha-panel-background`, `ha-data-table-background`, `data-table-background-color`, `table-header-background-color`, `table-row-background-color`, `table-row-alternative-background-color`                                          | E01, E08       |
+| S05 | Dialogs and more-info, including the cover dialog and camera player             | `ha-color-surface-*`, `card-background-color`, `ha-dialog-surface-background`, `ha-dialog-scrim-backdrop-filter`, `mdc-dialog-*` (legacy)                                                                                          | E07, E08       |
+| S06 | Forms, inputs, selectors, switches, checkboxes, radios, sliders, buttons, chips | `input-*`, `ha-color-form-background*`, `ha-switch-*`, `ha-checkbox-*`, `ha-radio-*`, `slider-*`, `ha-color-fill-*`, `ha-color-on-*`, `ha-button-*`, `ha-assist-chip-*`, `ha-input-chip-*`, `ha-filter-chip-*`                     | E08            |
+| S07 | Energy                                                                          | `energy-grid-consumption-color`, `energy-grid-return-color`, `energy-solar-color`, `energy-non-fossil-color`, `energy-battery-in-color`, `energy-battery-out-color`, `energy-gas-color`, `energy-heat-color`, `energy-water-color` | E04            |
+| S08 | History and logbook                                                             | `history-unavailable-color`, `history-unknown-color`, `state-*` pinning for timeline colours                                                                                                                                       | E04, E07       |
+| S09 | Map (the neon map style uses a fixed palette and cannot be themed)              | `map-filter`                                                                                                                                                                                                                       | E04, E07       |
+| S10 | Code editors                                                                    | `codemirror-*`                                                                                                                                                                                                                     | E04            |
+| S11 | Charts                                                                          | `color-1` to `color-54`                                                                                                                                                                                                            | E04            |
+| S12 | Typography, radius, spacing, shadow, animation                                  | `ha-font-*`, `ha-border-radius-*`, `ha-space-*`, `ha-box-shadow-*`, `ha-animation-duration-*`                                                                                                                                      | E08            |
+| S13 | Login, onboarding and authorisation pages                                       | None: user themes load only after login, so these pages cannot be themed                                                                                                                                                             | Assumption A03 |
+| S14 | Browser chrome                                                                  | `app-theme-color` (meta theme-color is read from this property); colour scheme meta is set from the mode logic                                                                                                                     | E05            |
+| S15 | Companion apps                                                                  | Variables read by the apps not confirmed; to be tested                                                                                                                                                                             | Assumption A03 |
+
+**Variable catalogue by group.** Only `primary-color`, `accent-color`, the `state-*` patterns and `ha-panel-background`, `ha-panel-toolbar-background`, `ha-data-table-background` and `ha-card-background` are documented officially. All others are read from source and may change (E01, E04).
+
+| Group                            | Variables (source level)                                                                                                                                                                                                             |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Primary and accent               | `primary-color`, `dark-primary-color`, `darker-primary-color`, `light-primary-color`, `accent-color`, `text-primary-color`, `text-light-primary-color`                                                                               |
+| Text                             | `primary-text-color`, `secondary-text-color`, `disabled-text-color`                                                                                                                                                                  |
+| Background and card              | `primary-background-color`, `secondary-background-color`, `card-background-color`, `clear-background-color`, `divider-color`, `outline-color`, `outline-hover-color`, `shadow-color`                                                 |
+| Status                           | `error-color`, `warning-color`, `success-color`, `info-color`                                                                                                                                                                        |
+| Colour triplets                  | `rgb-primary-color`, `rgb-accent-color`, `rgb-primary-text-color`, `rgb-card-background-color`, `rgb-error-color`, `rgb-success-color`; Home Assistant adds `rgb-<name>` automatically for hex values unless the theme sets it (E05) |
+| Semantic tokens                  | `ha-color-text-*`, `ha-color-focus`, `ha-color-border-{primary,neutral,danger,warning,success}-{quiet,normal,loud}`, `ha-color-fill-*`, `ha-color-on-*`, `ha-color-surface-*`, `ha-color-form-background*`                           |
+| Palette                          | `ha-color-{primary,neutral,orange,red,green}-{05,10,20,30,40,50,60,70,80,90,95}`, `ha-color-black`, `ha-color-white` (components should not use these directly, per the source comment)                                              |
+| Layout and type                  | `ha-border-width-*`, `ha-border-radius-*`, `ha-space-*`, `ha-content-width-*`, `ha-animation-duration-*`, `ha-box-shadow-{s,m,l}`, `ha-font-family-*`, `ha-font-size-*`, `ha-font-weight-*`, `ha-line-height-*`, `header-height`     |
+| Web Awesome bridge               | `wa-color-*`, `wa-form-control-*`, `wa-focus-ring-*`, `wa-panel-border-radius`                                                                                                                                                       |
+| Component tokens                 | `ha-switch-*`, `ha-checkbox-*`, `ha-progress-bar-*`, `ha-radio-*`, `ha-split-panel-*`, `ha-tile-info-*`, `ha-list-*`, `ha-row-item-*`, `ha-icon-button-size`                                                                         |
+| Material mappings kept in source | `mdc-theme-primary`, `mdc-theme-secondary`, `mdc-theme-error`, `mdc-dialog-*`                                                                                                                                                        |
+
+**Primary-colour behaviour.** When a theme sets `primary-color` and defines no `ha-color-primary-*` key, Home Assistant normalises its luminance, generates `light-primary-color`, `dark-primary-color`, `darker-primary-color` and the `ha-color-primary-05` to `ha-color-primary-95` scale with step 50 equal to the base colour; defining any `ha-color-primary-*` key disables this generation (E05). The 2026.12 release states that controls follow a custom theme's primary colour (E07); the mechanism is not confirmed (assumption A15).
+
+**Variables reported as having no effect or removed (E08).** `--switch-checked-*` and `--switch-unchecked-*` (2026.5); `--ha-color-shadow-light`, `--ha-color-shadow-dark` and the `--ha-shadow-*` offset, blur and spread tokens (2026.5); `--mdc-drawer-width` (renamed `--ha-sidebar-width`) and `--mdc-top-app-bar-width` (renamed `--ha-top-app-bar-width`) (2026.6); `--mdc-typography-*`, `--md-list-item-*`, `--md-outlined-icon-button-*`, `--md-sys-color-outline`, and the `--md-assist-chip-*`, `--md-input-chip-*` and `--md-filter-chip-*` families (renamed `--ha-*-chip-*`) (2026.11); `--mdc-list-*` (use `--ha-list-*` and `--ha-row-item-*`) (2026.12). The `--paper-*` family has no definitions in the theme folder and is treated as obsolete (inference).
+
+**Recent changes relevant to themes (E07, E08).** 2026.4 added `--ha-color-form-background*` and `ha-input` in place of `ha-textfield`. 2026.5 added `--ha-box-shadow-*` and the `ha-color-surface-*` tokens. 2026.6 added radio tokens and `--ha-sidebar-width`. 2026.8 added split panel and tile info tokens. 2026.11 added `--ha-panel-background`, `--ha-panel-toolbar-background` and `--ha-data-table-background` and replaced `--mdc-typography-*` with `--ha-font-*`. 2026.12 let controls follow the theme primary colour, let themes pin history timeline colours and added a neon map theme.
+
+**Experimental components.** The frontend repository contains an experimental components package whose `hac-*` components read the existing component variables first and the semantic tokens last, and its README states that the legacy variables are a temporary bridge to be removed once themes move to semantic tokens (E09 and the package README at https://github.com/home-assistant/frontend/blob/dev/packages/components/README.md). The theme therefore sets both the semantic tokens and the legacy variables, and the compatibility job tracks the removal.
+
+**Assumption register.**
+
+> Assumption A01: Working name and single theme family.
+
+> Assumption A02: Surface-to-variable mappings are inferred and must be confirmed.
+
+> Assumption A03: Profile "Auto" choice and companion app variables are unconfirmed; login and onboarding pages were confirmed as not themeable and the neon map as fixed-palette.
+
+> Assumption A04: Python and Node.js toolchain.
+
+> Assumption A05: 90 day retention of CI artefacts.
+
+> Assumption A06: Risk ratings are estimates.
+
+> Assumption A07: No SLSA level is claimed.
+
+> Assumption A08: Inline images only, 16 KiB limit.
+
+> Assumption A09: MIT or Apache-2.0 licence.
+
+> Assumption A10: Performance targets of 256 KiB, 1 second, 20 minutes.
+
+> Assumption A11: GitHub native alerts replace an external SIEM.
+
+> Assumption A12: 30 day fix time for medium findings.
+
+> Assumption A13: 7 day patch objective.
+
+> Assumption A14: 14 day compatibility, 24 hour recovery and 7 day triage targets.
+
+> Assumption A15: The mechanism by which 2026.12 controls follow the primary colour is not confirmed.
+
+**Glossary.** HACS: Home Assistant Community Store. WCAG: Web Content Accessibility Guidelines. STRIDE: spoofing, tampering, repudiation, information disclosure, denial of service, elevation of privilege. SC: success criterion. CSP: Content Security Policy. SIEM: security information and event management. SLSA: Supply-chain Levels for Software Artifacts. OIDC: OpenID Connect. EAA: European Accessibility Act.
+
+**Decision records.** D1 Pure YAML, no JavaScript (TR-ARC-01). D2 Generated and committed theme file (TR-ARC-02). D3 One file per repository (TR-ARC-04). D4 Both modes in each theme (TR-GEN-03). D5 Remote resources forbidden (TR-VAL-02). D6 Real Home Assistant instance as test oracle (TR-COV-01, TR-TST-01).
