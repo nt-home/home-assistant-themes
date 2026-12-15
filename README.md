@@ -1,5 +1,5 @@
 # Home Assistant Themes
-![Language](https://img.shields.io/badge/language-Python-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Version](https://img.shields.io/badge/version-0.2.0-informational)
+![Language](https://img.shields.io/badge/language-Python-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Version](https://img.shields.io/badge/version-0.2.1-informational) ![Build](https://img.shields.io/github/actions/workflow/status/nt-home/home-assistant-themes/ci.yml)
 
 A Home Assistant custom integration that installs pre-defined interface themes and lets you choose which one the whole interface uses. It ships the Liquid Glass theme pack, modelled on the Apple Human Interface Guidelines, in light, dark and increased-contrast variants.
 
@@ -9,6 +9,7 @@ A Home Assistant custom integration that installs pre-defined interface themes a
 - [Prerequisites](#prerequisites)
 - [Installation](#installation)
 - [Configuration](#configuration)
+- [Contributing](#contributing)
 - [Tests](#tests)
 - [License](#license)
 
@@ -17,7 +18,7 @@ A Home Assistant custom integration that installs pre-defined interface themes a
 - Installs the packaged theme files into your Home Assistant themes folder and reloads themes.
 - Offers the Liquid Glass themes `NTHome Liquid Glass` and `NTHome Liquid Glass Contrast`, each with light and dark modes.
 - Lets you choose the theme during setup, in the integration options, or with a `select` entity.
-- Validates every theme file before use: no remote URLs, scripts or oversized files.
+- Validates every theme file before use: no remote URLs, CSS escapes, remote image functions, scripts, YAML aliases, duplicate keys or oversized files.
 - Adds a theme by dropping one YAML file into `custom_components/home_assistant_themes/themes/`.
 
 ## Prerequisites
@@ -42,9 +43,11 @@ pip install --no-deps -r requirements_overrides.txt
 
 ## Configuration
 
-The integration is configured through the user interface only. Change the theme later with the integration options, with the reconfigure action, or with the `select.home_assistant_themes_theme` entity. Choose `default` to return to the standard Home Assistant theme.
+The integration is configured through the user interface only. Change the theme later with the integration options, with the reconfigure action, or with the `select.home_assistant_themes_theme` entity. Choose `default` to return to the standard Home Assistant theme. Selecting a theme sets the server default for light and dark mode and clears a default dark theme chosen earlier. Only administrators can change the theme.
 
-The integration writes its theme files to `<config>/themes/home_assistant_themes/` and deletes them when you remove the integration. If Home Assistant does not load the themes, a Repairs issue explains how to include the themes folder.
+The integration writes its theme files to `<config>/themes/home_assistant_themes/` once at setup and again at each reload. It owns that folder: it replaces the packaged files, deletes every other `*.yaml` file in it, and refuses to use the folder when it is a symbolic link. Removing the integration deletes the files and the folder. If Home Assistant does not load the themes, a Repairs issue explains how to include the themes folder.
+
+The integration makes no network requests, stores no credentials and collects no telemetry. It polls nothing, so state changes only when you act. Theme changes and refused changes are recorded in the Home Assistant log without personal data.
 
 Significant configuration files:
 
@@ -52,6 +55,10 @@ Significant configuration files:
 - `hacs.json`
 - `pyproject.toml`
 - `.yamllint.yaml`
+
+## Contributing
+
+Contributions are welcome. Fork the [repository](https://github.com/nt-home/home-assistant-themes), create a branch, make your changes, and open a pull request. Run `pytest` to verify your changes before submitting.
 
 ## Tests
 
@@ -63,4 +70,4 @@ pytest
 
 ## License
 
-This project is licensed under the [MIT](LICENSE) License.
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.

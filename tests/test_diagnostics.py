@@ -22,3 +22,9 @@ async def test_diagnostics_redacts_identifiers(
     assert entry.entry_id not in dumped
     assert "Home Assistant Themes" not in result["entry"]["title"]
     assert result["entry"]["data"] == {}
+
+
+async def test_diagnostics_work_for_an_entry_that_is_not_loaded(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    result = await async_get_config_entry_diagnostics(hass, entry)
+    assert result["packs"] == []
+    assert entry.entry_id not in json.dumps(result)

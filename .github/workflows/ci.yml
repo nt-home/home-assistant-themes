@@ -45,6 +45,8 @@ jobs:
         run: pylint custom_components
       - name: Theme YAML lint
         run: yamllint -c .yamllint.yaml custom_components/home_assistant_themes/themes custom_components/home_assistant_themes/quality_scale.yaml
+      - name: Translations match strings
+        run: cmp custom_components/home_assistant_themes/strings.json custom_components/home_assistant_themes/translations/en.json
       - name: Tests and coverage
         run: pytest --cov-fail-under=95
       - name: Domain and application coverage
@@ -57,6 +59,8 @@ jobs:
         run: pytest tests/test_architecture.py --no-cov
       - name: Performance tests
         run: pytest -m "perf or soak" --no-cov
+      - name: Event-loop blocking check
+        run: python -X dev -m pytest --no-cov
       # The four orjson advisories have no fixed release on PyPI; the exception is recorded in SECURITY.md.
       - name: Dependency audit
         run: >-
@@ -65,3 +69,23 @@ jobs:
           --ignore-vuln PYSEC-2026-4404
           --ignore-vuln PYSEC-2026-4405
           --ignore-vuln PYSEC-2026-4406
+      - name: Advisory scan of the runtime requirements
+        run: |
+          python3 -c "import json;print('\n'.join(json.load(open('custom_components/home_assistant_themes/manifest.json'))['requirements']))" > runtime-requirements.txt
+          pip-audit -r runtime-requirements.txt
+  beta:
+    name: Home Assistant beta (non-blocking)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Install the test plugin for the Home Assistant beta
+        run: pip install --pre pytest-homeassistant-custom-component pytest-cov
+      - name: Tests against the beta
+        run: pytest --no-cov

@@ -112,3 +112,11 @@ async def test_unknown_user_is_refused(hass: HomeAssistant, frontend: FakeFronte
     assert await setup_entry(hass, entry)
     with pytest.raises(Unauthorized):
         await _select(hass, LIQUID, Context(user_id="missing-user"))
+
+
+async def test_successful_change_is_audited(
+    hass: HomeAssistant, frontend: FakeFrontend, entry: MockConfigEntry, caplog: pytest.LogCaptureFixture
+) -> None:
+    assert await setup_entry(hass, entry)
+    await _select(hass, LIQUID)
+    assert f"Audit: theme changed to {LIQUID}" in caplog.text

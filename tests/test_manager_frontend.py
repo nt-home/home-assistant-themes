@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+from unittest.mock import patch
+
 import pytest
+import yaml
+from homeassistant.components import frontend as real_frontend
 from homeassistant.components.frontend import DATA_THEMES
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError
@@ -55,3 +59,21 @@ async def test_adapter_translates_service_errors(hass: HomeAssistant) -> None:
 async def test_adapter_reports_loaded_names(hass: HomeAssistant) -> None:
     hass.data[DATA_THEMES] = {"One": {}}
     assert FrontendAdapter(hass).loaded_theme_names() == frozenset({"One"})
+
+
+async def test_real_frontend_services_accept_what_the_adapter_sends(hass: HomeAssistant) -> None:
+    """Drive the genuine ``frontend`` theme services, not the fake, through the manager."""
+    manager = create_manager(hass)
+    packs = await manager.async_load()
+    themes = {name: yaml.safe_load(pack.text)[name] for pack in packs for name in pack.theme_names}
+    await real_frontend._async_setup_themes(hass, {})
+    with patch.object(real_frontend, "async_hass_config_yaml", return_value={"frontend": {"themes": themes}}):
+        await manager.async_install()
+        assert set(themes) <= set(hass.data[DATA_THEMES])
+        await manager.async_select("NTHome Liquid Glass")
+        assert hass.data[real_frontend.DATA_DEFAULT_THEME] == "NTHome Liquid Glass"
+        assert hass.data[real_frontend.DATA_DEFAULT_DARK_THEME] is None
+        await manager.async_select("default")
+        assert hass.data[real_frontend.DATA_DEFAULT_THEME] == "default"
+        with pytest.raises(ThemeSelectionError):
+            await manager.async_select("Not Mine")
