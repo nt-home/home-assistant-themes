@@ -13,12 +13,13 @@
     "primary-color", "accent-color", "primary-background-color", "secondary-background-color",
     "card-background-color", "primary-text-color", "secondary-text-color", "text-primary-color",
     "disabled-text-color", "divider-color", "outline-color", "error-color", "warning-color",
-    "success-color", "info-color", "state-active-color", "ha-card-border-radius", "ha-card-box-shadow",
-    "ha-font-family-body", "paper-font-body1_-_font-family",
+    "success-color", "info-color", "state-active-color",
   ];
+  // Only colour tokens cross the border: every other theme variable is a layout input of the page's
+  // own components, and copying it breaks that page's layout.
+  const COLOUR_VARIABLE = /^--(primary|accent|secondary|card|text|disabled|divider|outline|error|warning|success|info|state-active)[a-z0-9-]*-color$/;
   const BRIDGE_CSS = `
     :root {
-      accent-color: var(--primary-color);
       --mdc-theme-primary: var(--primary-color);
       --mdc-theme-secondary: var(--accent-color);
       --mdc-theme-background: var(--primary-background-color);
@@ -69,7 +70,7 @@
       if (value) values.set(`--${name}`, value);
     }
     for (const name of root.style) {
-      if (name.startsWith("--")) values.set(name, root.style.getPropertyValue(name));
+      if (COLOUR_VARIABLE.test(name)) values.set(name, root.style.getPropertyValue(name));
     }
     return values;
   };

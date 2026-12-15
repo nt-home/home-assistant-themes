@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-15
+
+### Fixed
+
+- Fixed the iframe theme bridge breaking the layout of add-on pages such as ESPHome Builder by copying only colour variables into the iframe instead of every theme variable, which included spacing, size, radius and typography values that the page's own components use for layout
+- Added a security test that keeps layout variables out of the bridge script
+
+### Changed
+
+- Updated `README.md` documentation
+- Bumped version to 0.3.1
+
 ## [0.3.0] - 2026-12-15
 
 ### Added

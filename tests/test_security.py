@@ -78,3 +78,20 @@ def test_iframe_bridge_has_no_network_or_dynamic_code() -> None:
         "innerHTML", "document.write", "postMessage", "import(", "localStorage", "document.cookie",
     ):  # fmt: skip
         assert fragment not in text, fragment
+
+
+def test_iframe_bridge_copies_colour_tokens_only() -> None:
+    text = BRIDGE.read_text(encoding="utf-8")
+    assert "COLOUR_VARIABLE.test(name)" in text
+    for fragment in (
+        "radius",
+        "font",
+        "box-shadow",
+        "spacing",
+        "padding",
+        "width",
+        "height",
+        "mdc-shape",
+        "accent-color:",
+    ):
+        assert fragment not in text, fragment
