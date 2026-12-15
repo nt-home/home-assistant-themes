@@ -14,7 +14,7 @@ from custom_components.home_assistant_themes.domain.errors import ThemeValidatio
 
 from .conftest import FakeFrontend, setup_entry
 
-APPLE = "NTHome Apple Home"
+LIQUID = "NTHome Liquid Glass"
 LIST_PACKS = "custom_components.home_assistant_themes.infrastructure.catalog.PackagedThemeCatalog.list_packs"
 
 
@@ -22,11 +22,11 @@ async def test_user_flow_creates_the_entry(hass: HomeAssistant, frontend: FakeFr
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "user"
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_THEME: APPLE})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_THEME: LIQUID})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["options"] == {CONF_THEME: APPLE}
+    assert result["options"] == {CONF_THEME: LIQUID}
     await hass.async_block_till_done()
-    assert frontend.set_theme_calls[-1] == {"name": APPLE, "name_dark": "none"}
+    assert frontend.set_theme_calls[-1] == {"name": LIQUID, "name_dark": "none"}
 
 
 async def test_user_flow_aborts_when_a_packaged_theme_is_invalid(hass: HomeAssistant, frontend: FakeFrontend) -> None:
@@ -49,12 +49,12 @@ async def test_reconfigure_changes_the_theme(
     result = await entry.start_reconfigure_flow(hass)
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "reconfigure"
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_THEME: APPLE})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_THEME: LIQUID})
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
     await hass.async_block_till_done()
-    assert entry.options[CONF_THEME] == APPLE
-    assert frontend.set_theme_calls[-1] == {"name": APPLE, "name_dark": "none"}
+    assert entry.options[CONF_THEME] == LIQUID
+    assert frontend.set_theme_calls[-1] == {"name": LIQUID, "name_dark": "none"}
 
 
 async def test_reconfigure_aborts_when_a_packaged_theme_is_invalid(
@@ -75,11 +75,11 @@ async def test_options_flow_changes_the_theme_and_reloads(
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "init"
-    result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_THEME: f"{APPLE} Contrast"})
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_THEME: f"{LIQUID} Contrast"})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
-    assert entry.options[CONF_THEME] == f"{APPLE} Contrast"
-    assert frontend.set_theme_calls[-1] == {"name": f"{APPLE} Contrast", "name_dark": "none"}
+    assert entry.options[CONF_THEME] == f"{LIQUID} Contrast"
+    assert frontend.set_theme_calls[-1] == {"name": f"{LIQUID} Contrast", "name_dark": "none"}
 
 
 async def test_options_flow_aborts_when_a_packaged_theme_is_invalid(

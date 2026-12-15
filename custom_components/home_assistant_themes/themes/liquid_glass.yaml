@@ -1,10 +1,10 @@
 # =============================================================================
-# NTHome Apple Home v4.1  (2026-12-15)
+# NTHome Liquid Glass v4.1  (2026-12-15)
 # Home Assistant theme for phones and tablets, modelled on Apple Home and the
 # Apple Human Interface Guidelines (HIG), with matching light and dark modes.
 # Two themes in this file:
-#   "NTHome Apple Home"           the everyday theme (Apple default colours)
-#   "NTHome Apple Home Contrast"  Increase Contrast variant (Apple accessible colours,
+#   "NTHome Liquid Glass"           the everyday theme (Apple default colours)
+#   "NTHome Liquid Glass Contrast"  Increase Contrast variant (Apple accessible colours,
 #                                 opaque surfaces, stronger borders, 3:1 control outlines)
 #
 # What changed from v3
@@ -39,7 +39,7 @@
 #   - A theme cannot restyle an active tile's background (Apple Home's bright "on" tile).
 #     Tile state shows through the icon colour and the state text.
 #   - Reduce Motion and Reduce Transparency are operating-system settings that a Home
-#     Assistant theme cannot read. Use the "NTHome Apple Home Contrast" theme (opaque surfaces)
+#     Assistant theme cannot read. Use the "NTHome Liquid Glass Contrast" theme (opaque surfaces)
 #     for reduced transparency.
 #
 # Sources
@@ -56,7 +56,7 @@
 #   https://developer.apple.com/design/human-interface-guidelines/widgets
 #   https://developer.apple.com/design/human-interface-guidelines/homekit
 # =============================================================================
-NTHome Apple Home:
+NTHome Liquid Glass:
 
   # --- Typography: HIG text styles, ha-font-size-scale acts as Dynamic Type ---
   # xs 11 = HIG minimum (iOS), s 13 footnote, m 15 subheadline, l 17 body (HIG default), xl 20 title 3,
@@ -767,7 +767,7 @@ NTHome Apple Home:
       energy-gas-color: "var(--nth-brown)"
       energy-water-color: "var(--nth-cyan)"
 
-NTHome Apple Home Contrast:
+NTHome Liquid Glass Contrast:
 
   # --- Typography: HIG text styles, ha-font-size-scale acts as Dynamic Type ---
   # xs 11 = HIG minimum (iOS), s 13 footnote, m 15 subheadline, l 17 body (HIG default), xl 20 title 3,

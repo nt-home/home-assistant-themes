@@ -29,9 +29,9 @@ Mini Theme:
 
 def test_packaged_catalog_loads_every_pack() -> None:
     packs = PackagedThemeCatalog(PACKAGED).list_packs()
-    assert [pack.pack_id for pack in packs] == ["apple_design"]
-    assert packs[0].theme_names == ("NTHome Apple Home", "NTHome Apple Home Contrast")
-    assert packs[0].title == "Apple Design"
+    assert [pack.pack_id for pack in packs] == ["liquid_glass"]
+    assert packs[0].theme_names == ("NTHome Liquid Glass", "NTHome Liquid Glass Contrast")
+    assert packs[0].title == "Liquid Glass"
 
 
 def test_hidden_files_are_ignored(tmp_path: Path) -> None:

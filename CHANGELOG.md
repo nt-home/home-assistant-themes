@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-15
+
+### Added
+
+- Added MIT `LICENSE` file
+- Added `requirements_overrides.txt` to install the Pillow and orjson releases that Home Assistant 2026.12 pins
+- Added `@nthome` as code owner in `manifest.json`
+
+### Changed
+
+- **Breaking:** Renamed the theme pack `apple_design` to `liquid_glass` and the themes to `NTHome Liquid Glass` and `NTHome Liquid Glass Contrast`
+- Changed the documentation and issue tracker URLs in `manifest.json` to the GitHub repository
+- Changed `ci.yml` to install the overrides and to ignore four orjson advisories that have no fixed release
+- Updated `SECURITY.md` exceptions table and decision record D9
+
+### Security
+
+- Fixed the Pillow advisories in the test environment by pinning Pillow 13.0.0
+
 ## [0.1.0] - 2026-12-15
 
 ### Added

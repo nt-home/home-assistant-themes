@@ -1,7 +1,7 @@
 {
   "domain": "home_assistant_themes",
   "name": "Home Assistant Themes",
-  "codeowners": [],
+  "codeowners": ["@nthome"],
   "config_flow": true,
   "dependencies": [
     "frontend"
@@ -15,5 +15,5 @@
   ],
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

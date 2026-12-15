@@ -14,7 +14,7 @@ from custom_components.home_assistant_themes.infrastructure.catalog import Packa
 PACKAGED = Path(__file__).resolve().parent.parent / "custom_components" / "home_assistant_themes" / "themes"
 PACKS = PackagedThemeCatalog(PACKAGED).list_packs()
 THEMES = {name: yaml.safe_load(pack.text)[name] for pack in PACKS for name in pack.theme_names}
-HIGH_CONTRAST = "NTHome Apple Home Contrast"
+HIGH_CONTRAST = "NTHome Liquid Glass Contrast"
 TEXT_PAIRS = (
     ("primary-text-color", "card-background-color"),
     ("secondary-text-color", "card-background-color"),

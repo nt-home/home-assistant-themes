@@ -91,7 +91,7 @@ def test_percent_encoded_svg_data_url_is_allowed() -> None:
     assert validate_themes(themes, 10) == ("Test Theme",)
 
 
-@pytest.mark.parametrize("pack_id", ["apple_design", "a", "pack_2"])
+@pytest.mark.parametrize("pack_id", ["liquid_glass", "a", "pack_2"])
 def test_valid_pack_ids(pack_id: str) -> None:
     validate_pack_id(pack_id)
 

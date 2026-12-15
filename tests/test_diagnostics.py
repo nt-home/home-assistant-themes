@@ -17,7 +17,7 @@ async def test_diagnostics_redacts_identifiers(
 ) -> None:
     assert await setup_entry(hass, entry)
     result = await async_get_config_entry_diagnostics(hass, entry)
-    assert result["packs"] == [{"pack_id": "apple_design", "themes": 2}]
+    assert result["packs"] == [{"pack_id": "liquid_glass", "themes": 2}]
     dumped = json.dumps(result)
     assert entry.entry_id not in dumped
     assert "Home Assistant Themes" not in result["entry"]["title"]

@@ -28,9 +28,13 @@ jobs:
         with:
           python-version: "3.14"
           cache: pip
-          cache-dependency-path: requirements_test.txt
+          cache-dependency-path: |
+            requirements_test.txt
+            requirements_overrides.txt
       - name: Install test requirements
-        run: pip install -r requirements_test.txt
+        run: |
+          pip install -r requirements_test.txt
+          pip install --no-deps -r requirements_overrides.txt
       - name: Ruff lint
         run: ruff check .
       - name: Ruff format
@@ -53,5 +57,11 @@ jobs:
         run: pytest tests/test_architecture.py --no-cov
       - name: Performance tests
         run: pytest -m "perf or soak" --no-cov
+      # The four orjson advisories have no fixed release on PyPI; the exception is recorded in SECURITY.md.
       - name: Dependency audit
-        run: pip-audit
+        run: >-
+          pip-audit
+          --ignore-vuln PYSEC-2026-4403
+          --ignore-vuln PYSEC-2026-4404
+          --ignore-vuln PYSEC-2026-4405
+          --ignore-vuln PYSEC-2026-4406

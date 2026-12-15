@@ -19,7 +19,7 @@ from custom_components.home_assistant_themes.domain.errors import ThemeActivatio
 
 from .conftest import FakeFrontend, setup_entry
 
-APPLE = "NTHome Apple Home"
+LIQUID = "NTHome Liquid Glass"
 ENTITY_ID = "select.home_assistant_themes_theme"
 
 
@@ -41,7 +41,7 @@ async def test_entity_lists_the_shipped_themes(
     assert state is not None
     assert state.state == "default"
     assert state.attributes["options"][0] == "default"
-    assert APPLE in state.attributes["options"]
+    assert LIQUID in state.attributes["options"]
     registry_entry = er.async_get(hass).async_get(ENTITY_ID)
     assert registry_entry is not None
     assert registry_entry.unique_id == f"{entry.entry_id}_theme"
@@ -51,12 +51,12 @@ async def test_select_applies_and_stores_the_theme(
     hass: HomeAssistant, frontend: FakeFrontend, entry: MockConfigEntry
 ) -> None:
     assert await setup_entry(hass, entry)
-    await _select(hass, APPLE)
-    assert frontend.set_theme_calls[-1] == {"name": APPLE, "name_dark": "none"}
-    assert entry.options[CONF_THEME] == APPLE
+    await _select(hass, LIQUID)
+    assert frontend.set_theme_calls[-1] == {"name": LIQUID, "name_dark": "none"}
+    assert entry.options[CONF_THEME] == LIQUID
     state = hass.states.get(ENTITY_ID)
     assert state is not None
-    assert state.state == APPLE
+    assert state.state == LIQUID
     assert frontend.reload_calls == 1
 
 
@@ -80,7 +80,7 @@ async def test_select_failure_is_a_translated_error(
         ),
         pytest.raises(HomeAssistantError),
     ):
-        await _select(hass, APPLE)
+        await _select(hass, LIQUID)
     assert entry.options[CONF_THEME] == "default"
 
 
@@ -94,7 +94,7 @@ async def test_non_admin_is_refused_and_audited(
     assert await setup_entry(hass, entry)
     plain_user = await hass.auth.async_create_user("Plain", group_ids=[GROUP_ID_USER])
     with pytest.raises(Unauthorized):
-        await _select(hass, APPLE, Context(user_id=plain_user.id))
+        await _select(hass, LIQUID, Context(user_id=plain_user.id))
     assert "Audit: theme change refused" in caplog.text
     assert entry.options[CONF_THEME] == "default"
     assert frontend.set_theme_calls[-1]["name"] == "default"
@@ -104,11 +104,11 @@ async def test_admin_is_allowed(
     hass: HomeAssistant, frontend: FakeFrontend, entry: MockConfigEntry, hass_admin_user: MockUser
 ) -> None:
     assert await setup_entry(hass, entry)
-    await _select(hass, APPLE, Context(user_id=hass_admin_user.id))
-    assert entry.options[CONF_THEME] == APPLE
+    await _select(hass, LIQUID, Context(user_id=hass_admin_user.id))
+    assert entry.options[CONF_THEME] == LIQUID
 
 
 async def test_unknown_user_is_refused(hass: HomeAssistant, frontend: FakeFrontend, entry: MockConfigEntry) -> None:
     assert await setup_entry(hass, entry)
     with pytest.raises(Unauthorized):
-        await _select(hass, APPLE, Context(user_id="missing-user"))
+        await _select(hass, LIQUID, Context(user_id="missing-user"))

@@ -1,0 +1,6 @@
+# Security overrides installed after requirements_test.txt with: pip install --no-deps -r requirements_overrides.txt
+# Home Assistant 2026.10.4 pins Pillow 12.3.0 and orjson 3.11.9, which carry published advisories. The fixed
+# releases below are the versions Home Assistant 2026.12 pins. Remove this file when
+# pytest-homeassistant-custom-component supports Home Assistant 2026.12 or later.
+Pillow==13.0.0
+orjson==3.13.0

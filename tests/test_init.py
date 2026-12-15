@@ -19,11 +19,11 @@ from custom_components.home_assistant_themes.domain.errors import (
 
 from .conftest import FakeFrontend, setup_entry
 
-APPLE = "NTHome Apple Home"
+LIQUID = "NTHome Liquid Glass"
 
 
 def _installed(hass: HomeAssistant) -> Path:
-    return Path(hass.config.path("themes", DOMAIN, "apple_design.yaml"))
+    return Path(hass.config.path("themes", DOMAIN, "liquid_glass.yaml"))
 
 
 async def test_setup_installs_files_reloads_and_selects_default(
@@ -33,7 +33,7 @@ async def test_setup_installs_files_reloads_and_selects_default(
     assert entry.state is ConfigEntryState.LOADED
     assert _installed(hass).is_file()
     assert frontend.reload_calls == 1
-    assert {APPLE, f"{APPLE} Contrast"} <= set(hass.data["frontend_themes"])
+    assert {LIQUID, f"{LIQUID} Contrast"} <= set(hass.data["frontend_themes"])
     assert frontend.set_theme_calls == [{"name": "default", "name_dark": "none"}]
     assert ir.async_get(hass).async_get_issue(DOMAIN, ISSUE_THEMES_NOT_LOADED) is None
 
@@ -41,9 +41,9 @@ async def test_setup_installs_files_reloads_and_selects_default(
 async def test_setup_applies_the_stored_theme(
     hass: HomeAssistant, frontend: FakeFrontend, entry: MockConfigEntry
 ) -> None:
-    hass.config_entries.async_update_entry(entry, options={CONF_THEME: APPLE})
+    hass.config_entries.async_update_entry(entry, options={CONF_THEME: LIQUID})
     assert await setup_entry(hass, entry)
-    assert frontend.set_theme_calls == [{"name": APPLE, "name_dark": "none"}]
+    assert frontend.set_theme_calls == [{"name": LIQUID, "name_dark": "none"}]
 
 
 async def test_vanished_stored_theme_falls_back_to_default(
@@ -58,7 +58,7 @@ async def test_missing_include_raises_issue_and_skips_selection(
     hass: HomeAssistant, frontend: FakeFrontend, entry: MockConfigEntry
 ) -> None:
     frontend.include_enabled = False
-    hass.config_entries.async_update_entry(entry, options={CONF_THEME: APPLE})
+    hass.config_entries.async_update_entry(entry, options={CONF_THEME: LIQUID})
     assert await setup_entry(hass, entry)
     assert frontend.set_theme_calls == []
     assert ir.async_get(hass).async_get_issue(DOMAIN, ISSUE_THEMES_NOT_LOADED) is not None
@@ -86,7 +86,7 @@ async def test_remove_deletes_files_and_reloads(
     assert not _installed(hass).exists()
     assert frontend.reload_calls == 2
     assert "frontend_themes" in hass.data
-    assert not (set(hass.data["frontend_themes"]) & {APPLE})
+    assert not (set(hass.data["frontend_themes"]) & {LIQUID})
 
 
 async def test_remove_survives_a_storage_error(

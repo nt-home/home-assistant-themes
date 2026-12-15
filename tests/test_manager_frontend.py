@@ -19,8 +19,8 @@ async def test_choices_start_with_default_and_list_shipped_themes(hass: HomeAssi
     assert manager.choices == ("default",)
     await manager.async_load()
     assert manager.choices[0] == "default"
-    assert "NTHome Apple Home" in manager.choices
-    assert manager.packs[0].pack_id == "apple_design"
+    assert "NTHome Liquid Glass" in manager.choices
+    assert manager.packs[0].pack_id == "liquid_glass"
 
 
 async def test_select_rejects_unknown_theme(hass: HomeAssistant, frontend: FakeFrontend) -> None:
@@ -36,7 +36,7 @@ async def test_select_rejects_theme_the_frontend_has_not_loaded(hass: HomeAssist
     manager = create_manager(hass)
     assert await manager.async_install() == frozenset(manager.theme_names)
     with pytest.raises(ThemeActivationError):
-        await manager.async_select("NTHome Apple Home")
+        await manager.async_select("NTHome Liquid Glass")
 
 
 async def test_adapter_translates_service_errors(hass: HomeAssistant) -> None:

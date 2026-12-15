@@ -1,7 +1,7 @@
 # Home Assistant Themes
-![Language](https://img.shields.io/badge/language-Python-blue) ![Version](https://img.shields.io/badge/version-0.1.0-informational)
+![Language](https://img.shields.io/badge/language-Python-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Version](https://img.shields.io/badge/version-0.2.0-informational)
 
-A Home Assistant custom integration that installs pre-defined interface themes and lets you choose which one the whole interface uses. It ships the Apple Design theme pack, modelled on the Apple Human Interface Guidelines, in light, dark and increased-contrast variants.
+A Home Assistant custom integration that installs pre-defined interface themes and lets you choose which one the whole interface uses. It ships the Liquid Glass theme pack, modelled on the Apple Human Interface Guidelines, in light, dark and increased-contrast variants.
 
 ## Table of Contents
 
@@ -15,7 +15,7 @@ A Home Assistant custom integration that installs pre-defined interface themes a
 ## Features
 
 - Installs the packaged theme files into your Home Assistant themes folder and reloads themes.
-- Offers the Apple Design themes `NTHome Apple Home` and `NTHome Apple Home Contrast`, each with light and dark modes.
+- Offers the Liquid Glass themes `NTHome Liquid Glass` and `NTHome Liquid Glass Contrast`, each with light and dark modes.
 - Lets you choose the theme during setup, in the integration options, or with a `select` entity.
 - Validates every theme file before use: no remote URLs, scripts or oversized files.
 - Adds a theme by dropping one YAML file into `custom_components/home_assistant_themes/themes/`.
@@ -37,6 +37,7 @@ To set up a development environment, install the test requirements:
 
 ```bash
 pip install -r requirements_test.txt
+pip install --no-deps -r requirements_overrides.txt
 ```
 
 ## Configuration
@@ -62,4 +63,4 @@ pytest
 
 ## License
 
-This project's license is not specified.
+This project is licensed under the [MIT](LICENSE) License.
