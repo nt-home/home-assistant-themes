@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import pytest
 import yaml
-from homeassistant.components.frontend import DATA_THEMES, THEME_SCHEMA
+from homeassistant.components.frontend import DATA_DEFAULT_DARK_THEME, DATA_DEFAULT_THEME, DATA_THEMES, THEME_SCHEMA
 from homeassistant.core import HomeAssistant, ServiceCall
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -44,6 +44,8 @@ class FakeFrontend:
 
     async def _set_theme(self, call: ServiceCall) -> None:
         self.set_theme_calls.append(dict(call.data))
+        self.hass.data[DATA_DEFAULT_THEME] = call.data["name"]
+        self.hass.data[DATA_DEFAULT_DARK_THEME] = None
 
 
 @pytest.fixture
@@ -51,6 +53,8 @@ def frontend(hass: HomeAssistant) -> Generator[FakeFrontend]:
     """Provide the fake frontend services and mark the dependency as loaded."""
     fake = FakeFrontend(hass)
     hass.data[DATA_THEMES] = {}
+    hass.data[DATA_DEFAULT_THEME] = "default"
+    hass.data[DATA_DEFAULT_DARK_THEME] = None
     hass.config.components.add("frontend")
     hass.services.async_register("frontend", "reload_themes", fake._reload)
     hass.services.async_register("frontend", "set_theme", fake._set_theme)

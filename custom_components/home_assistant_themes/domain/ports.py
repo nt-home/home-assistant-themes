@@ -41,3 +41,11 @@ class FrontendPort(Protocol):
     def loaded_theme_names(self) -> frozenset[str]:
         """Return the names of the themes the frontend currently knows."""
         ...
+
+    def is_server_theme(self, name: str) -> bool:
+        """Return whether ``name`` is already the server default for light and dark mode."""
+        ...
+
+    async def async_clear_user_themes(self) -> int:
+        """Make every user follow the server default theme and return how many users changed."""
+        ...

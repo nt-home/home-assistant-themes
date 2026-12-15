@@ -4,6 +4,27 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-15
+
+### Added
+
+- Added `FrontendAdapter.async_clear_user_themes` and `is_server_theme` in `infrastructure/frontend.py` and the matching `FrontendPort` methods in `ports.py`
+- Added tests for the profile theme reset, the restart that keeps profile choices and the reset failure
+- Added decision record D12 to `theme.technical.requirements.instructions.md`
+
+### Changed
+
+- Changed `ThemeManager.async_select` to reset each user's saved profile theme to follow the server default, unless `keep_user_themes` is set
+- Changed the setup in `__init__.py` to keep profile choices when a restart re-applies an unchanged server theme
+- Changed the theme descriptions in `strings.json` and `translations/en.json`
+- Changed the `FakeFrontend` fixture in `conftest.py` to record the server default theme like Home Assistant
+- Updated `README.md` documentation
+- Bumped version to 0.2.2
+
+### Fixed
+
+- Fixed selecting a theme in the integration having no visible effect for users whose profile theme outranked the server default
+
 ## [0.2.1] - 2026-12-15
 
 ### Added
@@ -74,6 +95,7 @@ All notable changes to this project will be documented in this file. The format 
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
-[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/nt-home/home-assistant-themes/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/nt-home/home-assistant-themes/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/nt-home/home-assistant-themes/releases/tag/v0.2.0

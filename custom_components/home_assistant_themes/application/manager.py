@@ -78,21 +78,35 @@ class ThemeManager:
             _LOGGER.warning("%d shipped themes are not loaded by the frontend", len(missing))
         return missing
 
-    async def async_select(self, theme: str) -> None:
-        """Make a theme the server default.
+    def is_server_theme(self, theme: str) -> bool:
+        """Return whether a theme is already the server default for light and dark mode."""
+        return self._frontend.is_server_theme(theme)
+
+    async def async_select(self, theme: str, *, keep_user_themes: bool = False) -> None:
+        """Make a theme the server default and, unless kept, the theme every user sees.
+
+        A theme chosen in a user profile outranks the server default, so selecting a theme
+        here also resets the profile choices to "follow the server default".
 
         Args:
             theme: ``default`` or the name of a shipped theme.
+            keep_user_themes: Leave the themes users chose in their profiles untouched.
 
         Raises:
             ThemeSelectionError: The theme is not shipped by this integration.
-            ThemeActivationError: The theme is shipped but the frontend has not loaded it.
+            ThemeActivationError: The theme is shipped but the frontend has not loaded it,
+                or the profile choices could not be reset.
         """
         if theme not in self.choices:
             raise ThemeSelectionError("theme is not provided by this integration")
         if theme != THEME_DEFAULT and theme not in self._frontend.loaded_theme_names():
             raise ThemeActivationError("theme is not loaded by the frontend")
         await self._frontend.async_select_theme(theme)
+        if keep_user_themes:
+            return
+        cleared = await self._frontend.async_clear_user_themes()
+        if cleared:
+            _LOGGER.info("Reset the profile theme of %d users to follow the server default", cleared)
 
     async def async_uninstall(self) -> None:
         """Delete the written files and reload the frontend."""

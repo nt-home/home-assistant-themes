@@ -59,7 +59,8 @@ async def _async_apply_selection(manager: ThemeManager, entry: ThemesConfigEntry
         _LOGGER.warning("Stored theme is no longer shipped, using the standard theme")
         theme = THEME_DEFAULT
     try:
-        await manager.async_select(theme)
+        # A restart re-applies the stored theme; keep profile choices made since then.
+        await manager.async_select(theme, keep_user_themes=manager.is_server_theme(theme))
     except ThemeActivationError as err:
         raise ConfigEntryNotReady(translation_domain=DOMAIN, translation_key="select_failed") from err
 

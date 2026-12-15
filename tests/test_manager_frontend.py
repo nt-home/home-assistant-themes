@@ -6,8 +6,10 @@ from unittest.mock import patch
 
 import pytest
 import yaml
+from homeassistant.auth.const import GROUP_ID_USER
 from homeassistant.components import frontend as real_frontend
 from homeassistant.components.frontend import DATA_THEMES
+from homeassistant.components.frontend.storage import async_user_store
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError
 
@@ -77,3 +79,62 @@ async def test_real_frontend_services_accept_what_the_adapter_sends(hass: HomeAs
         assert hass.data[real_frontend.DATA_DEFAULT_THEME] == "default"
         with pytest.raises(ThemeSelectionError):
             await manager.async_select("Not Mine")
+
+
+async def _saved_theme(hass: HomeAssistant, user_id: str) -> object:
+    return (await async_user_store(hass, user_id)).data.get("theme")
+
+
+async def test_select_resets_profile_themes_to_follow_the_server(hass: HomeAssistant, frontend: FakeFrontend) -> None:
+    """A theme saved in a profile outranks the server default, so selecting must reset it."""
+    personal = await hass.auth.async_create_user("Personal", group_ids=[GROUP_ID_USER])
+    untouched = await hass.auth.async_create_user("Untouched", group_ids=[GROUP_ID_USER])
+    following = await hass.auth.async_create_user("Following", group_ids=[GROUP_ID_USER])
+    inactive = await hass.auth.async_create_user("Inactive", group_ids=[GROUP_ID_USER])
+    await hass.auth.async_update_user(inactive, is_active=False)
+    await (await async_user_store(hass, personal.id)).async_set_item(
+        "theme", {"theme": "Other", "dark": True, "primaryColor": "#112233"}
+    )
+    await (await async_user_store(hass, following.id)).async_set_item("theme", {"theme": ""})
+    await (await async_user_store(hass, inactive.id)).async_set_item("theme", {"theme": "Other"})
+    manager = create_manager(hass)
+    await manager.async_install()
+
+    await manager.async_select("NTHome Liquid Glass")
+
+    assert await _saved_theme(hass, personal.id) == {"theme": "", "dark": True, "primaryColor": "#112233"}
+    assert await _saved_theme(hass, untouched.id) == {"theme": ""}
+    assert await _saved_theme(hass, following.id) == {"theme": ""}
+    assert await _saved_theme(hass, inactive.id) == {"theme": "Other"}
+
+
+async def test_keep_user_themes_leaves_profiles_alone(hass: HomeAssistant, frontend: FakeFrontend) -> None:
+    personal = await hass.auth.async_create_user("Personal", group_ids=[GROUP_ID_USER])
+    await (await async_user_store(hass, personal.id)).async_set_item("theme", {"theme": "Other"})
+    manager = create_manager(hass)
+    await manager.async_install()
+    await manager.async_select("NTHome Liquid Glass", keep_user_themes=True)
+    assert await _saved_theme(hass, personal.id) == {"theme": "Other"}
+
+
+async def test_user_theme_reset_failure_is_an_activation_error(hass: HomeAssistant) -> None:
+    await hass.auth.async_create_user("Personal", group_ids=[GROUP_ID_USER])
+    adapter = FrontendAdapter(hass)
+    with (
+        patch(
+            "custom_components.home_assistant_themes.infrastructure.frontend.async_user_store",
+            side_effect=OSError("disk full"),
+        ),
+        pytest.raises(ThemeActivationError),
+    ):
+        await adapter.async_clear_user_themes()
+
+
+async def test_adapter_knows_the_server_theme(hass: HomeAssistant) -> None:
+    adapter = FrontendAdapter(hass)
+    hass.data[real_frontend.DATA_DEFAULT_THEME] = "One"
+    hass.data[real_frontend.DATA_DEFAULT_DARK_THEME] = None
+    assert adapter.is_server_theme("One")
+    assert not adapter.is_server_theme("Two")
+    hass.data[real_frontend.DATA_DEFAULT_DARK_THEME] = "Two"
+    assert not adapter.is_server_theme("One")
