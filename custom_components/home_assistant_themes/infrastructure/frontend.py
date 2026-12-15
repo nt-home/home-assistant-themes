@@ -18,7 +18,7 @@ from ..const import (
     SERVICE_TIMEOUT_SECONDS,
     THEME_NONE,
     USER_DATA_THEME,
-    USER_THEME_FOLLOW_SERVER,
+    USER_THEME_COLOR_KEYS,
     USER_THEME_KEY,
 )
 from ..domain.errors import ThemeActivationError
@@ -65,19 +65,23 @@ class FrontendAdapter:
         """Return whether ``name`` is already the server default for light and dark mode."""
         return self._hass.data.get(DATA_DEFAULT_THEME) == name and self._hass.data.get(DATA_DEFAULT_DARK_THEME) is None
 
-    async def async_clear_user_themes(self) -> int:
-        """Reset each user's profile theme so that the server default theme applies.
+    async def async_sync_user_themes(self, name: str) -> int:
+        """Show ``name`` as the profile theme of every user, as if each user had picked it.
 
-        The frontend prefers the theme saved in the user profile over the server default.
-        Only the theme name is reset; the user's dark mode, primary and accent colours stay.
+        The frontend prefers the theme saved in the user profile over the server default, and the
+        profile page shows that saved value. Writing the selected name keeps both in step. Like the
+        profile picker, this drops the custom primary and accent colours; the user's dark mode stays.
+
+        Args:
+            name: Theme name, or ``default`` for the standard theme.
 
         Returns:
-            The number of users whose saved theme changed.
+            The number of users whose saved profile theme changed.
 
         Raises:
             ThemeActivationError: A user's saved settings could not be written or timed out.
         """
-        cleared = 0
+        changed = 0
         try:
             async with asyncio.timeout(SERVICE_TIMEOUT_SECONDS):
                 for user in await self._hass.auth.async_get_users():
@@ -85,14 +89,16 @@ class FrontendAdapter:
                         continue
                     store = await async_user_store(self._hass, user.id)
                     saved = store.data.get(USER_DATA_THEME)
-                    settings = dict(saved) if isinstance(saved, dict) else {}
-                    if settings.get(USER_THEME_KEY) == USER_THEME_FOLLOW_SERVER:
+                    current = dict(saved) if isinstance(saved, dict) else {}
+                    wanted = {k: v for k, v in current.items() if k not in USER_THEME_COLOR_KEYS}
+                    wanted[USER_THEME_KEY] = name
+                    if wanted == saved:
                         continue
-                    await store.async_set_item(USER_DATA_THEME, {**settings, USER_THEME_KEY: USER_THEME_FOLLOW_SERVER})
-                    cleared += 1
+                    await store.async_set_item(USER_DATA_THEME, wanted)
+                    changed += 1
         except (HomeAssistantError, OSError, TimeoutError) as err:
-            raise ThemeActivationError("user theme reset failed") from err
-        return cleared
+            raise ThemeActivationError("user theme sync failed") from err
+        return changed
 
     async def _async_call(self, service: str, data: dict[str, str]) -> None:
         """Call a frontend service, blocking, with a timeout."""

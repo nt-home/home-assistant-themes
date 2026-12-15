@@ -46,6 +46,6 @@ class FrontendPort(Protocol):
         """Return whether ``name`` is already the server default for light and dark mode."""
         ...
 
-    async def async_clear_user_themes(self) -> int:
-        """Make every user follow the server default theme and return how many users changed."""
+    async def async_sync_user_themes(self, name: str) -> int:
+        """Show ``name`` as the profile theme of every user and return how many users changed."""
         ...

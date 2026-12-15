@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-15
+
+### Changed
+
+- Changed `FrontendAdapter.async_clear_user_themes` to `async_sync_user_themes`, which writes the selected theme name into each user's saved profile theme and drops custom primary and accent colours
+- Changed the theme description in `strings.json` and `translations/en.json`
+- Updated `README.md` and decision record D12 documentation
+- Bumped version to 0.2.3
+
+### Fixed
+
+- Fixed the profile page showing "Use default theme" and no theme mode after a theme was selected in the integration
+
 ## [0.2.2] - 2026-12-15
 
 ### Added
@@ -95,7 +108,8 @@ All notable changes to this project will be documented in this file. The format 
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
-[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/nt-home/home-assistant-themes/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/nt-home/home-assistant-themes/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/nt-home/home-assistant-themes/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/nt-home/home-assistant-themes/releases/tag/v0.2.0

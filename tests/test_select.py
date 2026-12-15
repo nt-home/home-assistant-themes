@@ -126,13 +126,13 @@ async def test_successful_change_is_audited(
 async def test_select_overrides_a_theme_chosen_in_a_user_profile(
     hass: HomeAssistant, frontend: FakeFrontend, entry: MockConfigEntry
 ) -> None:
-    """Regression: the profile theme outranks the server default, so the select must reset it."""
+    """Regression: the profile theme outranks the server default, so the select must overwrite it."""
     assert await setup_entry(hass, entry)
     plain_user = await hass.auth.async_create_user("Plain", group_ids=[GROUP_ID_USER])
     store = await async_user_store(hass, plain_user.id)
     await store.async_set_item("theme", {"theme": "Some Other Theme", "dark": False})
     await _select(hass, LIQUID)
-    assert store.data["theme"] == {"theme": "", "dark": False}
+    assert store.data["theme"] == {"theme": LIQUID, "dark": False}
 
 
 async def test_restart_keeps_profile_themes_chosen_after_the_selection(
@@ -158,4 +158,4 @@ async def test_options_change_resets_profile_themes(
     hass.config_entries.async_update_entry(entry, options={CONF_THEME: LIQUID})
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
-    assert store.data["theme"] == {"theme": ""}
+    assert store.data["theme"] == {"theme": LIQUID}

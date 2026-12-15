@@ -18,7 +18,7 @@ ATTR_NAME: Final = "name"
 ATTR_NAME_DARK: Final = "name_dark"
 USER_DATA_THEME: Final = "theme"
 USER_THEME_KEY: Final = "theme"
-USER_THEME_FOLLOW_SERVER: Final = ""
+USER_THEME_COLOR_KEYS: Final = ("primaryColor", "accentColor")
 SERVICE_TIMEOUT_SECONDS: Final = 10
 
 THEMES_DIR_NAME: Final = "themes"
