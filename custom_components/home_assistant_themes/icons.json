@@ -1,0 +1,9 @@
+{
+  "entity": {
+    "select": {
+      "theme": {
+        "default": "mdi:palette-outline"
+      }
+    }
+  }
+}

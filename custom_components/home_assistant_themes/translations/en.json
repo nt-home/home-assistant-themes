@@ -1,0 +1,88 @@
+{
+  "title": "Home Assistant Themes",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Choose a theme",
+        "description": "Pick the theme to use for the whole Home Assistant interface. You can change it later.",
+        "data": {
+          "theme": "Theme"
+        },
+        "data_description": {
+          "theme": "The theme applied for every user who has not chosen a personal theme in their profile."
+        }
+      },
+      "reconfigure": {
+        "title": "Choose a theme",
+        "description": "Pick the theme to use for the whole Home Assistant interface.",
+        "data": {
+          "theme": "Theme"
+        },
+        "data_description": {
+          "theme": "The theme applied for every user who has not chosen a personal theme in their profile."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Home Assistant Themes is already set up.",
+      "invalid_theme_pack": "A theme file shipped with this integration is invalid. Reinstall the integration.",
+      "reconfigure_successful": "The theme was changed."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Choose a theme",
+        "description": "Pick the theme to use for the whole Home Assistant interface.",
+        "data": {
+          "theme": "Theme"
+        },
+        "data_description": {
+          "theme": "The theme applied for every user who has not chosen a personal theme in their profile."
+        }
+      }
+    },
+    "abort": {
+      "invalid_theme_pack": "A theme file shipped with this integration is invalid. Reinstall the integration."
+    }
+  },
+  "device": {
+    "home_assistant_themes": {
+      "name": "Home Assistant Themes"
+    }
+  },
+  "entity": {
+    "select": {
+      "theme": {
+        "name": "Theme",
+        "state": {
+          "default": "Home Assistant default"
+        }
+      }
+    }
+  },
+  "selector": {
+    "theme": {
+      "options": {
+        "default": "Home Assistant default"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_theme_pack": {
+      "message": "A theme file shipped with this integration is invalid. Reinstall the integration."
+    },
+    "install_failed": {
+      "message": "The theme files could not be installed. Check that the themes folder is writable."
+    },
+    "select_failed": {
+      "message": "The theme could not be applied. Check that the themes folder is included in the frontend configuration."
+    }
+  },
+  "issues": {
+    "themes_not_loaded": {
+      "title": "Themes are not loaded",
+      "description": "The theme files were installed but Home Assistant did not load them. Add `frontend:` with `themes: !include_dir_merge_named {folder}` to `configuration.yaml`, then reload themes or restart."
+    }
+  }
+}

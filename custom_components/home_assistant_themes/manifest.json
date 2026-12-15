@@ -1,0 +1,19 @@
+{
+  "domain": "home_assistant_themes",
+  "name": "Home Assistant Themes",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": [
+    "frontend"
+  ],
+  "documentation": "https://github.com/nt-home/home-assistant-themes",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/nt-home/home-assistant-themes/issues",
+  "loggers": [
+    "custom_components.home_assistant_themes"
+  ],
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

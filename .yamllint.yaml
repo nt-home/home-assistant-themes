@@ -1,0 +1,21 @@
+extends: default
+ignore: |
+  .venv/
+  docs/
+rules:
+  line-length:
+    max: 150
+    level: warning
+  indentation:
+    spaces: 2
+    indent-sequences: true
+  quoted-strings:
+    quote-type: any
+    required: false
+  truthy:
+    allowed-values: ["true", "false"]
+  document-start: disable
+  key-ordering: disable
+  comments:
+    min-spaces-from-content: 1
+  comments-indentation: disable

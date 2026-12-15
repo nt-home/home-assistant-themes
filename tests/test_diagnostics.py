@@ -1,0 +1,24 @@
+"""Diagnostics must not expose identifiers or secrets (SR-007, SR-024)."""
+
+from __future__ import annotations
+
+import json
+
+from homeassistant.core import HomeAssistant
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.home_assistant_themes.diagnostics import async_get_config_entry_diagnostics
+
+from .conftest import FakeFrontend, setup_entry
+
+
+async def test_diagnostics_redacts_identifiers(
+    hass: HomeAssistant, frontend: FakeFrontend, entry: MockConfigEntry
+) -> None:
+    assert await setup_entry(hass, entry)
+    result = await async_get_config_entry_diagnostics(hass, entry)
+    assert result["packs"] == [{"pack_id": "apple_design", "themes": 2}]
+    dumped = json.dumps(result)
+    assert entry.entry_id not in dumped
+    assert "Home Assistant Themes" not in result["entry"]["title"]
+    assert result["entry"]["data"] == {}
