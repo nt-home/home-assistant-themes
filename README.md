@@ -1,5 +1,5 @@
 # Home Assistant Themes
-![Language](https://img.shields.io/badge/language-Python-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Version](https://img.shields.io/badge/version-0.2.3-informational) ![Build](https://img.shields.io/github/actions/workflow/status/nt-home/home-assistant-themes/ci.yml)
+![Language](https://img.shields.io/badge/language-Python-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Version](https://img.shields.io/badge/version-0.3.0-informational) ![Build](https://img.shields.io/github/actions/workflow/status/nt-home/home-assistant-themes/ci.yml)
 
 A Home Assistant custom integration that installs pre-defined interface themes and lets you choose which one the whole interface uses. It ships the Liquid Glass theme pack, modelled on the Apple Human Interface Guidelines, in light, dark and increased-contrast variants.
 
@@ -19,6 +19,7 @@ A Home Assistant custom integration that installs pre-defined interface themes a
 - Offers the Liquid Glass themes `NTHome Liquid Glass` and `NTHome Liquid Glass Contrast`, each with light and dark modes.
 - Lets you choose the theme during setup, in the integration options, or with a `select` entity.
 - Validates every theme file before use: no remote URLs, CSS escapes, remote image functions, scripts, YAML aliases, duplicate keys or oversized files.
+- Themes add-on panels (Zigbee2MQTT, ESPHome Builder) and other same-origin iframe pages through a small bundled frontend script.
 - Adds a theme by dropping one YAML file into `custom_components/home_assistant_themes/themes/`.
 
 ## Prerequisites
@@ -46,6 +47,8 @@ pip install --no-deps -r requirements_overrides.txt
 The integration is configured through the user interface only. Change the theme later with the integration options, with the reconfigure action, or with the `select.home_assistant_themes_theme` entity. Choose `default` to return to the standard Home Assistant theme. Selecting a theme sets the server default for light and dark mode and clears a default dark theme chosen earlier. Selecting a theme also sets that theme in every user's profile, so the profile page shows it and the change appears at once for everyone; a user can still pick a personal theme in their profile afterwards, and it is kept across restarts. A user's dark mode choice is kept; custom primary and accent colours are cleared, as when picking a theme in the profile. Only administrators can change the theme.
 
 The integration writes its theme files to `<config>/themes/home_assistant_themes/` once at setup and again at each reload. It owns that folder: it replaces the packaged files, deletes every other `*.yaml` file in it, and refuses to use the folder when it is a symbolic link. Removing the integration deletes the files and the folder. If Home Assistant does not load the themes, a Repairs issue explains how to include the themes folder.
+
+Add-on panels and `panel_iframe` pages load in an iframe, and CSS variables do not cross an iframe border. The integration therefore serves one script, `/home_assistant_themes/iframe-theme.js`, and registers it with the frontend. The script copies the active theme variables into every same-origin iframe, maps them onto the variable names that Material, Bootstrap 5 and daisyUI pages read, and updates them when you change the theme or the light and dark mode. It skips cross-origin and sandboxed frames, so pages on another host are not themed, and an add-on that ignores these variables keeps part of its own styling. Reload the browser page after installing or updating the integration. The script is removed when the integration is unloaded.
 
 The integration makes no network requests, stores no credentials and collects no telemetry. It polls nothing, so state changes only when you act. Theme changes and refused changes are recorded in the Home Assistant log without personal data.
 

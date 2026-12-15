@@ -9,7 +9,7 @@ Target response times: acknowledgement in 7 days, a fix or mitigation for a conf
 ## What the integration does
 
 - It copies validated theme files that ship inside the integration into `<config>/themes/home_assistant_themes/` and calls the `frontend.reload_themes` and `frontend.set_theme` actions.
-- It makes no network requests, stores no credentials and collects no telemetry.
+- It makes no network requests, stores no credentials and collects no telemetry. It serves one local frontend script that only styles same-origin iframes; `tests/test_security.py` forbids network, dynamic-code and storage calls in it.
 - It never edits `configuration.yaml` and never writes outside its own folder.
 - Every theme file is validated before use: no remote URLs, CSS escapes, remote image functions, scripts, `@import` rules, YAML aliases, duplicate keys or structure-breaking characters, and size limits apply.
 - It refuses a symbolic link as its own folder and records each theme change, and each refused change, in the Home Assistant log without personal data.

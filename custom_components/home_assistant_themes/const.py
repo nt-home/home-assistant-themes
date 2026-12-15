@@ -25,4 +25,9 @@ THEMES_DIR_NAME: Final = "themes"
 PACKAGED_THEMES_DIR_NAME: Final = "themes"
 PACK_SUFFIX: Final = ".yaml"
 
+BRIDGE_DIR_NAME: Final = "frontend"
+BRIDGE_FILE_NAME: Final = "iframe-theme.js"
+BRIDGE_URL: Final = f"/{DOMAIN}/{BRIDGE_FILE_NAME}"
+DATA_BRIDGE_PATH: Final = f"{DOMAIN}_bridge_path"
+
 ISSUE_THEMES_NOT_LOADED: Final = "themes_not_loaded"

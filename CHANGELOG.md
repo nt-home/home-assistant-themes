@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-15
+
+### Added
+
+- Added the iframe theme bridge `frontend/iframe-theme.js`, which copies the active theme variables into same-origin iframes such as add-on panels (Zigbee2MQTT, ESPHome Builder) and `panel_iframe` pages and maps them onto Material, Bootstrap 5 and daisyUI variable names
+- Added `FrontendAdapter.async_register_iframe_bridge` and `unregister_iframe_bridge`, the matching `FrontendPort` methods and `ThemeManager.async_enable_iframe_theming` and `disable_iframe_theming`
+- Added bridge constants in `const.py` and the `http` dependency in `manifest.json`
+- Added tests for bridge registration, removal, setup failure and a security test that forbids network and dynamic-code calls in the script
+- Added decision record D13 to `theme.technical.requirements.instructions.md`
+
+### Changed
+
+- Changed `TR-ARC-01`, `SEC-015` and the theme authoring rule to keep the theme file pure YAML while allowing the integration's own bridge script
+- Updated `README.md` and `SECURITY.md` documentation
+- Bumped version to 0.3.0
+
 ## [0.2.3] - 2026-12-15
 
 ### Changed
