@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 import pytest
 from homeassistant.auth.const import GROUP_ID_USER
+from homeassistant.components.frontend.storage import async_user_store
 from homeassistant.components.select import ATTR_OPTION, SERVICE_SELECT_OPTION
 from homeassistant.components.select import DOMAIN as SELECT_DOMAIN
 from homeassistant.const import ATTR_ENTITY_ID
@@ -120,3 +121,41 @@ async def test_successful_change_is_audited(
     assert await setup_entry(hass, entry)
     await _select(hass, LIQUID)
     assert f"Audit: theme changed to {LIQUID}" in caplog.text
+
+
+async def test_select_overrides_a_theme_chosen_in_a_user_profile(
+    hass: HomeAssistant, frontend: FakeFrontend, entry: MockConfigEntry
+) -> None:
+    """Regression: the profile theme outranks the server default, so the select must reset it."""
+    assert await setup_entry(hass, entry)
+    plain_user = await hass.auth.async_create_user("Plain", group_ids=[GROUP_ID_USER])
+    store = await async_user_store(hass, plain_user.id)
+    await store.async_set_item("theme", {"theme": "Some Other Theme", "dark": False})
+    await _select(hass, LIQUID)
+    assert store.data["theme"] == {"theme": "", "dark": False}
+
+
+async def test_restart_keeps_profile_themes_chosen_after_the_selection(
+    hass: HomeAssistant, frontend: FakeFrontend, entry: MockConfigEntry
+) -> None:
+    assert await setup_entry(hass, entry)
+    await _select(hass, LIQUID)
+    plain_user = await hass.auth.async_create_user("Plain", group_ids=[GROUP_ID_USER])
+    store = await async_user_store(hass, plain_user.id)
+    await store.async_set_item("theme", {"theme": "Mine"})
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert store.data["theme"] == {"theme": "Mine"}
+
+
+async def test_options_change_resets_profile_themes(
+    hass: HomeAssistant, frontend: FakeFrontend, entry: MockConfigEntry
+) -> None:
+    assert await setup_entry(hass, entry)
+    plain_user = await hass.auth.async_create_user("Plain", group_ids=[GROUP_ID_USER])
+    store = await async_user_store(hass, plain_user.id)
+    await store.async_set_item("theme", {"theme": "Mine"})
+    hass.config_entries.async_update_entry(entry, options={CONF_THEME: LIQUID})
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert store.data["theme"] == {"theme": ""}

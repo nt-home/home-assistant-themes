@@ -9,7 +9,7 @@
           "theme": "Theme"
         },
         "data_description": {
-          "theme": "The theme applied for every user who has not chosen a personal theme in their profile."
+          "theme": "The theme shown to every user. Saving a different theme also resets the theme chosen in each user's profile."
         }
       },
       "reconfigure": {
@@ -19,7 +19,7 @@
           "theme": "Theme"
         },
         "data_description": {
-          "theme": "The theme applied for every user who has not chosen a personal theme in their profile."
+          "theme": "The theme shown to every user. Saving a different theme also resets the theme chosen in each user's profile."
         }
       }
     },
@@ -38,7 +38,7 @@
           "theme": "Theme"
         },
         "data_description": {
-          "theme": "The theme applied for every user who has not chosen a personal theme in their profile."
+          "theme": "The theme shown to every user. Saving a different theme also resets the theme chosen in each user's profile."
         }
       }
     },

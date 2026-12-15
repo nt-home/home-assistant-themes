@@ -1,5 +1,5 @@
 # Home Assistant Themes
-![Language](https://img.shields.io/badge/language-Python-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Version](https://img.shields.io/badge/version-0.2.1-informational) ![Build](https://img.shields.io/github/actions/workflow/status/nt-home/home-assistant-themes/ci.yml)
+![Language](https://img.shields.io/badge/language-Python-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Version](https://img.shields.io/badge/version-0.2.2-informational) ![Build](https://img.shields.io/github/actions/workflow/status/nt-home/home-assistant-themes/ci.yml)
 
 A Home Assistant custom integration that installs pre-defined interface themes and lets you choose which one the whole interface uses. It ships the Liquid Glass theme pack, modelled on the Apple Human Interface Guidelines, in light, dark and increased-contrast variants.
 
@@ -43,7 +43,7 @@ pip install --no-deps -r requirements_overrides.txt
 
 ## Configuration
 
-The integration is configured through the user interface only. Change the theme later with the integration options, with the reconfigure action, or with the `select.home_assistant_themes_theme` entity. Choose `default` to return to the standard Home Assistant theme. Selecting a theme sets the server default for light and dark mode and clears a default dark theme chosen earlier. Only administrators can change the theme.
+The integration is configured through the user interface only. Change the theme later with the integration options, with the reconfigure action, or with the `select.home_assistant_themes_theme` entity. Choose `default` to return to the standard Home Assistant theme. Selecting a theme sets the server default for light and dark mode and clears a default dark theme chosen earlier. Selecting a theme also resets the theme each user chose in their profile to follow the server default, so the change shows at once for everyone; a user can still pick a personal theme in their profile afterwards, and it is kept across restarts. Dark mode and custom primary and accent colours in profiles are not changed. Only administrators can change the theme.
 
 The integration writes its theme files to `<config>/themes/home_assistant_themes/` once at setup and again at each reload. It owns that folder: it replaces the packaged files, deletes every other `*.yaml` file in it, and refuses to use the folder when it is a symbolic link. Removing the integration deletes the files and the folder. If Home Assistant does not load the themes, a Repairs issue explains how to include the themes folder.
 
