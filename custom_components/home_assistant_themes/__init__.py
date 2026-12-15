@@ -49,6 +49,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ThemesConfigEntry) -> bo
         await manager.async_enable_iframe_theming()
     except ThemeActivationError:
         _LOGGER.warning("Add-on and iframe pages will not follow the theme: the bridge script failed to register")
+    else:
+        # Runs after a successful unload or a failed setup, never after a failed unload (CI-016).
+        entry.async_on_unload(manager.disable_iframe_theming)
     if not missing:
         await _async_apply_selection(manager, entry)
     entry.runtime_data = manager
@@ -70,7 +73,7 @@ async def _async_apply_selection(manager: ThemeManager, entry: ThemesConfigEntry
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ThemesConfigEntry) -> bool:
-    """Unload the platforms; the installed theme files stay in place.
+    """Unload the platforms; the installed theme files stay in place and the bridge goes with the entry.
 
     Args:
         hass: The Home Assistant instance.
@@ -79,7 +82,6 @@ async def async_unload_entry(hass: HomeAssistant, entry: ThemesConfigEntry) -> b
     Returns:
         True when every platform unloaded.
     """
-    entry.runtime_data.disable_iframe_theming()
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 

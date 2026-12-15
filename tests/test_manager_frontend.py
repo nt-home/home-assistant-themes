@@ -20,6 +20,12 @@ from custom_components.home_assistant_themes.infrastructure.frontend import Fron
 from .conftest import FakeFrontend
 
 
+async def test_create_manager_does_no_filesystem_resolution_on_the_event_loop(hass: HomeAssistant) -> None:
+    with patch("pathlib.Path.resolve", side_effect=AssertionError("blocking call on the event loop")):
+        manager = create_manager(hass)
+    assert manager.choices == ("default",)
+
+
 async def test_choices_start_with_default_and_list_shipped_themes(hass: HomeAssistant) -> None:
     manager = create_manager(hass)
     assert manager.choices == ("default",)
