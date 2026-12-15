@@ -39,7 +39,7 @@ The keywords MUST, MUST NOT, SHOULD and MAY follow BCP 14 (RFC 2119 and RFC 8174
 
 - A theme value MUST NOT contain a remote url, a remote font, a script, an @import, expression(, javascript:, a semicolon, a brace or a newline.
 - Inline images MUST be percent-encoded data:image/svg+xml values of at most 16 KiB.
-- A theme MUST NOT depend on extra_module_url, card-mod or other custom frontend code.
+- A theme MUST NOT depend on extra_module_url, card-mod or other custom frontend code. The integration's own iframe bridge (D13) is the single exception and is not part of a theme.
 - The theme file MUST be at most 256 KiB and one theme definition MUST be at most 64 KiB.
 - Hand-written YAML MUST use 2-space indentation, lowercase true and false and no unquoted yes, no, on, off, y, n, null or tilde.
 

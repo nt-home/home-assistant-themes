@@ -5,11 +5,18 @@ from __future__ import annotations
 from collections.abc import Generator
 from pathlib import Path
 from typing import Any
-from unittest.mock import patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 import yaml
-from homeassistant.components.frontend import DATA_DEFAULT_DARK_THEME, DATA_DEFAULT_THEME, DATA_THEMES, THEME_SCHEMA
+from homeassistant.components.frontend import (
+    DATA_DEFAULT_DARK_THEME,
+    DATA_DEFAULT_THEME,
+    DATA_EXTRA_MODULE_URL,
+    DATA_THEMES,
+    THEME_SCHEMA,
+    UrlManager,
+)
 from homeassistant.core import HomeAssistant, ServiceCall
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -29,6 +36,8 @@ class FakeFrontend:
         self.set_theme_calls: list[dict[str, Any]] = []
         self.reload_calls = 0
         self.include_enabled = True
+        self.http = MagicMock()
+        self.http.async_register_static_paths = AsyncMock()
 
     def _read_themes(self) -> dict[str, Any]:
         merged: dict[str, Any] = {}
@@ -55,6 +64,8 @@ def frontend(hass: HomeAssistant) -> Generator[FakeFrontend]:
     hass.data[DATA_THEMES] = {}
     hass.data[DATA_DEFAULT_THEME] = "default"
     hass.data[DATA_DEFAULT_DARK_THEME] = None
+    hass.data[DATA_EXTRA_MODULE_URL] = UrlManager(lambda *_: None, [])
+    hass.http = fake.http
     hass.config.components.add("frontend")
     hass.services.async_register("frontend", "reload_themes", fake._reload)
     hass.services.async_register("frontend", "set_theme", fake._set_theme)

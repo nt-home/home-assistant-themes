@@ -45,6 +45,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ThemesConfigEntry) -> bo
     except (ThemeStorageError, ThemeActivationError) as err:
         raise ConfigEntryNotReady(translation_domain=DOMAIN, translation_key="install_failed") from err
     async_update_not_loaded_issue(hass, len(missing))
+    try:
+        await manager.async_enable_iframe_theming()
+    except ThemeActivationError:
+        _LOGGER.warning("Add-on and iframe pages will not follow the theme: the bridge script failed to register")
     if not missing:
         await _async_apply_selection(manager, entry)
     entry.runtime_data = manager
@@ -75,6 +79,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ThemesConfigEntry) -> b
     Returns:
         True when every platform unloaded.
     """
+    entry.runtime_data.disable_iframe_theming()
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 

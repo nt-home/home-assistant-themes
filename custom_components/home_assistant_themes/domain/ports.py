@@ -49,3 +49,11 @@ class FrontendPort(Protocol):
     async def async_sync_user_themes(self, name: str) -> int:
         """Show ``name`` as the profile theme of every user and return how many users changed."""
         ...
+
+    async def async_register_iframe_bridge(self) -> None:
+        """Serve the iframe theme bridge and have the frontend load it."""
+        ...
+
+    def unregister_iframe_bridge(self) -> None:
+        """Stop the frontend loading the iframe theme bridge."""
+        ...

@@ -66,3 +66,15 @@ def test_hostile_values_are_rejected(value: str) -> None:
     }
     with pytest.raises(ThemeValidationError):
         validate_themes(theme, 100)
+
+
+BRIDGE = COMPONENT / "frontend" / "iframe-theme.js"
+
+
+def test_iframe_bridge_has_no_network_or_dynamic_code() -> None:
+    text = BRIDGE.read_text(encoding="utf-8")
+    for fragment in (
+        "http://", "https://", "fetch(", "XMLHttpRequest", "WebSocket", "sendBeacon", "eval(", "new Function",
+        "innerHTML", "document.write", "postMessage", "import(", "localStorage", "document.cookie",
+    ):  # fmt: skip
+        assert fragment not in text, fragment

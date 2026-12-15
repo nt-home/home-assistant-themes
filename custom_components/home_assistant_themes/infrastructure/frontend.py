@@ -3,15 +3,30 @@
 from __future__ import annotations
 
 import asyncio
+from pathlib import Path
 
-from homeassistant.components.frontend import DATA_DEFAULT_DARK_THEME, DATA_DEFAULT_THEME, DATA_THEMES
+from homeassistant.components.frontend import (
+    DATA_DEFAULT_DARK_THEME,
+    DATA_DEFAULT_THEME,
+    DATA_EXTRA_MODULE_URL,
+    DATA_THEMES,
+    add_extra_js_url,
+    remove_extra_js_url,
+)
 from homeassistant.components.frontend.storage import async_user_store
+from homeassistant.components.http.server import StaticPathConfig
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.loader import async_get_integration
 
 from ..const import (
     ATTR_NAME,
     ATTR_NAME_DARK,
+    BRIDGE_DIR_NAME,
+    BRIDGE_FILE_NAME,
+    BRIDGE_URL,
+    DATA_BRIDGE_PATH,
+    DOMAIN,
     FRONTEND_DOMAIN,
     SERVICE_RELOAD_THEMES,
     SERVICE_SET_THEME,
@@ -24,6 +39,8 @@ from ..const import (
 from ..domain.errors import ThemeActivationError
 
 __all__ = ["FrontendAdapter"]
+
+_BRIDGE_PATH = str(Path(__file__).resolve().parent.parent / BRIDGE_DIR_NAME / BRIDGE_FILE_NAME)
 
 
 class FrontendAdapter:
@@ -99,6 +116,31 @@ class FrontendAdapter:
         except (HomeAssistantError, OSError, TimeoutError) as err:
             raise ThemeActivationError("user theme sync failed") from err
         return changed
+
+    async def async_register_iframe_bridge(self) -> None:
+        """Serve the iframe theme bridge and have the frontend load it as a module.
+
+        The script copies the active theme into same-origin iframes (add-on panels, ``panel_iframe``),
+        which the page's own CSS variables never reach. The URL carries the version so a release
+        is not shadowed by a cached copy.
+
+        Raises:
+            ThemeActivationError: The script could not be registered with the web server.
+        """
+        try:
+            if not self._hass.data.get(DATA_BRIDGE_PATH):
+                await self._hass.http.async_register_static_paths([StaticPathConfig(BRIDGE_URL, _BRIDGE_PATH, True)])
+                self._hass.data[DATA_BRIDGE_PATH] = True
+            integration = await async_get_integration(self._hass, DOMAIN)
+        except (AttributeError, RuntimeError, HomeAssistantError) as err:
+            raise ThemeActivationError("iframe bridge registration failed") from err
+        add_extra_js_url(self._hass, f"{BRIDGE_URL}?v={integration.version}")
+
+    def unregister_iframe_bridge(self) -> None:
+        """Stop the frontend loading the iframe theme bridge; the served file stays registered."""
+        for url in tuple(self._hass.data[DATA_EXTRA_MODULE_URL].urls):
+            if url.startswith(BRIDGE_URL):
+                remove_extra_js_url(self._hass, url)
 
     async def _async_call(self, service: str, data: dict[str, str]) -> None:
         """Call a frontend service, blocking, with a timeout."""
