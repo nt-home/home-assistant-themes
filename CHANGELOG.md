@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-15
+
+First stable release. A full audit of the integration found no breaking issue and two lifecycle defects and one blocking call, fixed below.
+
+### Changed
+
+- Bumped version to 1.0.0
+- Updated `README.md` documentation
+
+### Fixed
+
+- Fixed the iframe theme bridge being removed before the platforms had unloaded, which left a loaded entry without the bridge when an unload failed; the bridge is now removed through `entry.async_on_unload`
+- Fixed the iframe theme bridge staying registered after a failed setup, such as a theme selection failure that retries setup
+- Fixed a blocking `Path.resolve()` call on the event loop in `create_manager`, which runs on setup, on every config flow step and on removal
+- Added tests for the failed unload, the failed setup and the event-loop call
+
 ## [0.3.1] - 2026-12-15
 
 ### Fixed
@@ -136,7 +152,10 @@ All notable changes to this project will be documented in this file. The format 
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
-[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/nt-home/home-assistant-themes/compare/v0.3.1...v1.0.0
+[0.3.1]: https://github.com/nt-home/home-assistant-themes/compare/v0.3.0...v0.3.1
+[0.3.0]: https://github.com/nt-home/home-assistant-themes/compare/v0.2.3...v0.3.0
 [0.2.3]: https://github.com/nt-home/home-assistant-themes/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/nt-home/home-assistant-themes/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/nt-home/home-assistant-themes/compare/v0.2.0...v0.2.1

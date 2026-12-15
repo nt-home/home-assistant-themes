@@ -24,7 +24,7 @@ def create_manager(hass: HomeAssistant) -> ThemeManager:
     Returns:
         A manager that has not read any file yet.
     """
-    packaged = Path(__file__).resolve().parent.parent / PACKAGED_THEMES_DIR_NAME
+    packaged = Path(__file__).parent.parent / PACKAGED_THEMES_DIR_NAME
     target = Path(hass.config.path(THEMES_DIR_NAME, DOMAIN))
     return ThemeManager(
         PackagedThemeCatalog(packaged),

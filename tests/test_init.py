@@ -154,6 +154,27 @@ async def test_setup_loads_bridge_and_unload_removes_it(
     assert not hass.data["frontend_extra_module_url"].urls
 
 
+async def test_failed_unload_keeps_the_bridge(
+    hass: HomeAssistant, frontend: FakeFrontend, entry: MockConfigEntry
+) -> None:
+    assert await setup_entry(hass, entry)
+    with patch.object(hass.config_entries, "async_unload_platforms", return_value=False):
+        assert not await hass.config_entries.async_unload(entry.entry_id)
+    assert hass.data["frontend_extra_module_url"].urls
+
+
+async def test_failed_setup_does_not_leave_the_bridge(
+    hass: HomeAssistant, frontend: FakeFrontend, entry: MockConfigEntry
+) -> None:
+    with patch(
+        "custom_components.home_assistant_themes.infrastructure.frontend.FrontendAdapter.async_select_theme",
+        side_effect=ThemeActivationError("boom"),
+    ):
+        assert not await setup_entry(hass, entry)
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert not hass.data["frontend_extra_module_url"].urls
+
+
 async def test_setup_survives_a_bridge_registration_failure(
     hass: HomeAssistant, frontend: FakeFrontend, entry: MockConfigEntry
 ) -> None:
