@@ -86,7 +86,7 @@ class ThemeManager:
         """Make a theme the server default and, unless kept, the theme every user sees.
 
         A theme chosen in a user profile outranks the server default, so selecting a theme
-        here also resets the profile choices to "follow the server default".
+        here also sets the same theme in every profile, as if each user had picked it there.
 
         Args:
             theme: ``default`` or the name of a shipped theme.
@@ -104,9 +104,9 @@ class ThemeManager:
         await self._frontend.async_select_theme(theme)
         if keep_user_themes:
             return
-        cleared = await self._frontend.async_clear_user_themes()
-        if cleared:
-            _LOGGER.info("Reset the profile theme of %d users to follow the server default", cleared)
+        changed = await self._frontend.async_sync_user_themes(theme)
+        if changed:
+            _LOGGER.info("Set the profile theme of %d users to the selected theme", changed)
 
     async def async_uninstall(self) -> None:
         """Delete the written files and reload the frontend."""

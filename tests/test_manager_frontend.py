@@ -85,26 +85,26 @@ async def _saved_theme(hass: HomeAssistant, user_id: str) -> object:
     return (await async_user_store(hass, user_id)).data.get("theme")
 
 
-async def test_select_resets_profile_themes_to_follow_the_server(hass: HomeAssistant, frontend: FakeFrontend) -> None:
-    """A theme saved in a profile outranks the server default, so selecting must reset it."""
+async def test_select_shows_the_theme_in_every_profile(hass: HomeAssistant, frontend: FakeFrontend) -> None:
+    """A theme saved in a profile outranks the server default, so selecting must overwrite it."""
     personal = await hass.auth.async_create_user("Personal", group_ids=[GROUP_ID_USER])
     untouched = await hass.auth.async_create_user("Untouched", group_ids=[GROUP_ID_USER])
     following = await hass.auth.async_create_user("Following", group_ids=[GROUP_ID_USER])
     inactive = await hass.auth.async_create_user("Inactive", group_ids=[GROUP_ID_USER])
     await hass.auth.async_update_user(inactive, is_active=False)
     await (await async_user_store(hass, personal.id)).async_set_item(
-        "theme", {"theme": "Other", "dark": True, "primaryColor": "#112233"}
+        "theme", {"theme": "Other", "dark": True, "primaryColor": "#112233", "accentColor": "#445566"}
     )
-    await (await async_user_store(hass, following.id)).async_set_item("theme", {"theme": ""})
+    await (await async_user_store(hass, following.id)).async_set_item("theme", {"theme": "NTHome Liquid Glass"})
     await (await async_user_store(hass, inactive.id)).async_set_item("theme", {"theme": "Other"})
     manager = create_manager(hass)
     await manager.async_install()
 
     await manager.async_select("NTHome Liquid Glass")
 
-    assert await _saved_theme(hass, personal.id) == {"theme": "", "dark": True, "primaryColor": "#112233"}
-    assert await _saved_theme(hass, untouched.id) == {"theme": ""}
-    assert await _saved_theme(hass, following.id) == {"theme": ""}
+    assert await _saved_theme(hass, personal.id) == {"theme": "NTHome Liquid Glass", "dark": True}
+    assert await _saved_theme(hass, untouched.id) == {"theme": "NTHome Liquid Glass"}
+    assert await _saved_theme(hass, following.id) == {"theme": "NTHome Liquid Glass"}
     assert await _saved_theme(hass, inactive.id) == {"theme": "Other"}
 
 
@@ -127,7 +127,7 @@ async def test_user_theme_reset_failure_is_an_activation_error(hass: HomeAssista
         ),
         pytest.raises(ThemeActivationError),
     ):
-        await adapter.async_clear_user_themes()
+        await adapter.async_sync_user_themes("NTHome Liquid Glass")
 
 
 async def test_adapter_knows_the_server_theme(hass: HomeAssistant) -> None:
