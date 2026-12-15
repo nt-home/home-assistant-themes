@@ -4,6 +4,40 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-15
+
+### Added
+
+- Added a log entry for each successful theme change in `select.py`
+- Added a CycloneDX software bill of materials, `sbom.cdx.json`, to the `release.yml` pre-release assets
+- Added a non-blocking Home Assistant beta job, a `strings.json` parity check, a `python -X dev` run and a runtime requirements audit to `ci.yml`
+- Added tests for hostile YAML, symbolic links, write failures, unloaded diagnostics, the genuine `frontend` services, theme contrast and the audit log
+- Added decision record D11 to `theme.technical.requirements.instructions.md`
+
+### Changed
+
+- Changed the frontend service timeout in `const.py` from 30 to 10 seconds
+- Changed theme validation to reject the names `default` and `none`, padded names, names repeated across packs and unknown `modes` keys
+- Changed the Contrast theme in `liquid_glass.yaml` to solid surfaces without blur and to one opaque boundary colour of at least 4.5:1
+- Changed the CodeMirror colours and the light glyph and chart colours in `liquid_glass.yaml` to reach the documented contrast ratios
+- Changed `timeout-minutes` in `validate.yml`
+- Updated `README.md`, `SECURITY.md` and decision record D7 documentation
+- Bumped version to 0.2.1
+
+### Fixed
+
+- Fixed the installed theme files being deleted right after writing when a parent of the themes folder is a symbolic link
+- Fixed a failed theme file write escaping as an unhandled error instead of a retried setup
+- Fixed malformed YAML such as invalid dates, circular aliases and deep nesting crashing setup instead of raising a validation error
+- Fixed diagnostics failing for a config entry that is not loaded
+- Fixed the legacy `dark-primary-color`, `darker-primary-color` and `light-primary-color` variables keeping the stock blue in `liquid_glass.yaml`
+
+### Security
+
+- Fixed the validator accepting remote image fetches that avoid `url(`, such as CSS escapes, `image-set()`, `src()` and form feed characters
+- Fixed YAML aliases being expanded before the size limit applied, and rejected aliases and duplicate keys
+- Fixed the integration following a symbolic link used as its own theme folder
+
 ## [0.2.0] - 2026-12-15
 
 ### Added
@@ -39,3 +73,7 @@ All notable changes to this project will be documented in this file. The format 
 
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
+
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/nt-home/home-assistant-themes/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/nt-home/home-assistant-themes/releases/tag/v0.2.0

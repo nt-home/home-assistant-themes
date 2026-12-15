@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+
 from homeassistant.components.select import SelectEntity
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
@@ -15,6 +17,7 @@ from .const import CONF_THEME, DOMAIN, THEME_DEFAULT
 from .domain.errors import ThemeError
 
 PARALLEL_UPDATES = 1
+_LOGGER = logging.getLogger(__name__)
 
 
 async def async_setup_entry(
@@ -71,4 +74,11 @@ class ThemeSelect(SelectEntity):
         except ThemeError as err:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="select_failed") from err
         self.hass.config_entries.async_update_entry(self._entry, options={**self._entry.options, CONF_THEME: option})
+        _LOGGER.info(
+            "Audit: theme changed to %s (source: %s)", option, "user" if self._context_has_user() else "system"
+        )
         self.async_write_ha_state()
+
+    def _context_has_user(self) -> bool:
+        """Return whether the current call was made by a signed-in user."""
+        return self._context is not None and self._context.user_id is not None

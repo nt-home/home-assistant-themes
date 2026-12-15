@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import datetime
 from typing import Any
 
 import pytest
@@ -76,6 +77,18 @@ def test_valid_complete_primary_scale_is_allowed() -> None:
         ("PF-009", _with(lambda t: t.update({"a-b": "url(data:image/png,AAAA)"})), 10),
         ("PF-009", _with(lambda t: t.update({"a-b": "url(data:image/svg+xml," + "A" * 17000 + ")"})), 10),
         ("PF-009", _with(lambda t: t.update({"a-b": "url(unterminated"})), 10),
+        (
+            "PF-009",
+            _with(lambda t: t.update({"a-b": 'url("data:image/svg+xml,%3Csvg%3E") url(https://evil.invalid/x'})),
+            10,
+        ),
+        ("SEC-009", _with(lambda t: t.update({"a-b": "\\75rl(https://evil.invalid/x.png)"})), 10),
+        ("SEC-009", _with(lambda t: t.update({"a-b": '-webkit-image-set("https://evil.invalid/x.png" 1x)'})), 10),
+        ("SEC-009", _with(lambda t: t.update({"a-b": 'image-set("x.png" 1x)'})), 10),
+        ("SEC-009", _with(lambda t: t.update({"a-b": 'src("//evil.invalid/x.png")'})), 10),
+        ("SEC-009", _with(lambda t: t.update({"a-b": "red\x0cblue"})), 10),
+        ("SEC-009", _with(lambda t: t.update({"a-b": "<script>alert(1)</script>"})), 10),
+        ("TH-004", _with(lambda t: t["modes"].update({"evil": {"a-b": "x"}})), 10),
         ("PF-001", _with(lambda t: t.update({f"k{i}": "x" * 50 for i in range(1500)})), 10),
     ],
 )
@@ -106,3 +119,26 @@ def test_invalid_pack_ids(pack_id: str) -> None:
 def test_invalid_theme_names(name: str) -> None:
     with pytest.raises(ThemeValidationError):
         validate_theme_name(name)
+
+
+@pytest.mark.parametrize("name", ["default", "none", " lead", "trail ", "   "])
+def test_reserved_or_padded_theme_names_are_rejected(name: str) -> None:
+    with pytest.raises(ThemeValidationError) as err:
+        validate_theme_name(name)
+    assert err.value.rule_id == "TH-019"
+
+
+def test_non_string_values_are_rejected_before_the_size_is_measured() -> None:
+    themes = _with(lambda t: t.update({"primary-color": datetime.date(2024, 1, 1)}))
+    with pytest.raises(ThemeValidationError) as err:
+        validate_themes(themes, 10)
+    assert err.value.rule_id == "TH-003"
+
+
+def test_nested_value_is_rejected_without_recursing() -> None:
+    nested: Any = "x"
+    for _ in range(5000):
+        nested = [nested]
+    with pytest.raises(ThemeValidationError) as err:
+        validate_themes(_with(lambda t: t.update({"a-b": nested})), 10)
+    assert err.value.rule_id == "TH-003"

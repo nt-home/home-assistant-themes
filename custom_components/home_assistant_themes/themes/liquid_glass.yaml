@@ -3,9 +3,9 @@
 # Home Assistant theme for phones and tablets, modelled on Apple Home and the
 # Apple Human Interface Guidelines (HIG), with matching light and dark modes.
 # Two themes in this file:
-#   "NTHome Liquid Glass"           the everyday theme (Apple default colours)
+#   "NTHome Liquid Glass"           the everyday theme (Apple colours, glass overlays)
 #   "NTHome Liquid Glass Contrast"  Increase Contrast variant (Apple accessible colours,
-#                                 opaque surfaces, stronger borders, 3:1 control outlines)
+#                                 solid surfaces without blur, 4.5:1 borders)
 #
 # What changed from v3
 #   - Covers the whole interface, not only dashboards: checkboxes, radio options, progress
@@ -13,7 +13,8 @@
 #     buttons, picture cards, heading cards and badges, timeline, logbook, calendar events,
 #     weather art, Supervisor and metric bars, code editor, CodeMirror, markdown, shadows.
 #   - Uses the documented component properties (@cssprop in the frontend source) and drops
-#     nothing that the current frontend still reads. Unknown names fail the build script.
+#     nothing that the current frontend still reads. The project validator rejects keys that
+#     Home Assistant lists as having no effect and malformed keys or values.
 #   - Adds ha-font-weight-semi-bold, ha-border-radius-xs / s / small, the three
 #     ha-box-shadow tokens, and per-mode status colours for every bar and chart.
 #   - 44 pt touch targets for switches, checkboxes, radios, icon buttons and badges
@@ -33,9 +34,13 @@
 # Notes
 #   - Verified against the Home Assistant frontend source (commit ee8ae2a, 2026-12-03) and
 #     the Theme variables reference. Variables can be renamed in any release: re-test each beta.
-#   - Text colours meet WCAG 4.5:1 (HIG: up to 17 pt) on cards in both modes; the build
-#     script checked every pair listed in the report. Icons use Apple's vivid colours in the
-#     everyday theme and always come with a text state; the Contrast theme meets 3:1.
+#   - Text colours meet WCAG 4.5:1 (HIG: up to 17 pt) on cards in both modes. The Contrast
+#     theme reaches 7:1 for primary and secondary text. tests/test_theme_packs.py checks the
+#     text and link pairs, every state, chart and named colour (3:1 on cards), the CodeMirror
+#     tokens (4.5:1 on the code background) and, in the Contrast theme, solid surfaces and
+#     4.5:1 boundaries. It does not check every surface: the visual suite is not built.
+#     Icons use Apple's colours (darkened in light mode to reach 3:1) and always come with a
+#     text state.
 #   - A theme cannot restyle an active tile's background (Apple Home's bright "on" tile).
 #     Tile state shows through the icon colour and the state text.
 #   - Reduce Motion and Reduce Transparency are operating-system settings that a Home
@@ -164,7 +169,7 @@ NTHome Liquid Glass:
 
   # --- Controls: sliders, tile switches, toggles, checkboxes, radios, progress ---
   # HIG Toggles: the iOS switch is 51 x 31 pt and green when on; checkboxes and radios always differ by shape
-  # (check mark or dot), never by colour alone. The Contrast theme also meets 3:1 for control outlines.
+  # (check mark or dot), never by colour alone. The Contrast theme draws borders and dividers in one opaque colour.
   control-slider-thickness: "44px"
   control-slider-border-radius: "22px"
   control-slider-background-opacity: "0.18"
@@ -419,20 +424,20 @@ NTHome Liquid Glass:
     light:
       app-theme-color: "#F2F2F7"
 
-    # --- Apple system colours (light) ------------------------------
+      # --- Apple system colours (light): orange, yellow, green, teal, cyan darkened to 3:1 on cards ---
       nth-red: "#FF383C"
-      nth-orange: "#FF8D28"
-      nth-yellow: "#FFCC00"
-      nth-green: "#34C759"
-      nth-teal: "#00C3D0"
-      nth-cyan: "#00C0E8"
+      nth-orange: "#C55300"
+      nth-yellow: "#A16A00"
+      nth-green: "#008932"
+      nth-teal: "#008198"
+      nth-cyan: "#007EAE"
       nth-blue: "#0088FF"
       nth-indigo: "#6155F5"
       nth-purple: "#CB30E0"
       nth-pink: "#FF2D55"
       nth-brown: "#AC7F5E"
       nth-gray: "#8E8E93"
-      nth-lamp: "#FF8D28"
+      nth-lamp: "#C55300"
 
       # --- Named dashboard colours (tile color: green, section background: teal ...) ---
       red-color: "var(--nth-red)"
@@ -459,6 +464,11 @@ NTHome Liquid Glass:
 
       # --- Brand and text ---
       primary-color: "#1264E9"
+      # Legacy shades: the frontend skips generating them when ha-color-primary-* is set, so they
+      # follow the scale (dark = one step below primary, darker = two, light = a tint of the same hue).
+      dark-primary-color: "var(--ha-color-primary-30)"
+      darker-primary-color: "var(--ha-color-primary-20)"
+      light-primary-color: "var(--ha-color-primary-90)"
       accent-color: "#B34E0F"
       text-primary-color: "#FFFFFF"
       text-accent-color: "#FFFFFF"
@@ -560,14 +570,16 @@ NTHome Liquid Glass:
       markdown-code-background-color: "rgba(120, 120, 128, 0.12)"
       markdown-link-color: "var(--primary-color)"
       markdown-table-border-color: "rgba(60, 60, 67, 0.29)"
-      codemirror-keyword: "var(--nth-purple)"
-      codemirror-atom: "var(--nth-indigo)"
-      codemirror-number: "var(--nth-teal)"
-      codemirror-def: "var(--nth-blue)"
+      # CodeMirror ink: 4.5:1 on the code background. The nth-* colours are tuned for icons (3:1), so
+      # these use scale steps or dedicated values.
+      codemirror-keyword: "#9B2BAF"
+      codemirror-atom: "#564ADE"
+      codemirror-number: "#006B7E"
+      codemirror-def: "var(--ha-color-primary-30)"
       codemirror-variable: "var(--primary-text-color)"
-      codemirror-string: "var(--nth-red)"
+      codemirror-string: "var(--ha-color-red-40)"
       codemirror-comment: "var(--secondary-text-color)"
-      codemirror-tag: "var(--nth-green)"
+      codemirror-tag: "var(--ha-color-green-40)"
       codemirror-meta: "var(--secondary-text-color)"
 
       # --- Charts and energy: Apple palette, colour-blind-friendly order ---
@@ -594,13 +606,13 @@ NTHome Liquid Glass:
 
     dark:
       app-theme-color: "#000000"
-      ha-color-on-primary-normal: "var(--ha-color-primary-50)"
+      ha-color-on-primary-normal: "var(--ha-color-primary-60)"
       ha-color-text-link: "var(--ha-color-primary-60)"
       ha-color-fill-warning-loud-resting: "var(--ha-color-orange-50)"
       ha-color-fill-warning-loud-hover: "var(--ha-color-orange-60)"
       ha-color-fill-warning-loud-active: "var(--ha-color-orange-50)"
 
-    # --- Apple system colours (dark) ------------------------------
+      # --- Apple system colours (dark) ------------------------------
       nth-red: "#FF4245"
       nth-orange: "#FF9230"
       nth-yellow: "#FFD600"
@@ -641,6 +653,11 @@ NTHome Liquid Glass:
       # --- Brand and text ---
       # Text on a primary fill is black in dark mode: the bright dark-mode blue gives white only 3.2:1.
       primary-color: "#1C92FA"
+      # Legacy shades: the frontend skips generating them when ha-color-primary-* is set, so they
+      # follow the scale (dark = one step below primary, darker = two, light = a tint of the same hue).
+      dark-primary-color: "var(--ha-color-primary-40)"
+      darker-primary-color: "var(--ha-color-primary-30)"
+      light-primary-color: "var(--ha-color-primary-80)"
       accent-color: "#FF9230"
       text-primary-color: "#000000"
       text-accent-color: "#000000"
@@ -735,14 +752,16 @@ NTHome Liquid Glass:
       markdown-code-background-color: "rgba(118, 118, 128, 0.24)"
       markdown-link-color: "var(--primary-color)"
       markdown-table-border-color: "rgba(84, 84, 88, 0.65)"
-      codemirror-keyword: "var(--nth-purple)"
-      codemirror-atom: "var(--nth-indigo)"
-      codemirror-number: "var(--nth-teal)"
-      codemirror-def: "var(--nth-blue)"
+      # CodeMirror ink: 4.5:1 on the code background. The nth-* colours are tuned for icons (3:1), so
+      # these use scale steps or dedicated values.
+      codemirror-keyword: "#EA8DFF"
+      codemirror-atom: "#A7AAFF"
+      codemirror-number: "#3BDDEC"
+      codemirror-def: "var(--ha-color-primary-70)"
       codemirror-variable: "var(--primary-text-color)"
-      codemirror-string: "var(--nth-red)"
+      codemirror-string: "var(--ha-color-red-70)"
       codemirror-comment: "var(--secondary-text-color)"
-      codemirror-tag: "var(--nth-green)"
+      codemirror-tag: "var(--ha-color-green-60)"
       codemirror-meta: "var(--secondary-text-color)"
 
       # --- Charts and energy: Apple palette, colour-blind-friendly order ---
@@ -875,7 +894,7 @@ NTHome Liquid Glass Contrast:
 
   # --- Controls: sliders, tile switches, toggles, checkboxes, radios, progress ---
   # HIG Toggles: the iOS switch is 51 x 31 pt and green when on; checkboxes and radios always differ by shape
-  # (check mark or dot), never by colour alone. The Contrast theme also meets 3:1 for control outlines.
+  # (check mark or dot), never by colour alone. The Contrast theme draws borders and dividers in one opaque colour.
   control-slider-thickness: "44px"
   control-slider-border-radius: "22px"
   control-slider-background-opacity: "0.18"
@@ -933,15 +952,9 @@ NTHome Liquid Glass Contrast:
   ha-icon-button-active-color: "var(--primary-color)"
   ha-marker-selected-color: "var(--primary-color)"
 
-  # --- Overlay layer: glass on header, dialogs and sheets only -------------
-  # HIG Materials: Liquid Glass belongs to the functional layer (navigation, controls, overlays), not the content.
-  # For blurred cards, add ha-card-backdrop-filter: "blur(20px) saturate(1.5)" (warms budget tablets).
-  app-header-backdrop-filter: "blur(24px) saturate(1.8)"
-  ha-dialog-surface-backdrop-filter: "blur(40px) saturate(1.6)"
-  ha-dialog-scrim-backdrop-filter: "blur(10px)"
-  dialog-backdrop-filter: "blur(10px)"
-  ha-bottom-sheet-surface-backdrop-filter: "blur(40px) saturate(1.6)"
-  ha-bottom-sheet-scrim-backdrop-filter: "blur(10px)"
+  # --- Overlay layer: solid surfaces, no blur ---------------------------------
+  # HIG Accessibility (Increase Contrast, Reduce Transparency): glass becomes solid. This theme sets no
+  # backdrop-filter or blur, and every card, header, toolbar, dialog, sheet and tooltip surface is opaque.
   ha-dialog-header-title-color: "var(--primary-text-color)"
   ha-dialog-header-subtitle-color: "var(--secondary-text-color)"
   ha-heading-card-title-color: "var(--primary-text-color)"
@@ -1130,7 +1143,7 @@ NTHome Liquid Glass Contrast:
     light:
       app-theme-color: "#F2F2F7"
 
-    # --- Apple system colours (increased contrast light) ------------------------------
+      # --- Apple system colours (increased contrast light) ------------------------------
       nth-red: "#E9152D"
       nth-orange: "#C55300"
       nth-yellow: "#A16A00"
@@ -1170,6 +1183,11 @@ NTHome Liquid Glass Contrast:
 
       # --- Brand and text ---
       primary-color: "#1365EB"
+      # Legacy shades: the frontend skips generating them when ha-color-primary-* is set, so they
+      # follow the scale (dark = one step below primary, darker = two, light = a tint of the same hue).
+      dark-primary-color: "var(--ha-color-primary-30)"
+      darker-primary-color: "var(--ha-color-primary-20)"
+      light-primary-color: "var(--ha-color-primary-90)"
       accent-color: "#B84D01"
       text-primary-color: "#FFFFFF"
       text-accent-color: "#FFFFFF"
@@ -1178,27 +1196,28 @@ NTHome Liquid Glass Contrast:
       disabled-text-color: "#8E8E93"
       disabled-color: "#8E8E93"
 
-      # --- Surfaces: Apple grouped-background hierarchy over a soft gradient ---
+      # --- Surfaces: Apple grouped-background hierarchy, solid (no gradient, no alpha) ---
+      # Borders, dividers, outlines, bars and scrollbars share one opaque boundary colour (nth-gray, 4.5:1).
       primary-background-color: "#F2F2F7"
       secondary-background-color: "#E5E5EA"
       card-background-color: "#FFFFFF"
-      lovelace-background: "linear-gradient(165deg, #F4F6FB 0%, #E9EDF7 55%, #F3EBF7 100%) fixed"
-      ha-panel-background: "linear-gradient(165deg, #F4F6FB 0%, #E9EDF7 55%, #F3EBF7 100%) fixed"
-      ha-panel-toolbar-background: "rgba(242, 242, 247, 0.88)"
-      ha-card-background: "rgba(255, 255, 255, 0.96)"
-      ha-data-table-background: "rgba(255, 255, 255, 0.96)"
-      ha-card-border-color: "rgba(60, 60, 67, 0.45)"
+      lovelace-background: "var(--primary-background-color)"
+      ha-panel-background: "var(--primary-background-color)"
+      ha-panel-toolbar-background: "var(--primary-background-color)"
+      ha-card-background: "var(--card-background-color)"
+      ha-data-table-background: "var(--card-background-color)"
+      ha-card-border-color: "var(--nth-gray)"
       ha-card-box-shadow: "0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 20px rgba(30, 40, 80, 0.07)"
-      divider-color: "rgba(60, 60, 67, 0.55)"
-      outline-color: "rgba(60, 60, 67, 0.55)"
-      entities-divider-color: "rgba(60, 60, 67, 0.55)"
-      scrollbar-thumb-color: "rgba(120, 120, 128, 0.40)"
+      divider-color: "var(--nth-gray)"
+      outline-color: "var(--nth-gray)"
+      entities-divider-color: "var(--nth-gray)"
+      scrollbar-thumb-color: "var(--nth-gray)"
       ha-box-shadow-s: "0 1px 3px rgba(0, 0, 0, 0.10)"
       ha-box-shadow-m: "0 4px 14px rgba(0, 0, 0, 0.12)"
       ha-box-shadow-l: "0 12px 40px rgba(0, 0, 0, 0.18)"
       state-icon-hover-color: "rgba(0, 0, 0, 0.07)"
-      ha-bar-background-color: "rgba(120, 120, 128, 0.28)"
-      ha-progress-bar-track-color: "rgba(120, 120, 128, 0.28)"
+      ha-bar-background-color: "var(--nth-gray)"
+      ha-progress-bar-track-color: "var(--nth-gray)"
       ha-section-background-color: "var(--secondary-background-color)"
 
       # --- Status colours (4.5:1 or better on cards) and semantic token fixes ---
@@ -1225,7 +1244,7 @@ NTHome Liquid Glass Contrast:
       ha-switch-background-color-hover: "#C7C7CC"
       ha-switch-border-color: "#8E8E93"
       control-switch-off-color: "#8E8E93"
-      app-header-background-color: "rgba(242, 242, 247, 0.98)"
+      app-header-background-color: "var(--primary-background-color)"
       app-header-text-color: "#000000"
       app-header-selection-bar-color: "var(--primary-color)"
       sidebar-background-color: "#F2F2F7"
@@ -1238,16 +1257,16 @@ NTHome Liquid Glass Contrast:
       input-fill-color: "rgba(118, 118, 128, 0.12)"
       input-ink-color: "#000000"
       input-label-ink-color: "#636366"
-      input-idle-line-color: "rgba(60, 60, 67, 0.29)"
+      input-idle-line-color: "var(--nth-gray)"
 
       # --- Dialog, bottom sheet and tooltip surfaces ---
-      ha-dialog-surface-background: "rgba(250, 250, 252, 0.98)"
-      ha-bottom-sheet-surface-background: "rgba(250, 250, 252, 0.98)"
+      ha-dialog-surface-background: "var(--card-background-color)"
+      ha-bottom-sheet-surface-background: "var(--card-background-color)"
       mdc-dialog-scrim-color: "rgba(0, 0, 0, 0.30)"
       ha-bottom-sheet-scrim-color: "rgba(0, 0, 0, 0.30)"
       dialog-box-shadow: "0 20px 60px rgba(0, 0, 0, 0.20)"
       ha-bottom-sheet-handle-color: "rgba(60, 60, 67, 0.30)"
-      ha-tooltip-background-color: "rgba(28, 28, 30, 0.98)"
+      ha-tooltip-background-color: "#1C1C1E"
       ha-tooltip-text-color: "#FFFFFF"
       ha-picture-card-background-color: "rgba(0, 0, 0, 0.55)"
       ha-picture-card-text-color: "#FFFFFF"
@@ -1262,7 +1281,7 @@ NTHome Liquid Glass Contrast:
       weather-icon-snow-stroke-color: "var(--nth-blue)"
       timeline-color: "var(--secondary-text-color)"
       timeline-label-color: "var(--secondary-text-color)"
-      timeline-line-color: "rgba(60, 60, 67, 0.55)"
+      timeline-line-color: "var(--nth-gray)"
       logbook-category-automation-color: "var(--nth-indigo)"
       logbook-category-integration-color: "var(--nth-teal)"
       fc-event-color: "var(--primary-color)"
@@ -1270,15 +1289,17 @@ NTHome Liquid Glass Contrast:
       code-editor-background-color: "rgba(120, 120, 128, 0.16)"
       markdown-code-background-color: "rgba(120, 120, 128, 0.16)"
       markdown-link-color: "var(--primary-color)"
-      markdown-table-border-color: "rgba(60, 60, 67, 0.55)"
-      codemirror-keyword: "var(--nth-purple)"
-      codemirror-atom: "var(--nth-indigo)"
-      codemirror-number: "var(--nth-teal)"
-      codemirror-def: "var(--nth-blue)"
+      markdown-table-border-color: "var(--nth-gray)"
+      # CodeMirror ink: 4.5:1 on the code background. The nth-* colours are tuned for icons (3:1), so
+      # these use scale steps or dedicated values.
+      codemirror-keyword: "#9B2BAF"
+      codemirror-atom: "#564ADE"
+      codemirror-number: "#006B7E"
+      codemirror-def: "var(--ha-color-primary-30)"
       codemirror-variable: "var(--primary-text-color)"
-      codemirror-string: "var(--nth-red)"
+      codemirror-string: "var(--ha-color-red-40)"
       codemirror-comment: "var(--secondary-text-color)"
-      codemirror-tag: "var(--nth-green)"
+      codemirror-tag: "var(--ha-color-green-40)"
       codemirror-meta: "var(--secondary-text-color)"
 
       # --- Charts and energy: Apple palette, colour-blind-friendly order ---
@@ -1305,13 +1326,13 @@ NTHome Liquid Glass Contrast:
 
     dark:
       app-theme-color: "#000000"
-      ha-color-on-primary-normal: "var(--ha-color-primary-50)"
-      ha-color-text-link: "var(--ha-color-primary-60)"
+      ha-color-on-primary-normal: "var(--ha-color-primary-70)"
+      ha-color-text-link: "var(--ha-color-primary-70)"
       ha-color-fill-warning-loud-resting: "var(--ha-color-orange-50)"
       ha-color-fill-warning-loud-hover: "var(--ha-color-orange-60)"
       ha-color-fill-warning-loud-active: "var(--ha-color-orange-50)"
 
-    # --- Apple system colours (increased contrast dark) ------------------------------
+      # --- Apple system colours (increased contrast dark) ------------------------------
       nth-red: "#FF6165"
       nth-orange: "#FFA056"
       nth-yellow: "#FEDF43"
@@ -1352,6 +1373,11 @@ NTHome Liquid Glass Contrast:
       # --- Brand and text ---
       # Text on a primary fill is black in dark mode: the bright dark-mode blue gives white only 3.2:1.
       primary-color: "#5CB8FF"
+      # Legacy shades: the frontend skips generating them when ha-color-primary-* is set, so they
+      # follow the scale (dark = one step below primary, darker = two, light = a tint of the same hue).
+      dark-primary-color: "var(--ha-color-primary-40)"
+      darker-primary-color: "var(--ha-color-primary-30)"
+      light-primary-color: "var(--ha-color-primary-80)"
       accent-color: "#FFA056"
       text-primary-color: "#000000"
       text-accent-color: "#000000"
@@ -1360,27 +1386,27 @@ NTHome Liquid Glass Contrast:
       disabled-text-color: "#8E8E93"
       disabled-color: "#636366"
 
-      # --- Surfaces: Apple grouped-background hierarchy over a soft gradient ---
+      # --- Surfaces: Apple grouped-background hierarchy, solid (no gradient, no alpha) ---
       primary-background-color: "#000000"
       secondary-background-color: "#2C2C2E"
       card-background-color: "#1C1C1E"
-      lovelace-background: "linear-gradient(165deg, #000000 0%, #0A0F1E 55%, #130C22 100%) fixed"
-      ha-panel-background: "linear-gradient(165deg, #000000 0%, #0A0F1E 55%, #130C22 100%) fixed"
-      ha-panel-toolbar-background: "rgba(0, 0, 0, 0.80)"
-      ha-card-background: "rgba(28, 28, 30, 0.92)"
-      ha-data-table-background: "rgba(28, 28, 30, 0.92)"
-      ha-card-border-color: "rgba(255, 255, 255, 0.35)"
+      lovelace-background: "var(--primary-background-color)"
+      ha-panel-background: "var(--primary-background-color)"
+      ha-panel-toolbar-background: "var(--primary-background-color)"
+      ha-card-background: "var(--card-background-color)"
+      ha-data-table-background: "var(--card-background-color)"
+      ha-card-border-color: "var(--nth-gray)"
       ha-card-box-shadow: "0 6px 20px rgba(0, 0, 0, 0.45)"
-      divider-color: "rgba(84, 84, 88, 0.75)"
-      outline-color: "rgba(84, 84, 88, 0.75)"
-      entities-divider-color: "rgba(84, 84, 88, 0.75)"
-      scrollbar-thumb-color: "rgba(235, 235, 245, 0.30)"
+      divider-color: "var(--nth-gray)"
+      outline-color: "var(--nth-gray)"
+      entities-divider-color: "var(--nth-gray)"
+      scrollbar-thumb-color: "var(--nth-gray)"
       ha-box-shadow-s: "0 1px 3px rgba(0, 0, 0, 0.40)"
       ha-box-shadow-m: "0 4px 14px rgba(0, 0, 0, 0.50)"
       ha-box-shadow-l: "0 12px 40px rgba(0, 0, 0, 0.60)"
       state-icon-hover-color: "rgba(255, 255, 255, 0.12)"
-      ha-bar-background-color: "rgba(120, 120, 128, 0.44)"
-      ha-progress-bar-track-color: "rgba(120, 120, 128, 0.44)"
+      ha-bar-background-color: "var(--nth-gray)"
+      ha-progress-bar-track-color: "var(--nth-gray)"
       ha-section-background-color: "var(--secondary-background-color)"
 
       # --- Status colours (4.5:1 or better on cards) and semantic token fixes ---
@@ -1400,7 +1426,7 @@ NTHome Liquid Glass Contrast:
       ha-switch-background-color-hover: "#48484A"
       ha-switch-border-color: "#8E8E93"
       control-switch-off-color: "#8E8E93"
-      app-header-background-color: "rgba(0, 0, 0, 0.98)"
+      app-header-background-color: "var(--primary-background-color)"
       app-header-text-color: "#FFFFFF"
       app-header-selection-bar-color: "var(--primary-color)"
       sidebar-background-color: "#000000"
@@ -1413,16 +1439,16 @@ NTHome Liquid Glass Contrast:
       input-fill-color: "rgba(118, 118, 128, 0.24)"
       input-ink-color: "#FFFFFF"
       input-label-ink-color: "#EBEBF5"
-      input-idle-line-color: "rgba(84, 84, 88, 0.65)"
+      input-idle-line-color: "var(--nth-gray)"
 
       # --- Dialog, bottom sheet and tooltip surfaces ---
-      ha-dialog-surface-background: "rgba(28, 28, 30, 0.98)"
-      ha-bottom-sheet-surface-background: "rgba(28, 28, 30, 0.98)"
+      ha-dialog-surface-background: "var(--card-background-color)"
+      ha-bottom-sheet-surface-background: "var(--card-background-color)"
       mdc-dialog-scrim-color: "rgba(0, 0, 0, 0.55)"
       ha-bottom-sheet-scrim-color: "rgba(0, 0, 0, 0.55)"
       dialog-box-shadow: "0 20px 60px rgba(0, 0, 0, 0.60)"
       ha-bottom-sheet-handle-color: "rgba(235, 235, 245, 0.30)"
-      ha-tooltip-background-color: "rgba(72, 72, 74, 0.98)"
+      ha-tooltip-background-color: "#48484A"
       ha-tooltip-text-color: "#FFFFFF"
       ha-picture-card-background-color: "rgba(0, 0, 0, 0.55)"
       ha-picture-card-text-color: "#FFFFFF"
@@ -1437,7 +1463,7 @@ NTHome Liquid Glass Contrast:
       weather-icon-snow-stroke-color: "var(--nth-blue)"
       timeline-color: "var(--secondary-text-color)"
       timeline-label-color: "var(--secondary-text-color)"
-      timeline-line-color: "rgba(84, 84, 88, 0.75)"
+      timeline-line-color: "var(--nth-gray)"
       logbook-category-automation-color: "var(--nth-indigo)"
       logbook-category-integration-color: "var(--nth-teal)"
       fc-event-color: "var(--primary-color)"
@@ -1445,15 +1471,17 @@ NTHome Liquid Glass Contrast:
       code-editor-background-color: "rgba(118, 118, 128, 0.30)"
       markdown-code-background-color: "rgba(118, 118, 128, 0.30)"
       markdown-link-color: "var(--primary-color)"
-      markdown-table-border-color: "rgba(84, 84, 88, 0.75)"
-      codemirror-keyword: "var(--nth-purple)"
-      codemirror-atom: "var(--nth-indigo)"
-      codemirror-number: "var(--nth-teal)"
-      codemirror-def: "var(--nth-blue)"
+      markdown-table-border-color: "var(--nth-gray)"
+      # CodeMirror ink: 4.5:1 on the code background. The nth-* colours are tuned for icons (3:1), so
+      # these use scale steps or dedicated values.
+      codemirror-keyword: "#EA8DFF"
+      codemirror-atom: "#A7AAFF"
+      codemirror-number: "#3BDDEC"
+      codemirror-def: "var(--ha-color-primary-70)"
       codemirror-variable: "var(--primary-text-color)"
-      codemirror-string: "var(--nth-red)"
+      codemirror-string: "var(--ha-color-red-70)"
       codemirror-comment: "var(--secondary-text-color)"
-      codemirror-tag: "var(--nth-green)"
+      codemirror-tag: "var(--ha-color-green-60)"
       codemirror-meta: "var(--secondary-text-color)"
 
       # --- Charts and energy: Apple palette, colour-blind-friendly order ---

@@ -32,6 +32,13 @@ jobs:
           mkdir dist
           cd custom_components/home_assistant_themes
           zip -r -X ../../dist/home_assistant_themes.zip . -x '*/__pycache__/*' -x '__pycache__/*' -x '._*' -x '*/._*'
+      - name: Generate the software bill of materials
+        run: |
+          python3 -c "import json;print('\n'.join(json.load(open('custom_components/home_assistant_themes/manifest.json'))['requirements']))" > dist/runtime-requirements.txt
+          python3 -m venv .sbom-venv
+          .sbom-venv/bin/pip install -r dist/runtime-requirements.txt
+          pip install cyclonedx-bom==9.0.2
+          cyclonedx-py environment .sbom-venv/bin/python --sv 1.7 --of JSON --output-reproducible -o dist/sbom.cdx.json
       - name: Extract the release notes
         env:
           TAG: ${{ github.ref_name }}
@@ -46,4 +53,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" dist/home_assistant_themes.zip --prerelease --notes-file dist/release-notes.md
+        run: gh release create "$TAG" dist/home_assistant_themes.zip dist/sbom.cdx.json --prerelease --title "$TAG" --notes-file dist/release-notes.md

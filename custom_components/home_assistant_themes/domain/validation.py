@@ -32,7 +32,23 @@ PRIMARY_STEPS: Final = frozenset(
 
 _PACK_ID = re.compile(r"[a-z][a-z0-9_]*")
 _KEY = re.compile(r"[a-z0-9][a-z0-9_-]*")
-_FORBIDDEN_FRAGMENTS: Final = ("@import", "expression(", "javascript:", ";", "{", "}", "\n", "\r")
+_FORBIDDEN_FRAGMENTS: Final = (
+    "@import",
+    "expression(",
+    "javascript:",
+    ";",
+    "{",
+    "}",
+    "\n",
+    "\r",
+    "\x0c",
+    "\\",
+    "<",
+    ">",
+)
+_REMOTE_FRAGMENTS: Final = ("//", "image-set(", "image(", "src(", "cross-fade(", "element(", "paint(")
+_RESERVED_NAMES: Final = frozenset({"default", "none"})
+_MODE_KEYS: Final = frozenset({LIGHT, DARK})
 _URL = re.compile(r"url\(\s*(['\"]?)([^'\")]*)\1\s*\)", re.IGNORECASE)
 _SVG_DATA = re.compile(r"data:image/svg\+xml,[A-Za-z0-9%._~!*()/:@,+=?&$-]+")
 _CHIP = re.compile(r"md-[a-z0-9-]*-chip-[a-z0-9-]*")
@@ -69,10 +85,12 @@ def validate_theme_name(name: str) -> None:
         name: Candidate theme name.
 
     Raises:
-        ThemeValidationError: The name is empty, too long, or not printable ASCII.
+        ThemeValidationError: The name is empty, too long, padded with spaces, reserved or not printable ASCII.
     """
     if not name or len(name) > MAX_THEME_NAME_LENGTH or not name.isascii() or not name.isprintable():
         raise ThemeValidationError("TH-019", "theme", "name must be printable ASCII, 1 to 32 characters")
+    if name != name.strip() or name.lower() in _RESERVED_NAMES:
+        raise ThemeValidationError("TH-019", "theme", "name must not be padded with spaces or be default or none")
 
 
 def validate_themes(themes: object, raw_size: int) -> tuple[str, ...]:
@@ -104,20 +122,21 @@ def _validate_theme(name: str, theme: object) -> None:
     """Validate one theme definition."""
     if not isinstance(theme, Mapping):
         raise ThemeValidationError("TH-001", name, "theme must be a map of variables")
-    if len(json.dumps(theme, ensure_ascii=False).encode()) > MAX_THEME_BYTES:
-        raise ThemeValidationError("PF-001", name, "theme exceeds 64 KiB")
     modes = theme.get(MODES_KEY)
     if (
         not isinstance(modes, Mapping)
         or not isinstance(modes.get(LIGHT), Mapping)
         or not isinstance(modes.get(DARK), Mapping)
+        or not set(modes) <= _MODE_KEYS
     ):
-        raise ThemeValidationError("TH-004", name, "theme must define modes.light and modes.dark")
+        raise ThemeValidationError("TH-004", name, "theme must define modes.light and modes.dark and nothing else")
     base = {key: value for key, value in theme.items() if key != MODES_KEY}
     light: Mapping[str, Any] = modes[LIGHT]
     dark: Mapping[str, Any] = modes[DARK]
     for scope in (base, light, dark):
         _validate_variables(name, scope)
+    if len(json.dumps(theme, ensure_ascii=False).encode()) > MAX_THEME_BYTES:
+        raise ThemeValidationError("PF-001", name, "theme exceeds 64 KiB")
     missing = sorted(set(light) - set(dark))
     if missing:
         raise ThemeValidationError(
@@ -163,14 +182,19 @@ def _validate_value(where: str, value: str) -> None:
     for fragment in _FORBIDDEN_FRAGMENTS:
         if fragment in lowered:
             raise ThemeValidationError("SEC-009", where, "value contains a forbidden fragment")
-    for match in _URL.finditer(value):
+    matches = list(_URL.finditer(value))
+    if lowered.count("url(") != len(matches):
+        raise ThemeValidationError("PF-009", where, "malformed url()")
+    for match in matches:
         target = match.group(2)
         if len(target.encode()) > MAX_INLINE_IMAGE_BYTES or not _SVG_DATA.fullmatch(target):
             raise ThemeValidationError(
                 "PF-009", where, "only percent-encoded data:image/svg+xml of 16 KiB at most is allowed in url()"
             )
-    if "url(" in lowered and not _URL.search(value):
-        raise ThemeValidationError("PF-009", where, "malformed url()")
+    outside_urls = _URL.sub("", lowered)
+    for fragment in _REMOTE_FRAGMENTS:
+        if fragment in outside_urls:
+            raise ThemeValidationError("SEC-009", where, "value contains a forbidden fragment")
 
 
 def _validate_primary_scale(

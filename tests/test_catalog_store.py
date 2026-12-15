@@ -72,6 +72,49 @@ def test_invalid_pack_is_rejected(tmp_path: Path, name: str, content: str) -> No
         PackagedThemeCatalog(tmp_path).list_packs()
 
 
+@pytest.mark.parametrize(
+    "content",
+    [
+        MINIMAL + MINIMAL,
+        MINIMAL.replace("Mini Theme:", "Mini Theme: &a").replace('primary-color: "#112233"', "primary-color: *a"),
+        MINIMAL.replace('"#112233"', "2024-13-45"),
+        MINIMAL.replace('"#112233"', "2024-01-01"),
+        "Mini Theme: " + "[" * 5000 + "]" * 5000 + "\n",
+        "Mini Theme: !!python/object/apply:os.getcwd []\n",
+        "",
+    ],
+    ids=["duplicate-key", "alias", "bad-date", "date", "deep-nesting", "python-tag", "empty"],
+)
+def test_hostile_yaml_is_rejected_as_a_validation_error(tmp_path: Path, content: str) -> None:
+    (tmp_path / "pack.yaml").write_text(content, encoding="utf-8")
+    with pytest.raises(ThemeValidationError):
+        PackagedThemeCatalog(tmp_path).list_packs()
+
+
+def test_alias_bomb_is_rejected_before_it_is_expanded(tmp_path: Path) -> None:
+    levels = ["a0: &a0 [x, x, x, x, x, x, x, x, x, x]"]
+    levels += [f"a{i}: &a{i} [{', '.join([f'*a{i - 1}'] * 10)}]" for i in range(1, 12)]
+    (tmp_path / "bomb.yaml").write_text("\n".join(levels) + "\n", encoding="utf-8")
+    with pytest.raises(ThemeValidationError, match="TR-VAL-03"):
+        PackagedThemeCatalog(tmp_path).list_packs()
+
+
+def test_duplicate_theme_names_across_packs_are_rejected(tmp_path: Path) -> None:
+    (tmp_path / "first_pack.yaml").write_text(MINIMAL, encoding="utf-8")
+    (tmp_path / "second_pack.yaml").write_text(MINIMAL, encoding="utf-8")
+    with pytest.raises(ThemeValidationError, match="TH-019"):
+        PackagedThemeCatalog(tmp_path).list_packs()
+
+
+def test_unreadable_pack_is_a_validation_error(tmp_path: Path) -> None:
+    (tmp_path / "pack.yaml").write_text(MINIMAL, encoding="utf-8")
+    with (
+        patch("pathlib.Path.stat", side_effect=PermissionError),
+        pytest.raises(ThemeValidationError, match="TH-001"),
+    ):
+        PackagedThemeCatalog(tmp_path).list_packs()
+
+
 def test_oversized_pack_is_rejected(tmp_path: Path) -> None:
     (tmp_path / "big.yaml").write_text(MINIMAL + "# " + "x" * (256 * 1024), encoding="utf-8")
     with pytest.raises(ThemeValidationError, match="PF-001"):
@@ -154,3 +197,53 @@ def test_store_remove_failure_is_translated(tmp_path: Path) -> None:
         pytest.raises(ThemeStorageError),
     ):
         store.remove_all()
+
+
+def test_store_works_below_a_symlinked_ancestor(tmp_path: Path) -> None:
+    real = tmp_path / "real"
+    real.mkdir()
+    link = tmp_path / "config"
+    link.symlink_to(real, target_is_directory=True)
+    store = DirectoryThemeStore(link / "themes" / "home_assistant_themes")
+    store.install((_pack("one"), _pack("two")))
+    assert sorted(path.name for path in (real / "themes" / "home_assistant_themes").iterdir()) == [
+        "one.yaml",
+        "two.yaml",
+    ]
+    store.remove_all()
+    assert not (real / "themes" / "home_assistant_themes").exists()
+
+
+def test_store_refuses_a_symlinked_root(tmp_path: Path) -> None:
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    root = tmp_path / "owned"
+    root.symlink_to(elsewhere, target_is_directory=True)
+    store = DirectoryThemeStore(root)
+    with pytest.raises(ThemeStorageError):
+        store.install((_pack("one"),))
+    assert list(elsewhere.iterdir()) == []
+    with pytest.raises(ThemeStorageError):
+        store.remove_all()
+
+
+def test_store_write_failure_is_translated(tmp_path: Path) -> None:
+    root = tmp_path / "owned"
+    (root / "one.yaml").mkdir(parents=True)
+    with pytest.raises(ThemeStorageError):
+        DirectoryThemeStore(root).install((_pack("one"),))
+
+
+def test_store_tolerates_a_file_that_vanishes_during_cleanup(tmp_path: Path) -> None:
+    root = tmp_path / "owned"
+    store = DirectoryThemeStore(root)
+    store.install((_pack("one"), _pack("two")))
+    original = Path.unlink
+
+    def vanish(self: Path, missing_ok: bool = False) -> None:
+        original(self, missing_ok=missing_ok)
+        original(self, missing_ok=missing_ok)
+
+    with patch("pathlib.Path.unlink", vanish):
+        store.install((_pack("one"),))
+    assert [path.name for path in root.iterdir()] == ["one.yaml"]
