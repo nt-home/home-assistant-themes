@@ -271,6 +271,8 @@ home-glass:
 
 > Deviation D-D02 (AD-065): `sidebar-icon-color` uses the primary label colour so unselected glyphs and text match, and selected text and glyph use `#5CB8FF` in dark mode because `#0091FF` reached only 3.89:1 on the accent tint. Tonal buttons use the same value, and tonal danger text uses `#C7122A` in light mode and `#FF6165` in dark mode for the same reason (Computed).
 
+> Deviation D-D03 (AD-031, AD-032, AD-035): the packaged theme keeps translucent dialog and bottom sheet surfaces with a 24 px blur and a saturation boost of 1.8, instead of the solid surface in the table above, because Apple states that modal sheets, alerts and popovers adopt Liquid Glass and that a half sheet is translucent (A03, A04). The blur is reduced from 40 px to the 24 px limit of AD-032, the surface opacity stays at 0.92 in light mode and 0.90 in dark mode so that secondary text keeps 4.8:1 and 5.7:1 on a worst-case white or black page (AD-033), and a 1 px inset rim at 40 percent white in light mode and 12 percent white in dark mode is drawn through `dialog-box-shadow` as the highlight edge of AD-035 (Computed, Project choice). The header opacity is 0.72 as in the Materials table and the header edge uses `app-header-border-bottom`. Cards, tiles and the sidebar stay without blur. Lensing, touch scaling and the Clear variant are not reproduced.
+
 > Assumption A-D04: The translucency, blur and saturation values are Project choices tuned to resemble iOS 26 bars, because Apple publishes no blur radius or opacity for its materials (A04), and they are reviewed against device screenshots.
 
 ### Motion

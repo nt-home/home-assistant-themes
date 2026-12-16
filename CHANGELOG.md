@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-16
+
+### Added
+
+- Added a 1 px highlight edge on the dashboard header (`app-header-border-bottom`, 40 percent white in light mode and 12 percent white in dark mode) and a matching 1 px inset rim on dialogs through `dialog-box-shadow`, approximating the specular edge of Apple Liquid Glass
+- Added tests that keep every blur at 24 px or less, require the highlight edges and check text contrast on glass surfaces over a worst-case white and black page
+- Added deviation D-D03 to `docs/instructions/apple-design.instructions.md`, which records why dialogs and bottom sheets stay translucent
+
+### Changed
+
+- Changed the `NTHome Liquid Glass` header to 0.72 opacity in light and dark mode, so more of the page shows through the 24 px blur
+- Changed the dialog and bottom sheet blur from 40 px to the 24 px limit and raised their saturation boost to 1.8, matching the header
+- Changed the dialog and bottom sheet scrim blur from 10 px to 8 px
+- Changed the theme file header to v4.2 and documented the justification of every backdrop filter value
+- Updated `README.md` documentation
+- Bumped version to 1.1.0
+
 ## [1.0.0] - 2026-12-15
 
 First stable release. A full audit of the integration found no breaking issue and two lifecycle defects and one blocking call, fixed below.
@@ -152,7 +169,8 @@ First stable release. A full audit of the integration found no breaking issue an
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
-[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/nt-home/home-assistant-themes/compare/v0.3.1...v1.0.0
 [0.3.1]: https://github.com/nt-home/home-assistant-themes/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/nt-home/home-assistant-themes/compare/v0.2.3...v0.3.0
