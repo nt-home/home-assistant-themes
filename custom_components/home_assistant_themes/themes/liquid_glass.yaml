@@ -1,5 +1,5 @@
 # =============================================================================
-# NTHome Liquid Glass v4.2  (2026-12-16)
+# NTHome Liquid Glass v5.0  (2026-12-16)
 # Home Assistant theme for phones and tablets, modelled on Apple Home and the
 # Apple Human Interface Guidelines (HIG), with matching light and dark modes.
 # Two themes in this file:
@@ -21,8 +21,13 @@
 #     (HIG Accessibility: default control size 44 x 44 pt, minimum 28 x 28 pt).
 #   - v4.2: header glass at 0.72 alpha with a 1 px highlight edge, dialog and sheet blur reduced
 #     from 40 px to the 24 px limit, scrims at 8 px, and a 1 px specular rim on dialogs (AD-032, AD-035).
-#   - Glass stays on the navigation and overlay layer (header, dialogs, sheets, scrims).
-#     Cards remain standard material with no blur (HIG Materials).
+#   - v5.0: closer to native Liquid Glass. White and graphite Regular glass on the header, a near-opaque
+#     sidebar, glass dialogs and sheets with a soft layered shadow and a specular top line, scrims that
+#     blur and dim, and a softly lit wallpaper for the glass to pick up. Cards are solid, borderless and
+#     shadowless (content layer). Apple accent, secondary label, control boundary and switch values, the
+#     system font stack, Headline and Subheadline tile text and the Shape and Radius table (D-D04).
+#   - Glass stays on the navigation and overlay layer (header, sidebar, dialogs, sheets, scrims).
+#     Cards are the content layer: solid, with no blur (HIG Materials).
 #   - Text sizes never fall below 11 px (HIG minimum for iOS); body is 17 px.
 #
 # Install
@@ -68,9 +73,10 @@ NTHome Liquid Glass:
   # --- Typography: HIG text styles, ha-font-size-scale acts as Dynamic Type ---
   # xs 11 = HIG minimum (iOS), s 13 footnote, m 15 subheadline, l 17 body (HIG default), xl 20 title 3,
   # 2xl 22 title 2, 3xl 28 title 1, 4xl 34 large title. Raise the scale to 1.15 or 1.3 for larger text.
-  ha-font-family-body: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, Roboto, "Noto Sans", sans-serif'
-  ha-font-family-heading: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", system-ui, Roboto, "Noto Sans", sans-serif'
-  ha-font-family-code: 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace'
+  # AD-019: system and generic families only, so Apple devices draw SF Pro with its automatic optical sizes.
+  ha-font-family-body: '-apple-system, BlinkMacSystemFont, "SF Pro", system-ui, "Segoe UI", Roboto, sans-serif'
+  ha-font-family-heading: '-apple-system, BlinkMacSystemFont, "SF Pro", system-ui, "Segoe UI", Roboto, sans-serif'
+  ha-font-family-code: 'ui-monospace, "SF Mono", Menlo, monospace'
   ha-font-size-scale: "1"
   ha-font-size-xs: "calc(11px * var(--ha-font-size-scale))"
   ha-font-size-s: "calc(13px * var(--ha-font-size-scale))"
@@ -88,12 +94,13 @@ NTHome Liquid Glass:
   ha-font-weight-heading: "600"
   ha-font-weight-action: "600"
   ha-line-height-condensed: "1.2"
-  ha-line-height-normal: "1.35"
-  ha-tile-info-primary-font-size: "var(--ha-font-size-m)"
+  ha-line-height-normal: "1.3"
+  # AD-048: tile name in Headline (17 px Semibold), state in Subheadline (15 px Regular).
+  ha-tile-info-primary-font-size: "var(--ha-font-size-l)"
   ha-tile-info-primary-font-weight: "var(--ha-font-weight-bold)"
   ha-tile-info-primary-letter-spacing: "normal"
   ha-tile-info-secondary-letter-spacing: "normal"
-  ha-tile-info-secondary-font-size: "var(--ha-font-size-s)"
+  ha-tile-info-secondary-font-size: "var(--ha-font-size-m)"
   ha-tile-info-secondary-font-weight: "var(--ha-font-weight-normal)"
   ha-tile-info-secondary-color: "var(--secondary-text-color)"
   ha-card-header-font-size: "var(--ha-font-size-xl)"
@@ -102,7 +109,7 @@ NTHome Liquid Glass:
   ha-heading-card-subtitle-font-size: "var(--ha-font-size-m)"
   ha-heading-badge-font-size: "var(--ha-font-size-s)"
   ha-heading-badge-font-weight: "var(--ha-font-weight-medium)"
-  ha-dialog-header-title-font-size: "var(--ha-font-size-xl)"
+  ha-dialog-header-title-font-size: "var(--ha-font-size-2xl)"
   ha-dialog-header-title-font-weight: "var(--ha-font-weight-bold)"
   ha-tooltip-font-size: "var(--ha-font-size-s)"
   ha-tooltip-font-weight: "var(--ha-font-weight-medium)"
@@ -110,8 +117,9 @@ NTHome Liquid Glass:
   person-badge-font-size: "var(--ha-font-size-m)"
 
   # --- Shape: concentric continuous-corner scale ---------------------------
-  # Section radius 30 = card radius 22 + 8 px section padding (concentric corners). Cards are the content layer:
-  # standard material, no blur. Glass is limited to the navigation and overlay layer below (HIG Materials).
+  # Shape and Radius table: card 20 px, picture = card, dialog and sheet 28 px, tooltip 8 px. Section radius 28 =
+  # card radius 20 + 8 px section padding (concentric corners, AD-025). Cards are the content layer: solid,
+  # no blur. Glass is limited to the navigation and overlay layer below (HIG Materials, AD-031).
   ha-border-radius-xs: "4px"
   ha-border-radius-s: "6px"
   ha-border-radius-small: "6px"
@@ -124,9 +132,9 @@ NTHome Liquid Glass:
   ha-border-radius-4xl: "32px"
   ha-border-radius-5xl: "36px"
   ha-border-radius-6xl: "40px"
-  ha-card-border-radius: "22px"
-  ha-card-border-width: "1px"
-  ha-section-border-radius: "30px"
+  ha-card-border-radius: "20px"
+  ha-card-border-width: "0px"
+  ha-section-border-radius: "28px"
   ha-card-features-border-radius: "var(--ha-border-radius-lg)"
   ha-tile-icon-border-radius: "var(--ha-border-radius-circle)"
   ha-picture-border-radius: "var(--ha-border-radius-xl)"
@@ -135,7 +143,7 @@ NTHome Liquid Glass:
   ha-heading-badge-border-radius: "var(--ha-border-radius-pill)"
   ha-label-badge-border-radius: "50%"
   ha-bar-border-radius: "var(--ha-border-radius-pill)"
-  ha-tooltip-border-radius: "var(--ha-border-radius-md)"
+  ha-tooltip-border-radius: "var(--ha-border-radius-sm)"
   ha-bottom-sheet-border-radius: "var(--ha-border-radius-3xl)"
   ha-dialog-border-radius: "var(--ha-border-radius-3xl)"
   state-badge-border-radius: "50%"
@@ -190,10 +198,6 @@ NTHome Liquid Glass:
   ha-entity-toggle-switch-width: "51px"
   ha-entity-toggle-switch-size: "31px"
   ha-entity-toggle-switch-thumb-size: "27px"
-  ha-switch-checked-background-color: "var(--nth-green)"
-  ha-switch-checked-background-color-hover: "var(--nth-green)"
-  ha-switch-checked-border-color: "var(--nth-green)"
-  ha-switch-checked-border-color-hover: "var(--nth-green)"
   ha-switch-checked-thumb-background-color: "#FFFFFF"
   ha-switch-checked-thumb-background-color-hover: "#FFFFFF"
   ha-switch-checked-thumb-border-color: "#FFFFFF"
@@ -209,16 +213,16 @@ NTHome Liquid Glass:
   ha-checkbox-min-touch-size: "44px"
   ha-checkbox-checked-icon-scale: "0.9"
   ha-checkbox-background-color: "transparent"
-  ha-checkbox-border-color: "var(--nth-gray)"
-  ha-checkbox-border-color-hover: "var(--nth-gray)"
+  ha-checkbox-border-color: "var(--nth-boundary)"
+  ha-checkbox-border-color-hover: "var(--nth-boundary)"
   ha-checkbox-checked-background-color: "var(--primary-color)"
   ha-checkbox-checked-background-color-hover: "var(--primary-color)"
   ha-checkbox-checked-icon-color: "var(--text-primary-color)"
   ha-radio-option-height: "44px"
   ha-radio-option-toggle-size: "22px"
   ha-radio-option-border-width: "1.5px"
-  ha-radio-option-border-color: "var(--nth-gray)"
-  ha-radio-option-border-color-hover: "var(--nth-gray)"
+  ha-radio-option-border-color: "var(--nth-boundary)"
+  ha-radio-option-border-color-hover: "var(--nth-boundary)"
   ha-radio-option-active-color: "var(--primary-color)"
   ha-radio-option-checked-icon-color: "var(--primary-color)"
   ha-radio-option-checked-icon-scale: "0.6"
@@ -233,13 +237,11 @@ NTHome Liquid Glass:
   # HIG Materials: Liquid Glass belongs to the functional layer (navigation, controls, overlays), not the content.
   # Justification of every filter value (AD-032, TR-PRF-04): blur is capped at 24 px because the cost of a backdrop blur
   # grows with its radius. The saturate(1.8) boost restores the colour that blurring drains, as Apple's regular glass does.
-  # The header and the dialog and sheet surfaces carry glass (Regular variant only). The scrims blur 8 px.
+  # The header, dialog and sheet surfaces carry Regular glass only (AD-034); the sidebar has no backdrop-filter
+  # variable (D-D01). The scrims blur 8 px and dim through brightness(), set per mode below (Materials table).
   app-header-backdrop-filter: "blur(24px) saturate(1.8)"
   ha-dialog-surface-backdrop-filter: "blur(24px) saturate(1.8)"
-  ha-dialog-scrim-backdrop-filter: "blur(8px)"
-  dialog-backdrop-filter: "blur(8px)"
   ha-bottom-sheet-surface-backdrop-filter: "blur(24px) saturate(1.8)"
-  ha-bottom-sheet-scrim-backdrop-filter: "blur(8px)"
   ha-dialog-header-title-color: "var(--primary-text-color)"
   ha-dialog-header-subtitle-color: "var(--secondary-text-color)"
   ha-heading-card-title-color: "var(--primary-text-color)"
@@ -327,7 +329,7 @@ NTHome Liquid Glass:
   error-state-color: "var(--error-color)"
   state-icon-color: "var(--nth-blue)"
   state-active-color: "var(--nth-blue)"
-  state-inactive-color: "var(--nth-gray)"
+  state-inactive-color: "var(--secondary-text-color)"
   state-light-active-color: "var(--nth-lamp)"
   state-switch-active-color: "var(--nth-green)"
   state-input_boolean-active-color: "var(--nth-green)"
@@ -442,6 +444,7 @@ NTHome Liquid Glass:
       nth-brown: "#AC7F5E"
       nth-gray: "#8E8E93"
       nth-lamp: "#C55300"
+      nth-boundary: "#86868B"
 
       # --- Named dashboard colours (tile color: green, section background: teal ...) ---
       red-color: "var(--nth-red)"
@@ -467,7 +470,7 @@ NTHome Liquid Glass:
       dark-grey-color: "#636366"
 
       # --- Brand and text ---
-      primary-color: "#1264E9"
+      primary-color: "#1A60DD"
       # Legacy shades: the frontend skips generating them when ha-color-primary-* is set, so they
       # follow the scale (dark = one step below primary, darker = two, light = a tint of the same hue).
       dark-primary-color: "var(--ha-color-primary-30)"
@@ -477,21 +480,25 @@ NTHome Liquid Glass:
       text-primary-color: "#FFFFFF"
       text-accent-color: "#FFFFFF"
       primary-text-color: "#000000"
+      # D-D04 (AD-010): #636366, not #6C6C70, which reaches only 4.16:1 on the #E5E5EA secondary surface.
       secondary-text-color: "#636366"
       disabled-text-color: "#AEAEB2"
       disabled-color: "#8E8E93"
 
-      # --- Surfaces: Apple grouped-background hierarchy over a soft gradient ---
+      # --- Surfaces: Apple grouped-background hierarchy over a softly lit wallpaper ---
+      # The wallpaper is the only colour the glass layer can pick up: a soft top-left light over a cool gradient.
+      # Cards are solid #FFFFFF with no border or shadow and stand apart by tone (AD-006, AD-031).
       primary-background-color: "#F2F2F7"
       secondary-background-color: "#E5E5EA"
       card-background-color: "#FFFFFF"
-      lovelace-background: "linear-gradient(165deg, #F4F6FB 0%, #E9EDF7 55%, #F3EBF7 100%) fixed"
-      ha-panel-background: "linear-gradient(165deg, #F4F6FB 0%, #E9EDF7 55%, #F3EBF7 100%) fixed"
+      lovelace-background: "radial-gradient(120% 70% at 0% 0%, #FFFFFF 0%, rgba(255, 255, 255, 0) 60%) fixed,
+        linear-gradient(165deg, #F2F5FB 0%, #E7ECF7 55%, #F2EAF7 100%) fixed"
+      ha-panel-background: "var(--lovelace-background)"
       ha-panel-toolbar-background: "rgba(242, 242, 247, 0.88)"
-      ha-card-background: "rgba(255, 255, 255, 0.82)"
-      ha-data-table-background: "rgba(255, 255, 255, 0.82)"
+      ha-card-background: "var(--card-background-color)"
+      ha-data-table-background: "var(--card-background-color)"
       ha-card-border-color: "rgba(60, 60, 67, 0.12)"
-      ha-card-box-shadow: "0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 20px rgba(30, 40, 80, 0.07)"
+      ha-card-box-shadow: "none"
       divider-color: "rgba(60, 60, 67, 0.29)"
       outline-color: "rgba(60, 60, 67, 0.29)"
       entities-divider-color: "rgba(60, 60, 67, 0.29)"
@@ -508,7 +515,7 @@ NTHome Liquid Glass:
       error-color: "#D80F28"
       warning-color: "#B34E0F"
       success-color: "#127E31"
-      info-color: "#1264E9"
+      info-color: "#1A60DD"
       hassio-bar-ok-color: "var(--success-color)"
       hassio-bar-warning-color: "var(--warning-color)"
       hassio-bar-critical-color: "var(--error-color)"
@@ -524,19 +531,25 @@ NTHome Liquid Glass:
       ha-color-fill-warning-loud-active: "var(--ha-color-orange-50)"
 
       # --- Toggle track, header, sidebar, inputs ---
-      ha-switch-background-color: "#E5E5EA"
-      ha-switch-background-color-hover: "#E5E5EA"
-      ha-switch-border-color: "#E5E5EA"
+      # AD-052, AD-053: Apple green track with a 1 px boundary that reaches 3:1 (#34C759 is decorative, AD-002).
+      ha-switch-background-color: "rgba(120, 120, 128, 0.16)"
+      ha-switch-background-color-hover: "rgba(120, 120, 128, 0.16)"
+      ha-switch-border-color: "var(--nth-boundary)"
+      ha-switch-checked-background-color: "#34C759"
+      ha-switch-checked-background-color-hover: "#34C759"
+      ha-switch-checked-border-color: "var(--nth-green)"
+      ha-switch-checked-border-color-hover: "var(--nth-green)"
       control-switch-off-color: "#8E8E93"
-      app-header-background-color: "rgba(242, 242, 247, 0.72)"
+      app-header-background-color: "rgba(255, 255, 255, 0.72)"
       app-header-border-bottom: "1px solid rgba(255, 255, 255, 0.40)"
       app-header-text-color: "#000000"
       app-header-selection-bar-color: "var(--primary-color)"
-      sidebar-background-color: "#F2F2F7"
+      # D-D01, D-D02, AD-065: near-opaque sidebar, primary-label glyphs, accent text and glyph when selected.
+      sidebar-background-color: "rgba(242, 242, 247, 0.96)"
       sidebar-text-color: "#000000"
-      sidebar-icon-color: "#636366"
-      sidebar-selected-icon-color: "#1264E9"
-      sidebar-selected-text-color: "#000000"
+      sidebar-icon-color: "#000000"
+      sidebar-selected-icon-color: "var(--primary-color)"
+      sidebar-selected-text-color: "var(--primary-color)"
       sidebar-menu-button-background-color: "transparent"
       sidebar-menu-button-text-color: "#000000"
       input-fill-color: "rgba(118, 118, 128, 0.12)"
@@ -545,11 +558,17 @@ NTHome Liquid Glass:
       input-idle-line-color: "rgba(60, 60, 67, 0.29)"
 
       # --- Dialog, bottom sheet and tooltip surfaces ---
-      ha-dialog-surface-background: "rgba(250, 250, 252, 0.92)"
-      ha-bottom-sheet-surface-background: "rgba(250, 250, 252, 0.92)"
+      # D-D04: white Regular glass at 0.95 keeps secondary text at 4.5:1 over a black page (AD-033). The shadow is
+      # soft and layered, and the 1 px rim plus a brighter top line stand in for the specular edge (AD-035).
+      ha-dialog-surface-background: "rgba(255, 255, 255, 0.95)"
+      ha-bottom-sheet-surface-background: "rgba(255, 255, 255, 0.95)"
       mdc-dialog-scrim-color: "rgba(0, 0, 0, 0.30)"
       ha-bottom-sheet-scrim-color: "rgba(0, 0, 0, 0.30)"
-      dialog-box-shadow: "0 20px 60px rgba(0, 0, 0, 0.20), inset 0 0 0 1px rgba(255, 255, 255, 0.40)"
+      ha-dialog-scrim-backdrop-filter: "blur(8px) brightness(0.8)"
+      dialog-backdrop-filter: "blur(8px) brightness(0.8)"
+      ha-bottom-sheet-scrim-backdrop-filter: "blur(8px) brightness(0.8)"
+      dialog-box-shadow: "0 2px 8px rgba(0, 0, 0, 0.06), 0 24px 64px rgba(0, 0, 0, 0.18),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.60)"
       ha-bottom-sheet-handle-color: "rgba(60, 60, 67, 0.30)"
       ha-tooltip-background-color: "rgba(28, 28, 30, 0.94)"
       ha-tooltip-text-color: "#FFFFFF"
@@ -631,6 +650,7 @@ NTHome Liquid Glass:
       nth-brown: "#B78A66"
       nth-gray: "#8E8E93"
       nth-lamp: "#FFD600"
+      nth-boundary: "#8E8E93"
 
       # --- Named dashboard colours (tile color: green, section background: teal ...) ---
       red-color: "var(--nth-red)"
@@ -657,7 +677,7 @@ NTHome Liquid Glass:
 
       # --- Brand and text ---
       # Text on a primary fill is black in dark mode: the bright dark-mode blue gives white only 3.2:1.
-      primary-color: "#1C92FA"
+      primary-color: "#0091FF"
       # Legacy shades: the frontend skips generating them when ha-color-primary-* is set, so they
       # follow the scale (dark = one step below primary, darker = two, light = a tint of the same hue).
       dark-primary-color: "var(--ha-color-primary-40)"
@@ -667,21 +687,23 @@ NTHome Liquid Glass:
       text-primary-color: "#000000"
       text-accent-color: "#000000"
       primary-text-color: "#FFFFFF"
-      secondary-text-color: "#AEAEB2"
+      secondary-text-color: "#98989F"
       disabled-text-color: "#636366"
       disabled-color: "#636366"
 
-      # --- Surfaces: Apple grouped-background hierarchy over a soft gradient ---
+      # --- Surfaces: Apple grouped-background hierarchy over a softly lit wallpaper ---
+      # Cards are solid #1C1C1E with no border or shadow and stand apart by tone (AD-006, AD-031).
       primary-background-color: "#000000"
       secondary-background-color: "#2C2C2E"
       card-background-color: "#1C1C1E"
-      lovelace-background: "linear-gradient(165deg, #000000 0%, #0A0F1E 55%, #130C22 100%) fixed"
-      ha-panel-background: "linear-gradient(165deg, #000000 0%, #0A0F1E 55%, #130C22 100%) fixed"
+      lovelace-background: "radial-gradient(120% 70% at 0% 0%, #172036 0%, rgba(23, 32, 54, 0) 60%) fixed,
+        linear-gradient(165deg, #000000 0%, #0A0F1E 55%, #130C22 100%) fixed"
+      ha-panel-background: "var(--lovelace-background)"
       ha-panel-toolbar-background: "rgba(0, 0, 0, 0.80)"
-      ha-card-background: "rgba(44, 44, 46, 0.64)"
-      ha-data-table-background: "rgba(44, 44, 46, 0.64)"
+      ha-card-background: "var(--card-background-color)"
+      ha-data-table-background: "var(--card-background-color)"
       ha-card-border-color: "rgba(255, 255, 255, 0.08)"
-      ha-card-box-shadow: "0 6px 20px rgba(0, 0, 0, 0.45)"
+      ha-card-box-shadow: "none"
       divider-color: "rgba(84, 84, 88, 0.65)"
       outline-color: "rgba(84, 84, 88, 0.65)"
       entities-divider-color: "rgba(84, 84, 88, 0.65)"
@@ -698,7 +720,7 @@ NTHome Liquid Glass:
       error-color: "#FC5653"
       warning-color: "#FF9230"
       success-color: "#30D158"
-      info-color: "#1C92FA"
+      info-color: "#0091FF"
       hassio-bar-ok-color: "var(--success-color)"
       hassio-bar-warning-color: "var(--warning-color)"
       hassio-bar-critical-color: "var(--error-color)"
@@ -707,19 +729,23 @@ NTHome Liquid Glass:
       metric-bar-critical-color: "var(--error-color)"
 
       # --- Toggle track, header, sidebar, inputs ---
-      ha-switch-background-color: "#3A3A3C"
-      ha-switch-background-color-hover: "#3A3A3C"
-      ha-switch-border-color: "#3A3A3C"
+      ha-switch-background-color: "rgba(120, 120, 128, 0.32)"
+      ha-switch-background-color-hover: "rgba(120, 120, 128, 0.32)"
+      ha-switch-border-color: "var(--nth-boundary)"
+      ha-switch-checked-background-color: "var(--nth-green)"
+      ha-switch-checked-background-color-hover: "var(--nth-green)"
+      ha-switch-checked-border-color: "#4AD968"
+      ha-switch-checked-border-color-hover: "#4AD968"
       control-switch-off-color: "#8E8E93"
-      app-header-background-color: "rgba(0, 0, 0, 0.72)"
+      app-header-background-color: "rgba(28, 28, 30, 0.72)"
       app-header-border-bottom: "1px solid rgba(255, 255, 255, 0.12)"
       app-header-text-color: "#FFFFFF"
       app-header-selection-bar-color: "var(--primary-color)"
-      sidebar-background-color: "#000000"
+      sidebar-background-color: "rgba(28, 28, 30, 0.92)"
       sidebar-text-color: "#FFFFFF"
-      sidebar-icon-color: "#AEAEB2"
-      sidebar-selected-icon-color: "#1C92FA"
-      sidebar-selected-text-color: "#FFFFFF"
+      sidebar-icon-color: "#FFFFFF"
+      sidebar-selected-icon-color: "#5CB8FF"
+      sidebar-selected-text-color: "#5CB8FF"
       sidebar-menu-button-background-color: "transparent"
       sidebar-menu-button-text-color: "#FFFFFF"
       input-fill-color: "rgba(118, 118, 128, 0.24)"
@@ -728,11 +754,15 @@ NTHome Liquid Glass:
       input-idle-line-color: "rgba(84, 84, 88, 0.65)"
 
       # --- Dialog, bottom sheet and tooltip surfaces ---
-      ha-dialog-surface-background: "rgba(28, 28, 30, 0.9)"
-      ha-bottom-sheet-surface-background: "rgba(28, 28, 30, 0.9)"
+      ha-dialog-surface-background: "rgba(28, 28, 30, 0.94)"
+      ha-bottom-sheet-surface-background: "rgba(28, 28, 30, 0.94)"
       mdc-dialog-scrim-color: "rgba(0, 0, 0, 0.55)"
       ha-bottom-sheet-scrim-color: "rgba(0, 0, 0, 0.55)"
-      dialog-box-shadow: "0 20px 60px rgba(0, 0, 0, 0.60), inset 0 0 0 1px rgba(255, 255, 255, 0.12)"
+      ha-dialog-scrim-backdrop-filter: "blur(8px) brightness(0.55)"
+      dialog-backdrop-filter: "blur(8px) brightness(0.55)"
+      ha-bottom-sheet-scrim-backdrop-filter: "blur(8px) brightness(0.55)"
+      dialog-box-shadow: "0 2px 8px rgba(0, 0, 0, 0.30), 0 24px 64px rgba(0, 0, 0, 0.60),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.18)"
       ha-bottom-sheet-handle-color: "rgba(235, 235, 245, 0.30)"
       ha-tooltip-background-color: "rgba(72, 72, 74, 0.96)"
       ha-tooltip-text-color: "#FFFFFF"
@@ -759,16 +789,17 @@ NTHome Liquid Glass:
       markdown-link-color: "var(--primary-color)"
       markdown-table-border-color: "rgba(84, 84, 88, 0.65)"
       # CodeMirror ink: 4.5:1 on the code background. The nth-* colours are tuned for icons (3:1), so
-      # these use scale steps or dedicated values.
+      # these use scale steps or dedicated values. Comments use Apple gray 2 (#AEAEB2): the AD-010 secondary
+      # label (#98989F) reaches only 4.45:1 on the tinted code background.
       codemirror-keyword: "#EA8DFF"
       codemirror-atom: "#A7AAFF"
       codemirror-number: "#3BDDEC"
       codemirror-def: "var(--ha-color-primary-70)"
       codemirror-variable: "var(--primary-text-color)"
       codemirror-string: "var(--ha-color-red-70)"
-      codemirror-comment: "var(--secondary-text-color)"
+      codemirror-comment: "#AEAEB2"
       codemirror-tag: "var(--ha-color-green-60)"
-      codemirror-meta: "var(--secondary-text-color)"
+      codemirror-meta: "#AEAEB2"
 
       # --- Charts and energy: Apple palette, colour-blind-friendly order ---
       color-1: "var(--nth-blue)"
@@ -797,9 +828,10 @@ NTHome Liquid Glass Contrast:
   # --- Typography: HIG text styles, ha-font-size-scale acts as Dynamic Type ---
   # xs 11 = HIG minimum (iOS), s 13 footnote, m 15 subheadline, l 17 body (HIG default), xl 20 title 3,
   # 2xl 22 title 2, 3xl 28 title 1, 4xl 34 large title. Raise the scale to 1.15 or 1.3 for larger text.
-  ha-font-family-body: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, Roboto, "Noto Sans", sans-serif'
-  ha-font-family-heading: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", system-ui, Roboto, "Noto Sans", sans-serif'
-  ha-font-family-code: 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace'
+  # AD-019: system and generic families only, so Apple devices draw SF Pro with its automatic optical sizes.
+  ha-font-family-body: '-apple-system, BlinkMacSystemFont, "SF Pro", system-ui, "Segoe UI", Roboto, sans-serif'
+  ha-font-family-heading: '-apple-system, BlinkMacSystemFont, "SF Pro", system-ui, "Segoe UI", Roboto, sans-serif'
+  ha-font-family-code: 'ui-monospace, "SF Mono", Menlo, monospace'
   ha-font-size-scale: "1"
   ha-font-size-xs: "calc(11px * var(--ha-font-size-scale))"
   ha-font-size-s: "calc(13px * var(--ha-font-size-scale))"
@@ -817,12 +849,13 @@ NTHome Liquid Glass Contrast:
   ha-font-weight-heading: "600"
   ha-font-weight-action: "600"
   ha-line-height-condensed: "1.2"
-  ha-line-height-normal: "1.35"
-  ha-tile-info-primary-font-size: "var(--ha-font-size-m)"
+  ha-line-height-normal: "1.3"
+  # AD-048: tile name in Headline (17 px Semibold), state in Subheadline (15 px Regular).
+  ha-tile-info-primary-font-size: "var(--ha-font-size-l)"
   ha-tile-info-primary-font-weight: "var(--ha-font-weight-bold)"
   ha-tile-info-primary-letter-spacing: "normal"
   ha-tile-info-secondary-letter-spacing: "normal"
-  ha-tile-info-secondary-font-size: "var(--ha-font-size-s)"
+  ha-tile-info-secondary-font-size: "var(--ha-font-size-m)"
   ha-tile-info-secondary-font-weight: "var(--ha-font-weight-normal)"
   ha-tile-info-secondary-color: "var(--secondary-text-color)"
   ha-card-header-font-size: "var(--ha-font-size-xl)"
@@ -831,7 +864,7 @@ NTHome Liquid Glass Contrast:
   ha-heading-card-subtitle-font-size: "var(--ha-font-size-m)"
   ha-heading-badge-font-size: "var(--ha-font-size-s)"
   ha-heading-badge-font-weight: "var(--ha-font-weight-medium)"
-  ha-dialog-header-title-font-size: "var(--ha-font-size-xl)"
+  ha-dialog-header-title-font-size: "var(--ha-font-size-2xl)"
   ha-dialog-header-title-font-weight: "var(--ha-font-weight-bold)"
   ha-tooltip-font-size: "var(--ha-font-size-s)"
   ha-tooltip-font-weight: "var(--ha-font-weight-medium)"
@@ -839,8 +872,9 @@ NTHome Liquid Glass Contrast:
   person-badge-font-size: "var(--ha-font-size-m)"
 
   # --- Shape: concentric continuous-corner scale ---------------------------
-  # Section radius 30 = card radius 22 + 8 px section padding (concentric corners). Cards are the content layer:
-  # standard material, no blur. Glass is limited to the navigation and overlay layer below (HIG Materials).
+  # Shape and Radius table: card 20 px, picture = card, dialog and sheet 28 px, tooltip 8 px. Section radius 28 =
+  # card radius 20 + 8 px section padding (concentric corners, AD-025). Cards are the content layer: solid,
+  # no blur. Glass is limited to the navigation and overlay layer below (HIG Materials, AD-031).
   ha-border-radius-xs: "4px"
   ha-border-radius-s: "6px"
   ha-border-radius-small: "6px"
@@ -853,9 +887,9 @@ NTHome Liquid Glass Contrast:
   ha-border-radius-4xl: "32px"
   ha-border-radius-5xl: "36px"
   ha-border-radius-6xl: "40px"
-  ha-card-border-radius: "22px"
+  ha-card-border-radius: "20px"
   ha-card-border-width: "1px"
-  ha-section-border-radius: "30px"
+  ha-section-border-radius: "28px"
   ha-card-features-border-radius: "var(--ha-border-radius-lg)"
   ha-tile-icon-border-radius: "var(--ha-border-radius-circle)"
   ha-picture-border-radius: "var(--ha-border-radius-xl)"
@@ -864,7 +898,7 @@ NTHome Liquid Glass Contrast:
   ha-heading-badge-border-radius: "var(--ha-border-radius-pill)"
   ha-label-badge-border-radius: "50%"
   ha-bar-border-radius: "var(--ha-border-radius-pill)"
-  ha-tooltip-border-radius: "var(--ha-border-radius-md)"
+  ha-tooltip-border-radius: "var(--ha-border-radius-sm)"
   ha-bottom-sheet-border-radius: "var(--ha-border-radius-3xl)"
   ha-dialog-border-radius: "var(--ha-border-radius-3xl)"
   state-badge-border-radius: "50%"
@@ -1248,7 +1282,7 @@ NTHome Liquid Glass Contrast:
       # --- Toggle track, header, sidebar, inputs ---
       ha-switch-background-color: "#C7C7CC"
       ha-switch-background-color-hover: "#C7C7CC"
-      ha-switch-border-color: "#8E8E93"
+      ha-switch-border-color: "var(--nth-gray)"
       control-switch-off-color: "#8E8E93"
       app-header-background-color: "var(--primary-background-color)"
       app-header-text-color: "#000000"
@@ -1257,7 +1291,7 @@ NTHome Liquid Glass Contrast:
       sidebar-text-color: "#000000"
       sidebar-icon-color: "#636366"
       sidebar-selected-icon-color: "#1365EB"
-      sidebar-selected-text-color: "#000000"
+      sidebar-selected-text-color: "#1365EB"
       sidebar-menu-button-background-color: "transparent"
       sidebar-menu-button-text-color: "#000000"
       input-fill-color: "rgba(118, 118, 128, 0.12)"
@@ -1439,7 +1473,7 @@ NTHome Liquid Glass Contrast:
       sidebar-text-color: "#FFFFFF"
       sidebar-icon-color: "#AEAEB2"
       sidebar-selected-icon-color: "#5CB8FF"
-      sidebar-selected-text-color: "#FFFFFF"
+      sidebar-selected-text-color: "#5CB8FF"
       sidebar-menu-button-background-color: "transparent"
       sidebar-menu-button-text-color: "#FFFFFF"
       input-fill-color: "rgba(118, 118, 128, 0.24)"
