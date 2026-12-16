@@ -4,6 +4,36 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-16
+
+### Added
+
+- Added a soft layered shadow and a 1 px specular top line (60 percent white in light mode, 18 percent in dark mode) to the `NTHome Liquid Glass` dialogs and bottom sheets, next to the existing highlight rim
+- Added a softly lit wallpaper to `lovelace-background`, a top-left radial light over the existing gradient, so the glass header, sidebar and dialogs have colour to pick up
+- Added `nth-boundary` control-boundary colours (`#86868B` light, `#8E8E93` dark) for switch, checkbox and radio edges (AD-012)
+- Added theme tests for solid cards, the Apple foundation values, control boundaries, font stacks, tile text sizes, the Shape and Radius table, the scrim filters, the specular top line, sidebar contrast over a worst-case white or black page, and secondary and input text contrast
+- Added deviation D-D04 to `docs/instructions/apple-design.instructions.md`, which records the v5.0 values and the two contrast-driven departures from the document
+
+### Changed
+
+- Changed the `NTHome Liquid Glass` theme file header to v5.0
+- Changed cards and data tables to solid `card-background-color` with a 0 px border and no shadow, so the content layer stays clear of glass as Apple's materials guidance and AD-031 require
+- Changed the header glass to `rgba(255, 255, 255, 0.72)` in light mode and `rgba(28, 28, 30, 0.72)` in dark mode, as the Materials table states
+- Changed the sidebar to near-opaque glass (0.96 light, 0.92 dark) with primary-label glyphs and an accent-coloured selected item (D-D01, D-D02, AD-065), also in `NTHome Liquid Glass Contrast`
+- Changed the dialog and bottom sheet glass to `rgba(255, 255, 255, 0.95)` in light mode and `rgba(28, 28, 30, 0.94)` in dark mode so text keeps 4.5:1 over any page
+- Changed the dialog and bottom sheet scrims to blur 8 px and dim to 80 percent brightness in light mode and 55 percent in dark mode
+- Changed the accent to `#1A60DD` in light mode and `#0091FF` in dark mode (AD-007), and the dark secondary text to `#98989F` (AD-010)
+- Changed the switch to a translucent grey track with a 1 px boundary, an Apple green `#34C759` checked track in light mode and a `#4AD968` checked edge in dark mode (AD-052, AD-053)
+- Changed the font stacks to the AD-019 system stacks, the tile name to Headline (17 px), the tile state to Subheadline (15 px), dialog titles to Title 2 (22 px) and the normal line height to 1.3 in both themes
+- Changed the card radius to 20 px, the section radius to 28 px and the tooltip radius to 8 px in both themes, following the Shape and Radius table
+- Changed the inactive state colour to the secondary label colour
+- Updated `README.md` documentation
+- Bumped version to 1.2.0
+
+### Fixed
+
+- Fixed the light-mode switch edge of `NTHome Liquid Glass Contrast`, which reached only 2.92:1 on the page background and now uses the 4.5:1 boundary colour
+
 ## [1.1.0] - 2026-12-16
 
 ### Added
@@ -169,7 +199,8 @@ First stable release. A full audit of the integration found no breaking issue an
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
-[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/nt-home/home-assistant-themes/compare/v0.3.1...v1.0.0
 [0.3.1]: https://github.com/nt-home/home-assistant-themes/compare/v0.3.0...v0.3.1

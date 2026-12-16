@@ -1,5 +1,5 @@
 # Home Assistant Themes
-![Language](https://img.shields.io/badge/language-Python-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Version](https://img.shields.io/badge/version-1.1.0-informational) ![Build](https://img.shields.io/github/actions/workflow/status/nt-home/home-assistant-themes/ci.yml)
+![Language](https://img.shields.io/badge/language-Python-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Version](https://img.shields.io/badge/version-1.2.0-informational) ![Build](https://img.shields.io/github/actions/workflow/status/nt-home/home-assistant-themes/ci.yml)
 
 A Home Assistant custom integration that installs pre-defined interface themes and lets you choose which one the whole interface uses. It ships the Liquid Glass theme pack, modelled on the Apple Human Interface Guidelines, in light, dark and increased-contrast variants.
 
@@ -17,7 +17,9 @@ A Home Assistant custom integration that installs pre-defined interface themes a
 
 - Installs the packaged theme files into your Home Assistant themes folder and reloads themes.
 - Offers the Liquid Glass themes `NTHome Liquid Glass` and `NTHome Liquid Glass Contrast`, each with light and dark modes.
-- Draws frosted glass on the dashboard header, dialogs, bottom sheets and their scrims, with a 24 px blur limit, a thin highlight edge and text contrast of at least 4.5:1 over a white or black page; cards and the sidebar stay without blur, and `NTHome Liquid Glass Contrast` uses solid surfaces for reduced transparency.
+- Draws Liquid Glass on the navigation and overlay layer only: white or graphite glass on the dashboard header, a near-opaque sidebar, glass dialogs and bottom sheets with a soft layered shadow and a bright top edge, and scrims that blur and dim. Every blur stays at 24 px or less, and text keeps a contrast of at least 4.5:1 over a white or black page.
+- Keeps cards solid, without border or shadow, on a softly lit wallpaper, and uses Apple's accent blue, label greys, control edges, switch colours, system font stack and text sizes (17 px tile names, 15 px tile states).
+- Offers `NTHome Liquid Glass Contrast` with solid surfaces, stronger edges and 7:1 text for reduced transparency and increased contrast.
 - Lets you choose the theme during setup, in the integration options, or with a `select` entity.
 - Validates every theme file before use: no remote URLs, CSS escapes, remote image functions, scripts, YAML aliases, duplicate keys or oversized files.
 - Themes add-on panels (Zigbee2MQTT, ESPHome Builder) and other same-origin iframe pages through a small bundled frontend script.
