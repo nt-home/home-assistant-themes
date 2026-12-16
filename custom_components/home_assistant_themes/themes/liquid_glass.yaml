@@ -1,5 +1,5 @@
 # =============================================================================
-# NTHome Liquid Glass v5.0  (2026-12-16)
+# NTHome Liquid Glass v5.1  (2026-12-16)
 # Home Assistant theme for phones and tablets, modelled on Apple Home and the
 # Apple Human Interface Guidelines (HIG), with matching light and dark modes.
 # Two themes in this file:
@@ -25,7 +25,7 @@
 #     sidebar, glass dialogs and sheets with a soft layered shadow and a specular top line, scrims that
 #     blur and dim, and a softly lit wallpaper for the glass to pick up. Cards are solid, borderless and
 #     shadowless (content layer). Apple accent, secondary label, control boundary and switch values, the
-#     system font stack, Headline and Subheadline tile text and the Shape and Radius table (D-D04).
+#     system font stack, Subheadline and Footnote tile text (v5.1) and the Shape and Radius table (D-D04).
 #   - Glass stays on the navigation and overlay layer (header, sidebar, dialogs, sheets, scrims).
 #     Cards are the content layer: solid, with no blur (HIG Materials).
 #   - Text sizes never fall below 11 px (HIG minimum for iOS); body is 17 px.
@@ -95,12 +95,13 @@ NTHome Liquid Glass:
   ha-font-weight-action: "600"
   ha-line-height-condensed: "1.2"
   ha-line-height-normal: "1.3"
-  # AD-048: tile name in Headline (17 px Semibold), state in Subheadline (15 px Regular).
-  ha-tile-info-primary-font-size: "var(--ha-font-size-l)"
+  # D-D05: tile name in emphasised Subheadline (15 px Semibold), state in Footnote (13 px Regular); 17 px cut
+  # names to about 8 characters in a 150 px tile.
+  ha-tile-info-primary-font-size: "var(--ha-font-size-m)"
   ha-tile-info-primary-font-weight: "var(--ha-font-weight-bold)"
   ha-tile-info-primary-letter-spacing: "normal"
   ha-tile-info-secondary-letter-spacing: "normal"
-  ha-tile-info-secondary-font-size: "var(--ha-font-size-m)"
+  ha-tile-info-secondary-font-size: "var(--ha-font-size-s)"
   ha-tile-info-secondary-font-weight: "var(--ha-font-weight-normal)"
   ha-tile-info-secondary-color: "var(--secondary-text-color)"
   ha-card-header-font-size: "var(--ha-font-size-xl)"
@@ -850,12 +851,13 @@ NTHome Liquid Glass Contrast:
   ha-font-weight-action: "600"
   ha-line-height-condensed: "1.2"
   ha-line-height-normal: "1.3"
-  # AD-048: tile name in Headline (17 px Semibold), state in Subheadline (15 px Regular).
-  ha-tile-info-primary-font-size: "var(--ha-font-size-l)"
+  # D-D05: tile name in emphasised Subheadline (15 px Semibold), state in Footnote (13 px Regular); 17 px cut
+  # names to about 8 characters in a 150 px tile.
+  ha-tile-info-primary-font-size: "var(--ha-font-size-m)"
   ha-tile-info-primary-font-weight: "var(--ha-font-weight-bold)"
   ha-tile-info-primary-letter-spacing: "normal"
   ha-tile-info-secondary-letter-spacing: "normal"
-  ha-tile-info-secondary-font-size: "var(--ha-font-size-m)"
+  ha-tile-info-secondary-font-size: "var(--ha-font-size-s)"
   ha-tile-info-secondary-font-weight: "var(--ha-font-weight-normal)"
   ha-tile-info-secondary-color: "var(--secondary-text-color)"
   ha-card-header-font-size: "var(--ha-font-size-xl)"
