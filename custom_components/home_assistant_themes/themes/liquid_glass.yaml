@@ -1,5 +1,5 @@
 # =============================================================================
-# NTHome Liquid Glass v4.1  (2026-12-15)
+# NTHome Liquid Glass v4.2  (2026-12-16)
 # Home Assistant theme for phones and tablets, modelled on Apple Home and the
 # Apple Human Interface Guidelines (HIG), with matching light and dark modes.
 # Two themes in this file:
@@ -19,6 +19,8 @@
 #     ha-box-shadow tokens, and per-mode status colours for every bar and chart.
 #   - 44 pt touch targets for switches, checkboxes, radios, icon buttons and badges
 #     (HIG Accessibility: default control size 44 x 44 pt, minimum 28 x 28 pt).
+#   - v4.2: header glass at 0.72 alpha with a 1 px highlight edge, dialog and sheet blur reduced
+#     from 40 px to the 24 px limit, scrims at 8 px, and a 1 px specular rim on dialogs (AD-032, AD-035).
 #   - Glass stays on the navigation and overlay layer (header, dialogs, sheets, scrims).
 #     Cards remain standard material with no blur (HIG Materials).
 #   - Text sizes never fall below 11 px (HIG minimum for iOS); body is 17 px.
@@ -229,13 +231,15 @@ NTHome Liquid Glass:
 
   # --- Overlay layer: glass on header, dialogs and sheets only -------------
   # HIG Materials: Liquid Glass belongs to the functional layer (navigation, controls, overlays), not the content.
-  # For blurred cards, add ha-card-backdrop-filter: "blur(20px) saturate(1.5)" (warms budget tablets).
+  # Justification of every filter value (AD-032, TR-PRF-04): blur is capped at 24 px because the cost of a backdrop blur
+  # grows with its radius. The saturate(1.8) boost restores the colour that blurring drains, as Apple's regular glass does.
+  # The header and the dialog and sheet surfaces carry glass (Regular variant only). The scrims blur 8 px.
   app-header-backdrop-filter: "blur(24px) saturate(1.8)"
-  ha-dialog-surface-backdrop-filter: "blur(40px) saturate(1.6)"
-  ha-dialog-scrim-backdrop-filter: "blur(10px)"
-  dialog-backdrop-filter: "blur(10px)"
-  ha-bottom-sheet-surface-backdrop-filter: "blur(40px) saturate(1.6)"
-  ha-bottom-sheet-scrim-backdrop-filter: "blur(10px)"
+  ha-dialog-surface-backdrop-filter: "blur(24px) saturate(1.8)"
+  ha-dialog-scrim-backdrop-filter: "blur(8px)"
+  dialog-backdrop-filter: "blur(8px)"
+  ha-bottom-sheet-surface-backdrop-filter: "blur(24px) saturate(1.8)"
+  ha-bottom-sheet-scrim-backdrop-filter: "blur(8px)"
   ha-dialog-header-title-color: "var(--primary-text-color)"
   ha-dialog-header-subtitle-color: "var(--secondary-text-color)"
   ha-heading-card-title-color: "var(--primary-text-color)"
@@ -524,7 +528,8 @@ NTHome Liquid Glass:
       ha-switch-background-color-hover: "#E5E5EA"
       ha-switch-border-color: "#E5E5EA"
       control-switch-off-color: "#8E8E93"
-      app-header-background-color: "rgba(242, 242, 247, 0.92)"
+      app-header-background-color: "rgba(242, 242, 247, 0.72)"
+      app-header-border-bottom: "1px solid rgba(255, 255, 255, 0.40)"
       app-header-text-color: "#000000"
       app-header-selection-bar-color: "var(--primary-color)"
       sidebar-background-color: "#F2F2F7"
@@ -544,7 +549,7 @@ NTHome Liquid Glass:
       ha-bottom-sheet-surface-background: "rgba(250, 250, 252, 0.92)"
       mdc-dialog-scrim-color: "rgba(0, 0, 0, 0.30)"
       ha-bottom-sheet-scrim-color: "rgba(0, 0, 0, 0.30)"
-      dialog-box-shadow: "0 20px 60px rgba(0, 0, 0, 0.20)"
+      dialog-box-shadow: "0 20px 60px rgba(0, 0, 0, 0.20), inset 0 0 0 1px rgba(255, 255, 255, 0.40)"
       ha-bottom-sheet-handle-color: "rgba(60, 60, 67, 0.30)"
       ha-tooltip-background-color: "rgba(28, 28, 30, 0.94)"
       ha-tooltip-text-color: "#FFFFFF"
@@ -706,7 +711,8 @@ NTHome Liquid Glass:
       ha-switch-background-color-hover: "#3A3A3C"
       ha-switch-border-color: "#3A3A3C"
       control-switch-off-color: "#8E8E93"
-      app-header-background-color: "rgba(0, 0, 0, 0.88)"
+      app-header-background-color: "rgba(0, 0, 0, 0.72)"
+      app-header-border-bottom: "1px solid rgba(255, 255, 255, 0.12)"
       app-header-text-color: "#FFFFFF"
       app-header-selection-bar-color: "var(--primary-color)"
       sidebar-background-color: "#000000"
@@ -726,7 +732,7 @@ NTHome Liquid Glass:
       ha-bottom-sheet-surface-background: "rgba(28, 28, 30, 0.9)"
       mdc-dialog-scrim-color: "rgba(0, 0, 0, 0.55)"
       ha-bottom-sheet-scrim-color: "rgba(0, 0, 0, 0.55)"
-      dialog-box-shadow: "0 20px 60px rgba(0, 0, 0, 0.60)"
+      dialog-box-shadow: "0 20px 60px rgba(0, 0, 0, 0.60), inset 0 0 0 1px rgba(255, 255, 255, 0.12)"
       ha-bottom-sheet-handle-color: "rgba(235, 235, 245, 0.30)"
       ha-tooltip-background-color: "rgba(72, 72, 74, 0.96)"
       ha-tooltip-text-color: "#FFFFFF"

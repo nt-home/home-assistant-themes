@@ -204,3 +204,45 @@ def test_high_contrast_theme_uses_solid_surfaces_without_blur(mode: str) -> None
     for key in SOLID_SURFACE_KEYS:
         value = _resolve(theme, mode, key)
         assert HEX_COLOUR.fullmatch(value), f"{mode} {key} is not a solid colour: {value}"
+
+
+EVERYDAY = "NTHome Liquid Glass"
+MAX_BLUR_PX = 24
+BLUR_VALUE = re.compile(r"blur\((\d+)px\)")
+HEADER_EDGE = {"light": "1px solid rgba(255, 255, 255, 0.40)", "dark": "1px solid rgba(255, 255, 255, 0.12)"}
+DIALOG_RIM = {"light": "inset 0 0 0 1px rgba(255, 255, 255, 0.40)", "dark": "inset 0 0 0 1px rgba(255, 255, 255, 0.12)"}
+GLASS_TEXT = (
+    ("app-header-background-color", ("app-header-text-color",)),
+    ("ha-dialog-surface-background", ("primary-text-color", SECONDARY_TEXT)),
+    ("ha-bottom-sheet-surface-background", ("primary-text-color", SECONDARY_TEXT)),
+)
+WORST_CASE_BACKDROPS = ("#FFFFFF", "#000000")
+
+
+@pytest.mark.parametrize("name", [n for n in THEMES if n != HIGH_CONTRAST])
+def test_blur_never_exceeds_the_limit(name: str) -> None:
+    """AD-032: every blur radius is at most 24 px."""
+    scope = _scope(THEMES[name], "light")
+    radii = [int(m) for k, v in scope.items() if "filter" in k for m in BLUR_VALUE.findall(v)]
+    assert radii
+    assert max(radii) <= MAX_BLUR_PX
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+def test_glass_surfaces_carry_a_highlight_edge(mode: str) -> None:
+    """AD-035: the header edge and the dialog rim are 1 px highlights at 40 percent (light) or 12 percent (dark)."""
+    scope = _scope(THEMES[EVERYDAY], mode)
+    assert scope["app-header-border-bottom"] == HEADER_EDGE[mode]
+    assert DIALOG_RIM[mode] in scope["dialog-box-shadow"]
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+def test_glass_text_meets_aa_on_worst_case_backdrops(mode: str) -> None:
+    """AD-033: text on a translucent surface keeps 4.5:1 over a white page and a black page."""
+    theme = THEMES[EVERYDAY]
+    for surface, texts in GLASS_TEXT:
+        for backdrop in WORST_CASE_BACKDROPS:
+            flat = _flatten(_resolve(theme, mode, surface), backdrop)
+            for text in texts:
+                ratio = _ratio(_resolve(theme, mode, text), flat)
+                assert ratio >= TEXT_MINIMUM, f"{mode} {text} on {surface} over {backdrop}: {ratio:.2f}"

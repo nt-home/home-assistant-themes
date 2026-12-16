@@ -1,5 +1,5 @@
 # Home Assistant Themes
-![Language](https://img.shields.io/badge/language-Python-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Version](https://img.shields.io/badge/version-1.0.0-informational) ![Build](https://img.shields.io/github/actions/workflow/status/nt-home/home-assistant-themes/ci.yml)
+![Language](https://img.shields.io/badge/language-Python-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Version](https://img.shields.io/badge/version-1.1.0-informational) ![Build](https://img.shields.io/github/actions/workflow/status/nt-home/home-assistant-themes/ci.yml)
 
 A Home Assistant custom integration that installs pre-defined interface themes and lets you choose which one the whole interface uses. It ships the Liquid Glass theme pack, modelled on the Apple Human Interface Guidelines, in light, dark and increased-contrast variants.
 
@@ -17,6 +17,7 @@ A Home Assistant custom integration that installs pre-defined interface themes a
 
 - Installs the packaged theme files into your Home Assistant themes folder and reloads themes.
 - Offers the Liquid Glass themes `NTHome Liquid Glass` and `NTHome Liquid Glass Contrast`, each with light and dark modes.
+- Draws frosted glass on the dashboard header, dialogs, bottom sheets and their scrims, with a 24 px blur limit, a thin highlight edge and text contrast of at least 4.5:1 over a white or black page; cards and the sidebar stay without blur, and `NTHome Liquid Glass Contrast` uses solid surfaces for reduced transparency.
 - Lets you choose the theme during setup, in the integration options, or with a `select` entity.
 - Validates every theme file before use: no remote URLs, CSS escapes, remote image functions, scripts, YAML aliases, duplicate keys or oversized files.
 - Themes add-on panels (Zigbee2MQTT, ESPHome Builder) and other same-origin iframe pages through a small bundled frontend script.
