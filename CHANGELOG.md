@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-16
+
+### Fixed
+
+- Fixed tile names being cut off after about 8 characters in narrow dashboard tiles: tile names are now 15 px Semibold (emphasised Subheadline) and tile states 13 px (Footnote), down from 17 px and 15 px
+- Recorded deviation D-D05 in `docs/instructions/apple-design.instructions.md` and updated the tile text test
+- Updated `README.md` documentation
+- Bumped version to 1.2.1
+
 ## [1.2.0] - 2026-12-16
 
 ### Added
@@ -199,7 +208,8 @@ First stable release. A full audit of the integration found no breaking issue an
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
-[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/nt-home/home-assistant-themes/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/nt-home/home-assistant-themes/compare/v0.3.1...v1.0.0

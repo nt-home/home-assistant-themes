@@ -254,7 +254,7 @@ SYSTEM_FONTS = {
     "ha-font-family-heading": '-apple-system, BlinkMacSystemFont, "SF Pro", system-ui, "Segoe UI", Roboto, sans-serif',
     "ha-font-family-code": 'ui-monospace, "SF Mono", Menlo, monospace',
 }
-# Shape and Radius table of the Apple Design instructions, and the AD-048 tile text styles (Headline, Subheadline).
+# Shape and Radius table of the Apple Design instructions, and the D-D05 tile text styles (Subheadline, Footnote).
 RADII = {
     "ha-card-border-radius": "20px",
     "ha-picture-border-radius": "20px",
@@ -263,7 +263,7 @@ RADII = {
     "ha-bottom-sheet-border-radius": "28px",
     "ha-tooltip-border-radius": "8px",
 }
-TILE_TEXT = {"ha-tile-info-primary-font-size": "17px", "ha-tile-info-secondary-font-size": "15px"}
+TILE_TEXT = {"ha-tile-info-primary-font-size": "15px", "ha-tile-info-secondary-font-size": "13px"}
 BOUNDARY_SWITCH_KEYS = ("ha-switch-border-color", "ha-switch-checked-border-color", "ha-checkbox-border-color")
 
 
@@ -350,7 +350,7 @@ def test_control_boundaries_meet_non_text_contrast(name: str, mode: str) -> None
 
 @pytest.mark.parametrize("name", list(THEMES))
 def test_system_font_stacks_and_type_scale(name: str) -> None:
-    """AD-019 font stacks, and AD-048 Headline (17 px) and Subheadline (15 px) tile text."""
+    """AD-019 font stacks, and D-D05 Subheadline (15 px) and Footnote (13 px) tile text."""
     theme = THEMES[name]
     for key, expected in SYSTEM_FONTS.items():
         assert theme[key] == expected, key
