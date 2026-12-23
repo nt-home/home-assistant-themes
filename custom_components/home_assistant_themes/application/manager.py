@@ -101,12 +101,10 @@ class ThemeManager:
             raise ThemeSelectionError("theme is not provided by this integration")
         if theme != THEME_DEFAULT and theme not in self._frontend.loaded_theme_names():
             raise ThemeActivationError("theme is not loaded by the frontend")
-        await self._frontend.async_select_theme(theme)
-        if keep_user_themes:
-            return
-        changed = await self._frontend.async_sync_user_themes(theme)
-        if changed:
+        # Profiles first: a failed sync leaves the server default unchanged, so a retry repeats the sync.
+        if not keep_user_themes and (changed := await self._frontend.async_sync_user_themes(theme)):
             _LOGGER.info("Set the profile theme of %d users to the selected theme", changed)
+        await self._frontend.async_select_theme(theme)
 
     async def async_enable_iframe_theming(self) -> None:
         """Have the frontend theme same-origin iframes such as add-on panels."""
@@ -117,6 +115,8 @@ class ThemeManager:
         self._frontend.unregister_iframe_bridge()
 
     async def async_uninstall(self) -> None:
-        """Delete the written files and reload the frontend."""
-        await self._run_blocking(self._store.remove_all)
-        await self._frontend.async_reload_themes()
+        """Delete the written files and reload the frontend, also when a file could not be deleted."""
+        try:
+            await self._run_blocking(self._store.remove_all)
+        finally:
+            await self._frontend.async_reload_themes()

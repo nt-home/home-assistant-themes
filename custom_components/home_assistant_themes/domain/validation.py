@@ -34,6 +34,7 @@ _PACK_ID = re.compile(r"[a-z][a-z0-9_]*")
 _KEY = re.compile(r"[a-z0-9][a-z0-9_-]*")
 _FORBIDDEN_FRAGMENTS: Final = (
     "@import",
+    "/*",
     "expression(",
     "javascript:",
     ";",
@@ -46,10 +47,21 @@ _FORBIDDEN_FRAGMENTS: Final = (
     "<",
     ">",
 )
-_REMOTE_FRAGMENTS: Final = ("//", "image-set(", "image(", "src(", "cross-fade(", "element(", "paint(")
+_REMOTE_FRAGMENTS: Final = (
+    "//",
+    "http:",
+    "https:",
+    "image-set(",
+    "image(",
+    "src(",
+    "cross-fade(",
+    "element(",
+    "paint(",
+)
 _RESERVED_NAMES: Final = frozenset({"default", "none"})
 _MODE_KEYS: Final = frozenset({LIGHT, DARK})
-_URL = re.compile(r"url\(\s*(['\"]?)([^'\")]*)\1\s*\)", re.IGNORECASE)
+# Possessive quantifiers keep a long run of spaces from backtracking.
+_URL = re.compile(r"url\(\s*+(['\"]?)([^'\")]*+)\1\s*+\)", re.IGNORECASE)
 _SVG_DATA = re.compile(r"data:image/svg\+xml,[A-Za-z0-9%._~!*()/:@,+=?&$-]+")
 _CHIP = re.compile(r"md-[a-z0-9-]*-chip-[a-z0-9-]*")
 _NO_EFFECT_PREFIXES: Final = (
@@ -178,6 +190,10 @@ def _validate_state_key(where: str, key: str) -> None:
 
 def _validate_value(where: str, value: str) -> None:
     """Reject remote, executable or structure-breaking values (SEC-009)."""
+    try:
+        value.encode()
+    except UnicodeEncodeError as err:
+        raise ThemeValidationError("TH-003", where, "value must be valid Unicode text") from err
     lowered = value.lower()
     for fragment in _FORBIDDEN_FRAGMENTS:
         if fragment in lowered:

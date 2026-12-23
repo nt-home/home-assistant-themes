@@ -53,13 +53,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ThemesConfigEntry) -> bo
         # Runs after a successful unload or a failed setup, never after a failed unload (CI-016).
         entry.async_on_unload(manager.disable_iframe_theming)
     if not missing:
-        await _async_apply_selection(manager, entry)
+        await _async_apply_selection(hass, manager, entry)
     entry.runtime_data = manager
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
 
-async def _async_apply_selection(manager: ThemeManager, entry: ThemesConfigEntry) -> None:
+async def _async_apply_selection(hass: HomeAssistant, manager: ThemeManager, entry: ThemesConfigEntry) -> None:
     """Apply the stored theme, falling back to the standard theme if it vanished."""
     theme = entry.options.get(CONF_THEME, THEME_DEFAULT)
     if theme not in manager.choices:
@@ -67,7 +67,8 @@ async def _async_apply_selection(manager: ThemeManager, entry: ThemesConfigEntry
         theme = THEME_DEFAULT
     try:
         # A restart re-applies the stored theme; keep profile choices made since then.
-        await manager.async_select(theme, keep_user_themes=manager.is_server_theme(theme))
+        keep_user_themes = not hass.is_running or manager.is_server_theme(theme)
+        await manager.async_select(theme, keep_user_themes=keep_user_themes)
     except ThemeActivationError as err:
         raise ConfigEntryNotReady(translation_domain=DOMAIN, translation_key="select_failed") from err
 
