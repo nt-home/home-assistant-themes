@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 import yaml
-from homeassistant.components.frontend import THEME_SCHEMA
+from homeassistant.components.frontend.helpers import THEME_SCHEMA
 
 from custom_components.home_assistant_themes.infrastructure.catalog import PackagedThemeCatalog
 

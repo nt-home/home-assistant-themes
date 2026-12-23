@@ -1,6 +1,6 @@
 [project]
 name = "home-assistant-themes"
-version = "1.2.2"
+version = "1.3.0"
 requires-python = ">=3.14"
 
 [tool.ruff]
@@ -54,7 +54,8 @@ disable = [
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-addopts = "--cov=custom_components.home_assistant_themes --cov-branch --cov-report=term-missing"
+# The test plugin needs Home Assistant to install its httpx alias before respx is imported.
+addopts = "-p no:respx --cov=custom_components.home_assistant_themes --cov-branch --cov-report=term-missing"
 pythonpath = ["."]
 testpaths = ["tests"]
 markers = [

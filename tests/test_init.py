@@ -11,7 +11,7 @@ from homeassistant.components.frontend.storage import async_user_store
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import CoreState, HomeAssistant
 from homeassistant.helpers import issue_registry as ir
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.home_assistant_themes.const import CONF_THEME, DOMAIN, ISSUE_THEMES_NOT_LOADED
 from custom_components.home_assistant_themes.domain.errors import (
@@ -220,3 +220,8 @@ async def test_failed_profile_sync_is_repeated_by_the_setup_retry(
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     assert (await async_user_store(hass, user.id)).data["theme"] == {"theme": LIQUID}
+
+
+async def test_config_folder_is_isolated_from_the_repository(hass: HomeAssistant) -> None:
+    """The integration writes theme files, so a test must never run in a folder of the working tree."""
+    assert not Path(hass.config.config_dir).is_relative_to(Path(__file__).parents[1])

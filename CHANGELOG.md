@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-23
+
+### Added
+
+- Added a test that keeps the Home Assistant test configuration folder outside the repository
+
+### Changed
+
+- Raised the minimum Home Assistant version from 2026.10.4 to 2026.11.0, because the theme constants moved to a module that Home Assistant 2026.10 does not have
+- Replaced `pytest-homeassistant-custom-component`, which ended at Home Assistant 2026.10.4, with the official `pytest-homeassistant` 2026.12.3 in `requirements_test.txt` and in the beta CI job, so CI tests the current stable Home Assistant
+- Replaced the separate `habluetooth` pin with the `bluetooth` extra of the test plugin, which pins the matching release
+- Changed the tests to use a temporary configuration folder for each test
+- Added decision record D14 and updated the `README.md`, `SECURITY.md` and implementation instructions documentation
+- Bumped version to 1.3.0
+
+### Removed
+
+- Removed `requirements_overrides.txt`, because Home Assistant 2026.12 pins the same Pillow and orjson releases
+
 ## [1.2.2] - 2026-12-23
 
 ### Added
@@ -237,7 +256,8 @@ First stable release. A full audit of the integration found no breaking issue an
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
-[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.2.2...HEAD
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.2.2...v1.3.0
 [1.2.2]: https://github.com/nt-home/home-assistant-themes/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/nt-home/home-assistant-themes/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.1.0...v1.2.0
