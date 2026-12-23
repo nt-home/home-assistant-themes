@@ -4,6 +4,27 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-23
+
+### Added
+
+- Added theme colours for Mushroom cards, which read their own `mush-rgb-*` variables and kept their stock colours before
+- Added theme colours for the dashboard edit bar, older input field states, label badges, the remaining code editor tokens and chart colours 13 to 54
+- Added tests for button and field contrast, the shared `ha-color-*` tokens, chart colours, Mushroom colours and the sidebar width
+- Added deviation D-D06 and decision record D16 to the documentation
+
+### Changed
+
+- Changed the shared `ha-color-*` text, surface and border tokens to follow the classic theme variables, so newer and older components use the same colours
+- Changed the code editor background of the dark `NTHome Liquid Glass Contrast` theme so that every token stays readable on the active line
+- Updated the `README.md` documentation with the themed surfaces and the known limits
+- Bumped version to 1.4.0
+
+### Fixed
+
+- Fixed labels of buttons, tabs and form fields, and field placeholders, that had a contrast below 4.5:1 at rest or on hover
+- Fixed the Settings and Notifications count badges being cut off at the edge of the sidebar
+
 ## [1.3.1] - 2026-12-23
 
 ### Added
@@ -273,7 +294,8 @@ First stable release. A full audit of the integration found no breaking issue an
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
-[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/nt-home/home-assistant-themes/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.2.2...v1.3.0
 [1.2.2]: https://github.com/nt-home/home-assistant-themes/compare/v1.2.1...v1.2.2

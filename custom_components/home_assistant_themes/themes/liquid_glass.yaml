@@ -1,5 +1,5 @@
 # =============================================================================
-# NTHome Liquid Glass v5.1  (2026-12-16)
+# NTHome Liquid Glass v5.2  (2026-12-23)
 # Home Assistant theme for phones and tablets, modelled on Apple Home and the
 # Apple Human Interface Guidelines (HIG), with matching light and dark modes.
 # Two themes in this file:
@@ -9,7 +9,7 @@
 #
 # What changed from v3
 #   - Covers the whole interface, not only dashboards: checkboxes, radio options, progress
-#     bar and ring, tooltips, bottom sheets, dialogs, sidebar width and menu button, icon
+#     bar and ring, tooltips, bottom sheets, dialogs, sidebar and menu button, icon
 #     buttons, picture cards, heading cards and badges, timeline, logbook, calendar events,
 #     weather art, Supervisor and metric bars, code editor, CodeMirror, markdown, shadows.
 #   - Uses the documented component properties (@cssprop in the frontend source) and drops
@@ -26,6 +26,10 @@
 #     blur and dim, and a softly lit wallpaper for the glass to pick up. Cards are solid, borderless and
 #     shadowless (content layer). Apple accent, secondary label, control boundary and switch values, the
 #     system font stack, Subheadline and Footnote tile text (v5.1) and the Shape and Radius table (D-D04).
+#   - v5.2: shared ha-color-* tokens follow the classic variables, button, tab and field labels reach 4.5:1 at
+#     rest and on hover (D-D06), and the dashboard edit bar, older field states, code editor tokens, label badges,
+#     chart colours 13 to 54 and Mushroom cards use the theme palette. The sidebar width overrides are removed:
+#     the frontend fixes the sidebar at 256 px, so wider rows cut off the Settings and Notifications badges.
 #   - Glass stays on the navigation and overlay layer (header, sidebar, dialogs, sheets, scrims).
 #     Cards are the content layer: solid, with no blur (HIG Materials).
 #   - Text sizes never fall below 11 px (HIG minimum for iOS); body is 17 px.
@@ -39,7 +43,7 @@
 #   Pick the theme in the integration setup or options, or in Profile > Theme.
 #
 # Notes
-#   - Verified against the Home Assistant frontend source (commit ee8ae2a, 2026-12-03) and
+#   - Verified against the Home Assistant frontend source (release 20261125.7, Home Assistant 2026.12) and
 #     the Theme variables reference. Variables can be renamed in any release: re-test each beta.
 #   - Text colours meet WCAG 4.5:1 (HIG: up to 17 pt) on cards in both modes. The Contrast
 #     theme reaches 7:1 for primary and secondary text. tests/test_theme_packs.py checks the
@@ -252,14 +256,13 @@ NTHome Liquid Glass:
   section-header-text-color: "var(--primary-text-color)"
 
   # --- Sidebar and tooltips ------------------------------------------------
-  ha-sidebar-expanded-width: "280px"
-  ha-sidebar-expanded-item-width: "272px"
   ha-tooltip-padding: "8px 12px"
   ha-tooltip-arrow-size: "6px"
   ha-tooltip-box-shadow: "var(--ha-box-shadow-m)"
 
   # --- Design-token palettes: every newer component follows these ----------
-  # Eleven steps per family, 05 darkest to 95 lightest. Primary = Apple blue, neutral = Apple grey ladder,
+  # Eleven steps per family, 05 darkest to 95 lightest; neutral 60 is set per mode because text fields draw their
+  # placeholder with it (AD-062). Primary = Apple blue, neutral = Apple grey ladder,
   # red / orange / green drive danger, warning and success. ha-color-90 and ha-color-neutral-00 are read by the
   # frontend without a default (an upstream gap); defining them keeps inverted surfaces visible.
   ha-color-primary-05: "#00123D"
@@ -279,7 +282,6 @@ NTHome Liquid Glass:
   ha-color-neutral-30: "#3A3A3C"
   ha-color-neutral-40: "#636366"
   ha-color-neutral-50: "#8E8E93"
-  ha-color-neutral-60: "#AEAEB2"
   ha-color-neutral-70: "#C7C7CC"
   ha-color-neutral-80: "#D1D1D6"
   ha-color-neutral-90: "#E5E5EA"
@@ -336,6 +338,7 @@ NTHome Liquid Glass:
   state-input_boolean-active-color: "var(--nth-green)"
   state-fan-active-color: "var(--nth-cyan)"
   state-humidifier-active-color: "var(--nth-cyan)"
+  state-humidifier-on-color: "var(--nth-cyan)"
   state-vacuum-active-color: "var(--nth-teal)"
   state-lawn_mower-active-color: "var(--nth-teal)"
   state-media_player-active-color: "var(--nth-indigo)"
@@ -426,6 +429,72 @@ NTHome Liquid Glass:
   state-weather-windy_variant-color: "var(--nth-teal)"
   state-weather-exceptional-color: "var(--nth-red)"
 
+  # --- Shared tokens that follow the classic variables --------------------
+  # New components read ha-color-*, older ones the classic names: one value per role keeps both the same (TH-015).
+  ha-color-text-primary: "var(--primary-text-color)"
+  ha-color-text-secondary: "var(--secondary-text-color)"
+  ha-color-text-disabled: "var(--disabled-text-color)"
+  ha-color-on-surface-default: "var(--primary-text-color)"
+  ha-color-surface-default: "var(--card-background-color)"
+  ha-color-surface-low: "var(--primary-background-color)"
+  # A loud neutral button keeps its white label, which toasts share, so its fill is dark in both modes.
+  ha-color-fill-neutral-loud-resting: "var(--ha-color-neutral-40)"
+  ha-color-fill-neutral-loud-hover: "var(--ha-color-neutral-30)"
+  ha-color-fill-neutral-loud-active: "var(--ha-color-neutral-40)"
+  clear-background-color: "var(--card-background-color)"
+  ha-color-border-neutral-normal: "var(--nth-boundary)"
+  outline-hover-color: "var(--nth-boundary)"
+  ha-label-badge-label-color: "var(--text-primary-color)"
+  # Dashboard edit bar: graphite instead of the stock slate blue.
+  app-header-edit-background-color: "var(--ha-color-neutral-30)"
+  app-header-edit-text-color: "#FFFFFF"
+  # States of the older text fields and selects.
+  input-hover-line-color: "var(--primary-text-color)"
+  input-disabled-line-color: "var(--divider-color)"
+  input-outlined-idle-border-color: "var(--nth-boundary)"
+  input-outlined-hover-border-color: "var(--primary-text-color)"
+  input-outlined-disabled-border-color: "var(--divider-color)"
+  input-disabled-fill-color: "var(--input-fill-color)"
+  input-disabled-ink-color: "var(--disabled-text-color)"
+  input-dropdown-icon-color: "var(--input-label-ink-color)"
+  # Code editor tokens that fall back to fixed colours.
+  codemirror-operator: "var(--codemirror-keyword)"
+  codemirror-property: "var(--codemirror-def)"
+  codemirror-qualifier: "var(--codemirror-tag)"
+  codemirror-string2: "var(--codemirror-string)"
+  codemirror-variable-2: "var(--codemirror-atom)"
+
+  # --- Custom cards --------------------------------------------------------
+  # Most custom cards inherit the variables above. Mushroom does not: it draws its own Material colours unless a
+  # theme sets mush-rgb-*. The rgb-nth-* triplets are the twins Home Assistant derives from the nth-* hex colours.
+  mush-rgb-red: "var(--rgb-nth-red)"
+  mush-rgb-pink: "var(--rgb-nth-pink)"
+  mush-rgb-purple: "var(--rgb-nth-purple)"
+  mush-rgb-indigo: "var(--rgb-nth-indigo)"
+  mush-rgb-blue: "var(--rgb-nth-blue)"
+  mush-rgb-cyan: "var(--rgb-nth-cyan)"
+  mush-rgb-teal: "var(--rgb-nth-teal)"
+  mush-rgb-green: "var(--rgb-nth-green)"
+  mush-rgb-lime: "var(--rgb-nth-yellow)"
+  mush-rgb-yellow: "var(--rgb-nth-yellow)"
+  mush-rgb-amber: "var(--rgb-nth-yellow)"
+  mush-rgb-orange: "var(--rgb-nth-orange)"
+  mush-rgb-brown: "var(--rgb-nth-brown)"
+  mush-rgb-grey: "var(--rgb-nth-gray)"
+  mush-rgb-deep-purple: "var(--rgb-nth-indigo)"
+  mush-rgb-light-blue: "var(--rgb-nth-cyan)"
+  mush-rgb-light-green: "var(--rgb-nth-green)"
+  mush-rgb-deep-orange: "var(--rgb-nth-orange)"
+  mush-rgb-blue-grey: "var(--rgb-nth-gray)"
+  mush-rgb-state-light: "var(--rgb-nth-lamp)"
+  mush-rgb-state-fan: "var(--rgb-nth-cyan)"
+  mush-rgb-state-humidifier: "var(--rgb-nth-cyan)"
+  mush-rgb-state-lock-unlocked: "var(--rgb-nth-orange)"
+  mush-rgb-state-person-not-home: "var(--rgb-nth-gray)"
+  mush-rgb-state-climate-dry: "var(--rgb-nth-yellow)"
+  mush-rgb-state-climate-fan-only: "var(--rgb-nth-cyan)"
+  mush-card-secondary-color: "var(--secondary-text-color)"
+
   modes:
 
     light:
@@ -469,6 +538,24 @@ NTHome Liquid Glass:
       blue-grey-color: "var(--nth-gray)"
       light-grey-color: "#C7C7CC"
       dark-grey-color: "#636366"
+
+      # --- Buttons, tabs and fields: every label reaches 4.5:1 at rest and on hover (AD-008, AD-062, D-D02, D-D06) ---
+      ha-color-on-danger-normal: "var(--ha-color-red-40)"
+      ha-color-neutral-60: "var(--secondary-text-color)"
+      ha-color-on-primary-quiet: "var(--primary-color)"
+      ha-color-on-neutral-quiet: "var(--ha-color-neutral-40)"
+      ha-color-on-neutral-normal: "var(--ha-color-neutral-30)"
+      ha-color-on-danger-quiet: "var(--ha-color-red-40)"
+      ha-color-on-warning-quiet: "var(--ha-color-orange-40)"
+      ha-color-on-success-quiet: "var(--ha-color-green-40)"
+      ha-color-fill-primary-loud-resting: "var(--primary-color)"
+      ha-color-fill-primary-loud-hover: "var(--ha-color-primary-30)"
+      ha-color-fill-primary-loud-active: "var(--primary-color)"
+      ha-color-fill-danger-normal-hover: "#FED5D0"
+      ha-color-fill-warning-normal-hover: "#FFDAC0"
+      ha-color-form-background: "var(--ha-color-neutral-95)"
+      ha-color-form-background-hover: "var(--ha-color-neutral-90)"
+      ha-color-form-background-disabled: "var(--ha-color-neutral-80)"
 
       # --- Brand and text ---
       primary-color: "#1A60DD"
@@ -620,6 +707,49 @@ NTHome Liquid Glass:
       color-10: "var(--nth-brown)"
       color-11: "var(--nth-yellow)"
       color-12: "var(--nth-gray)"
+      # 13 to 54: tones of the same twelve hues, each 3:1 or better on cards (AD-013).
+      color-13: "#002853"
+      color-14: "#5E2401"
+      color-15: "#02571E"
+      color-16: "#730081"
+      color-17: "#A70116"
+      color-18: "#005160"
+      color-19: "#520213"
+      color-20: "#3D13BD"
+      color-21: "#016085"
+      color-22: "#774D2D"
+      color-23: "#3A2401"
+      color-24: "#68686D"
+      color-25: "#034789"
+      color-26: "#A94705"
+      color-27: "#01330E"
+      color-28: "#44014D"
+      color-29: "#E40923"
+      color-30: "#023F4B"
+      color-31: "#880425"
+      color-32: "#220078"
+      color-33: "#002D41"
+      color-34: "#895E3E"
+      color-35: "#633F01"
+      color-36: "#47474C"
+      color-37: "#0168C4"
+      color-38: "#8F3B03"
+      color-39: "#066B27"
+      color-40: "#A40AB7"
+      color-41: "#C5041D"
+      color-42: "#07758A"
+      color-43: "#6D031C"
+      color-44: "#30009D"
+      color-45: "#04729D"
+      color-46: "#9B6F4F"
+      color-47: "#4D3103"
+      color-48: "#7A7A7F"
+      color-49: "#0357A6"
+      color-50: "#762F02"
+      color-51: "#004515"
+      color-52: "#5B0366"
+      color-53: "#890612"
+      color-54: "#036375"
       energy-grid-consumption-color: "var(--nth-blue)"
       energy-grid-return-color: "var(--nth-purple)"
       energy-solar-color: "var(--nth-lamp)"
@@ -631,10 +761,10 @@ NTHome Liquid Glass:
 
     dark:
       app-theme-color: "#000000"
-      ha-color-on-primary-normal: "var(--ha-color-primary-60)"
+      ha-color-on-primary-normal: "#5CB8FF"
       ha-color-text-link: "var(--ha-color-primary-60)"
       ha-color-fill-warning-loud-resting: "var(--ha-color-orange-50)"
-      ha-color-fill-warning-loud-hover: "var(--ha-color-orange-60)"
+      ha-color-fill-warning-loud-hover: "var(--ha-color-orange-40)"
       ha-color-fill-warning-loud-active: "var(--ha-color-orange-50)"
 
       # --- Apple system colours (dark) ------------------------------
@@ -675,6 +805,24 @@ NTHome Liquid Glass:
       blue-grey-color: "var(--nth-gray)"
       light-grey-color: "#48484A"
       dark-grey-color: "#636366"
+
+      # --- Buttons, tabs and fields: every label reaches 4.5:1 at rest and on hover (AD-008, AD-062, D-D02, D-D06) ---
+      ha-color-neutral-60: "#AEAEB2"
+      ha-color-on-neutral-quiet: "var(--ha-color-neutral-70)"
+      ha-color-on-neutral-normal: "var(--ha-color-neutral-60)"
+      ha-color-on-danger-quiet: "var(--ha-color-red-70)"
+      ha-color-on-warning-quiet: "var(--ha-color-orange-70)"
+      ha-color-on-success-quiet: "var(--ha-color-green-70)"
+      ha-color-fill-primary-loud-resting: "var(--ha-color-primary-40)"
+      ha-color-fill-primary-loud-hover: "var(--ha-color-primary-30)"
+      ha-color-fill-primary-loud-active: "var(--ha-color-primary-40)"
+      ha-color-fill-danger-normal-hover: "var(--ha-color-red-20)"
+      ha-color-fill-warning-normal-hover: "var(--ha-color-orange-20)"
+      ha-color-on-primary-quiet: "#5CB8FF"
+      ha-color-on-danger-normal: "#FF6165"
+      ha-color-form-background: "var(--ha-color-neutral-20)"
+      ha-color-form-background-hover: "var(--ha-color-neutral-30)"
+      ha-color-form-background-disabled: "var(--ha-color-neutral-20)"
 
       # --- Brand and text ---
       # Text on a primary fill is black in dark mode: the bright dark-mode blue gives white only 3.2:1.
@@ -815,6 +963,49 @@ NTHome Liquid Glass:
       color-10: "var(--nth-brown)"
       color-11: "var(--nth-yellow)"
       color-12: "var(--nth-gray)"
+      # 13 to 54: tones of the same twelve hues, each 3:1 or better on cards (AD-013).
+      color-13: "#D3E7FE"
+      color-14: "#FFC297"
+      color-15: "#A2FEAD"
+      color-16: "#F195FE"
+      color-17: "#FF7F77"
+      color-18: "#04ACB8"
+      color-19: "#FDA0A5"
+      color-20: "#92A3FD"
+      color-21: "#0695B7"
+      color-22: "#FFDDC4"
+      color-23: "#C9A811"
+      color-24: "#BDBDC2"
+      color-25: "#8BC2FF"
+      color-26: "#C66B0B"
+      color-27: "#04A23B"
+      color-28: "#EB6EFD"
+      color-29: "#FDBFB9"
+      color-30: "#9DF6FE"
+      color-31: "#F12454"
+      color-32: "#C4CEFD"
+      color-33: "#84E0FF"
+      color-34: "#CEA07B"
+      color-35: "#9E8401"
+      color-36: "#AAAAAF"
+      color-37: "#64AFFF"
+      color-38: "#E17903"
+      color-39: "#5EF47A"
+      color-40: "#F6B7FE"
+      color-41: "#EF3038"
+      color-42: "#3FEAF8"
+      color-43: "#FDDBDC"
+      color-44: "#7B8CFD"
+      color-45: "#0DBDE7"
+      color-46: "#E2B38E"
+      color-47: "#FEE480"
+      color-48: "#D0D0D6"
+      color-49: "#359BFE"
+      color-50: "#FEA662"
+      color-51: "#0BB744"
+      color-52: "#F9D8FD"
+      color-53: "#FE5452"
+      color-54: "#00C1CE"
       energy-grid-consumption-color: "var(--nth-blue)"
       energy-grid-return-color: "var(--nth-purple)"
       energy-solar-color: "var(--nth-lamp)"
@@ -1006,14 +1197,13 @@ NTHome Liquid Glass Contrast:
   section-header-text-color: "var(--primary-text-color)"
 
   # --- Sidebar and tooltips ------------------------------------------------
-  ha-sidebar-expanded-width: "280px"
-  ha-sidebar-expanded-item-width: "272px"
   ha-tooltip-padding: "8px 12px"
   ha-tooltip-arrow-size: "6px"
   ha-tooltip-box-shadow: "var(--ha-box-shadow-m)"
 
   # --- Design-token palettes: every newer component follows these ----------
-  # Eleven steps per family, 05 darkest to 95 lightest. Primary = Apple blue, neutral = Apple grey ladder,
+  # Eleven steps per family, 05 darkest to 95 lightest; neutral 60 is set per mode because text fields draw their
+  # placeholder with it (AD-062). Primary = Apple blue, neutral = Apple grey ladder,
   # red / orange / green drive danger, warning and success. ha-color-90 and ha-color-neutral-00 are read by the
   # frontend without a default (an upstream gap); defining them keeps inverted surfaces visible.
   ha-color-primary-05: "#00123D"
@@ -1033,7 +1223,6 @@ NTHome Liquid Glass Contrast:
   ha-color-neutral-30: "#3A3A3C"
   ha-color-neutral-40: "#636366"
   ha-color-neutral-50: "#8E8E93"
-  ha-color-neutral-60: "#AEAEB2"
   ha-color-neutral-70: "#C7C7CC"
   ha-color-neutral-80: "#D1D1D6"
   ha-color-neutral-90: "#E5E5EA"
@@ -1090,6 +1279,7 @@ NTHome Liquid Glass Contrast:
   state-input_boolean-active-color: "var(--nth-green)"
   state-fan-active-color: "var(--nth-cyan)"
   state-humidifier-active-color: "var(--nth-cyan)"
+  state-humidifier-on-color: "var(--nth-cyan)"
   state-vacuum-active-color: "var(--nth-teal)"
   state-lawn_mower-active-color: "var(--nth-teal)"
   state-media_player-active-color: "var(--nth-indigo)"
@@ -1180,6 +1370,72 @@ NTHome Liquid Glass Contrast:
   state-weather-windy_variant-color: "var(--nth-teal)"
   state-weather-exceptional-color: "var(--nth-red)"
 
+  # --- Shared tokens that follow the classic variables --------------------
+  # New components read ha-color-*, older ones the classic names: one value per role keeps both the same (TH-015).
+  ha-color-text-primary: "var(--primary-text-color)"
+  ha-color-text-secondary: "var(--secondary-text-color)"
+  ha-color-text-disabled: "var(--disabled-text-color)"
+  ha-color-on-surface-default: "var(--primary-text-color)"
+  ha-color-surface-default: "var(--card-background-color)"
+  ha-color-surface-low: "var(--primary-background-color)"
+  # A loud neutral button keeps its white label, which toasts share, so its fill is dark in both modes.
+  ha-color-fill-neutral-loud-resting: "var(--ha-color-neutral-40)"
+  ha-color-fill-neutral-loud-hover: "var(--ha-color-neutral-30)"
+  ha-color-fill-neutral-loud-active: "var(--ha-color-neutral-40)"
+  clear-background-color: "var(--card-background-color)"
+  ha-color-border-neutral-normal: "var(--nth-boundary)"
+  outline-hover-color: "var(--nth-boundary)"
+  ha-label-badge-label-color: "var(--text-primary-color)"
+  # Dashboard edit bar: graphite instead of the stock slate blue.
+  app-header-edit-background-color: "var(--ha-color-neutral-30)"
+  app-header-edit-text-color: "#FFFFFF"
+  # States of the older text fields and selects.
+  input-hover-line-color: "var(--primary-text-color)"
+  input-disabled-line-color: "var(--divider-color)"
+  input-outlined-idle-border-color: "var(--nth-boundary)"
+  input-outlined-hover-border-color: "var(--primary-text-color)"
+  input-outlined-disabled-border-color: "var(--divider-color)"
+  input-disabled-fill-color: "var(--input-fill-color)"
+  input-disabled-ink-color: "var(--disabled-text-color)"
+  input-dropdown-icon-color: "var(--input-label-ink-color)"
+  # Code editor tokens that fall back to fixed colours.
+  codemirror-operator: "var(--codemirror-keyword)"
+  codemirror-property: "var(--codemirror-def)"
+  codemirror-qualifier: "var(--codemirror-tag)"
+  codemirror-string2: "var(--codemirror-string)"
+  codemirror-variable-2: "var(--codemirror-atom)"
+
+  # --- Custom cards --------------------------------------------------------
+  # Most custom cards inherit the variables above. Mushroom does not: it draws its own Material colours unless a
+  # theme sets mush-rgb-*. The rgb-nth-* triplets are the twins Home Assistant derives from the nth-* hex colours.
+  mush-rgb-red: "var(--rgb-nth-red)"
+  mush-rgb-pink: "var(--rgb-nth-pink)"
+  mush-rgb-purple: "var(--rgb-nth-purple)"
+  mush-rgb-indigo: "var(--rgb-nth-indigo)"
+  mush-rgb-blue: "var(--rgb-nth-blue)"
+  mush-rgb-cyan: "var(--rgb-nth-cyan)"
+  mush-rgb-teal: "var(--rgb-nth-teal)"
+  mush-rgb-green: "var(--rgb-nth-green)"
+  mush-rgb-lime: "var(--rgb-nth-yellow)"
+  mush-rgb-yellow: "var(--rgb-nth-yellow)"
+  mush-rgb-amber: "var(--rgb-nth-yellow)"
+  mush-rgb-orange: "var(--rgb-nth-orange)"
+  mush-rgb-brown: "var(--rgb-nth-brown)"
+  mush-rgb-grey: "var(--rgb-nth-gray)"
+  mush-rgb-deep-purple: "var(--rgb-nth-indigo)"
+  mush-rgb-light-blue: "var(--rgb-nth-cyan)"
+  mush-rgb-light-green: "var(--rgb-nth-green)"
+  mush-rgb-deep-orange: "var(--rgb-nth-orange)"
+  mush-rgb-blue-grey: "var(--rgb-nth-gray)"
+  mush-rgb-state-light: "var(--rgb-nth-lamp)"
+  mush-rgb-state-fan: "var(--rgb-nth-cyan)"
+  mush-rgb-state-humidifier: "var(--rgb-nth-cyan)"
+  mush-rgb-state-lock-unlocked: "var(--rgb-nth-orange)"
+  mush-rgb-state-person-not-home: "var(--rgb-nth-gray)"
+  mush-rgb-state-climate-dry: "var(--rgb-nth-yellow)"
+  mush-rgb-state-climate-fan-only: "var(--rgb-nth-cyan)"
+  mush-card-secondary-color: "var(--secondary-text-color)"
+
   modes:
 
     light:
@@ -1222,6 +1478,26 @@ NTHome Liquid Glass Contrast:
       blue-grey-color: "var(--nth-gray)"
       light-grey-color: "#C7C7CC"
       dark-grey-color: "#636366"
+
+      # --- Buttons, tabs and fields: every label reaches 4.5:1 at rest and on hover (AD-008, AD-062, D-D02, D-D06) ---
+      nth-boundary: "var(--nth-gray)"
+      ha-color-border-neutral-quiet: "var(--nth-boundary)"
+      ha-color-neutral-60: "var(--secondary-text-color)"
+      ha-color-on-primary-quiet: "var(--ha-color-primary-30)"
+      ha-color-on-neutral-quiet: "var(--ha-color-neutral-30)"
+      ha-color-on-neutral-normal: "var(--ha-color-neutral-30)"
+      ha-color-on-danger-quiet: "var(--ha-color-red-30)"
+      ha-color-on-danger-normal: "var(--ha-color-red-30)"
+      ha-color-on-warning-quiet: "var(--ha-color-orange-30)"
+      ha-color-on-warning-normal: "var(--ha-color-orange-30)"
+      ha-color-on-success-quiet: "var(--ha-color-green-30)"
+      ha-color-on-success-normal: "var(--ha-color-green-30)"
+      ha-color-fill-primary-loud-resting: "var(--ha-color-primary-30)"
+      ha-color-fill-primary-loud-hover: "var(--ha-color-primary-20)"
+      ha-color-fill-primary-loud-active: "var(--ha-color-primary-30)"
+      ha-color-form-background: "var(--ha-color-neutral-95)"
+      ha-color-form-background-hover: "var(--ha-color-neutral-90)"
+      ha-color-form-background-disabled: "var(--ha-color-neutral-80)"
 
       # --- Brand and text ---
       primary-color: "#1365EB"
@@ -1357,6 +1633,49 @@ NTHome Liquid Glass Contrast:
       color-10: "var(--nth-brown)"
       color-11: "var(--nth-yellow)"
       color-12: "var(--nth-gray)"
+      # 13 to 54: tones of the same twelve hues, each 3:1 or better on cards (AD-013).
+      color-13: "#012361"
+      color-14: "#5E2401"
+      color-15: "#02571E"
+      color-16: "#730181"
+      color-17: "#A6091C"
+      color-18: "#005160"
+      color-19: "#520115"
+      color-20: "#2F059C"
+      color-21: "#016085"
+      color-22: "#744E33"
+      color-23: "#3A2401"
+      color-24: "#37373B"
+      color-25: "#013EA0"
+      color-26: "#8F3B03"
+      color-27: "#01330E"
+      color-28: "#44024D"
+      color-29: "#C50221"
+      color-30: "#012F38"
+      color-31: "#880429"
+      color-32: "#220278"
+      color-33: "#023D57"
+      color-34: "#623E23"
+      color-35: "#8E5E05"
+      color-36: "#58585B"
+      color-37: "#004DC1"
+      color-38: "#A94705"
+      color-39: "#066B27"
+      color-40: "#5B0067"
+      color-41: "#6E030F"
+      color-42: "#07758A"
+      color-43: "#C20B3F"
+      color-44: "#6660F5"
+      color-45: "#04729D"
+      color-46: "#865F43"
+      color-47: "#4D3103"
+      color-48: "#47474B"
+      color-49: "#01307F"
+      color-50: "#762F02"
+      color-51: "#004515"
+      color-52: "#8B039C"
+      color-53: "#890515"
+      color-54: "#036375"
       energy-grid-consumption-color: "var(--nth-blue)"
       energy-grid-return-color: "var(--nth-purple)"
       energy-solar-color: "var(--nth-lamp)"
@@ -1371,7 +1690,7 @@ NTHome Liquid Glass Contrast:
       ha-color-on-primary-normal: "var(--ha-color-primary-70)"
       ha-color-text-link: "var(--ha-color-primary-70)"
       ha-color-fill-warning-loud-resting: "var(--ha-color-orange-50)"
-      ha-color-fill-warning-loud-hover: "var(--ha-color-orange-60)"
+      ha-color-fill-warning-loud-hover: "var(--ha-color-orange-40)"
       ha-color-fill-warning-loud-active: "var(--ha-color-orange-50)"
 
       # --- Apple system colours (increased contrast dark) ------------------------------
@@ -1411,6 +1730,26 @@ NTHome Liquid Glass Contrast:
       blue-grey-color: "var(--nth-gray)"
       light-grey-color: "#48484A"
       dark-grey-color: "#636366"
+
+      # --- Buttons, tabs and fields: every label reaches 4.5:1 at rest and on hover (AD-008, AD-062, D-D02, D-D06) ---
+      ha-color-neutral-60: "#AEAEB2"
+      ha-color-on-neutral-quiet: "var(--ha-color-neutral-70)"
+      ha-color-on-neutral-normal: "var(--ha-color-neutral-60)"
+      ha-color-on-danger-quiet: "var(--ha-color-red-70)"
+      ha-color-on-warning-quiet: "var(--ha-color-orange-70)"
+      ha-color-on-success-quiet: "var(--ha-color-green-70)"
+      ha-color-on-warning-normal: "var(--ha-color-orange-60)"
+      ha-color-on-success-normal: "var(--ha-color-green-60)"
+      ha-color-on-primary-quiet: "var(--ha-color-primary-70)"
+      ha-color-fill-primary-loud-resting: "var(--ha-color-primary-40)"
+      ha-color-fill-primary-loud-hover: "var(--ha-color-primary-30)"
+      ha-color-fill-primary-loud-active: "var(--ha-color-primary-40)"
+      nth-boundary: "var(--nth-gray)"
+      ha-color-border-neutral-quiet: "var(--nth-boundary)"
+      ha-color-on-danger-normal: "var(--ha-color-red-70)"
+      ha-color-form-background: "var(--ha-color-neutral-20)"
+      ha-color-form-background-hover: "var(--ha-color-neutral-30)"
+      ha-color-form-background-disabled: "var(--ha-color-neutral-20)"
 
       # --- Brand and text ---
       # Text on a primary fill is black in dark mode: the bright dark-mode blue gives white only 3.2:1.
@@ -1510,7 +1849,7 @@ NTHome Liquid Glass Contrast:
       logbook-category-integration-color: "var(--nth-teal)"
       fc-event-color: "var(--primary-color)"
       fc-event-contrast-color: "var(--text-primary-color)"
-      code-editor-background-color: "rgba(118, 118, 128, 0.30)"
+      code-editor-background-color: "rgba(118, 118, 128, 0.24)"
       markdown-code-background-color: "rgba(118, 118, 128, 0.30)"
       markdown-link-color: "var(--primary-color)"
       markdown-table-border-color: "var(--nth-gray)"
@@ -1539,6 +1878,49 @@ NTHome Liquid Glass Contrast:
       color-10: "var(--nth-brown)"
       color-11: "var(--nth-yellow)"
       color-12: "var(--nth-gray)"
+      # 13 to 54: tones of the same twelve hues, each 3:1 or better on cards (AD-013).
+      color-13: "#2C8DD1"
+      color-14: "#FFDDC6"
+      color-15: "#09A23C"
+      color-16: "#B55AC9"
+      color-17: "#FEA09D"
+      color-18: "#01ACB9"
+      color-19: "#DD6BA5"
+      color-20: "#C9CCFF"
+      color-21: "#C0EDFE"
+      color-22: "#AC7A4E"
+      color-23: "#B09810"
+      color-24: "#868689"
+      color-25: "#42A0E5"
+      color-26: "#DA7E30"
+      color-27: "#A2FEAD"
+      color-28: "#F8D8FF"
+      color-29: "#E3464E"
+      color-30: "#01C1D0"
+      color-31: "#FEBAD9"
+      color-32: "#8C8EE1"
+      color-33: "#1494B8"
+      color-34: "#FBC597"
+      color-35: "#DBBD08"
+      color-36: "#D0D0D5"
+      color-37: "#7FC5FF"
+      color-38: "#C56B15"
+      color-39: "#67F380"
+      color-40: "#C86DDD"
+      color-41: "#FF7E7D"
+      color-42: "#9EF6FF"
+      color-43: "#C85993"
+      color-44: "#7B7CCD"
+      color-45: "#4BBADF"
+      color-46: "#BF8C60"
+      color-47: "#9B8603"
+      color-48: "#98989C"
+      color-49: "#A9D7FE"
+      color-50: "#EE9146"
+      color-51: "#12B747"
+      color-52: "#F1BAFE"
+      color-53: "#FEBFBB"
+      color-54: "#0198A4"
       energy-grid-consumption-color: "var(--nth-blue)"
       energy-grid-return-color: "var(--nth-purple)"
       energy-solar-color: "var(--nth-lamp)"

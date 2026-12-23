@@ -386,3 +386,128 @@ def test_secondary_and_input_text_meet_aa_on_their_surfaces(name: str, mode: str
     assert _ratio(_resolve(theme, mode, SECONDARY_TEXT), section) >= TEXT_MINIMUM
     field = _flatten(_resolve(theme, mode, "input-fill-color"), _resolve(theme, mode, CARD))
     assert _ratio(_resolve(theme, mode, "input-label-ink-color"), field) >= TEXT_MINIMUM
+
+
+# Palette steps the frontend (20261125.7, semantic.globals.ts) uses when a theme does not set the token itself.
+PALETTES = {"primary": "primary", "neutral": "neutral", "danger": "red", "warning": "orange", "success": "green"}
+STOCK_FILL_STEPS = {
+    "light": {"quiet": ("95", "90"), "normal": ("90", "80"), "loud": ("40", "30")},
+    "dark": {"quiet": ("05", "10"), "normal": ("10", "20"), "loud": ("40", "30")},
+}
+STOCK_LOUD_EXCEPTIONS = {
+    ("light", "danger"): ("50", "40"),
+    ("light", "success"): ("50", "40"),
+    ("light", "warning"): ("70", "50"),
+    ("dark", "neutral"): ("60", "70"),
+}
+STOCK_ON_STEPS = {"light": {"quiet": "50", "normal": "40"}, "dark": {"quiet": "70", "normal": "60"}}
+LAST_CHART_COLOUR = 54
+MUSHROOM_REFERENCE = re.compile(r"var\(--rgb-(nth-[a-z]+)\)")
+# The label of a text area covers the scrolling text below it, so a translucent field fill would mix both texts.
+FORM_BACKGROUNDS = ("ha-color-form-background", "ha-color-form-background-hover", "ha-color-form-background-disabled")
+SHARED_ROLES = {
+    "ha-color-text-primary": "primary-text-color",
+    "ha-color-text-secondary": SECONDARY_TEXT,
+    "ha-color-on-surface-default": "primary-text-color",
+    "ha-color-surface-default": CARD,
+    "ha-color-surface-low": "primary-background-color",
+    "clear-background-color": CARD,
+}
+STOCK_FALLBACK_KEYS = (
+    "app-header-edit-background-color",
+    "app-header-edit-text-color",
+    "ha-label-badge-label-color",
+    "input-hover-line-color",
+    "input-outlined-idle-border-color",
+    "input-dropdown-icon-color",
+    "outline-hover-color",
+    "codemirror-operator",
+    "codemirror-property",
+    "codemirror-qualifier",
+    "codemirror-string2",
+    "codemirror-variable-2",
+)
+
+
+def _token(theme: dict[str, Any], mode: str, key: str, palette: str, step: str) -> str:
+    """Resolve a semantic token as the frontend does: the theme value first, else the stock palette step."""
+    return _resolve(theme, mode, key if key in _scope(theme, mode) else f"ha-color-{palette}-{step}")
+
+
+@pytest.mark.parametrize("level", ["quiet", "normal", "loud"])
+@pytest.mark.parametrize("role", list(PALETTES))
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("name", list(THEMES))
+def test_button_labels_meet_aa_at_rest_and_on_hover(name: str, mode: str, role: str, level: str) -> None:
+    """D-D06: the text of every button, tab and chip variant reaches 4.5:1 on its own fill."""
+    theme = THEMES[name]
+    steps = STOCK_FILL_STEPS[mode][level]
+    if level == "loud":
+        steps = STOCK_LOUD_EXCEPTIONS.get((mode, role), steps)
+        label = "#FFFFFF"
+        assert f"ha-color-on-{role}-loud" not in _scope(theme, mode), "toasts need the stock white loud label"
+    else:
+        step = STOCK_ON_STEPS[mode][level]
+        label = _token(theme, mode, f"ha-color-on-{role}-{level}", PALETTES[role], step)
+    for state, step in zip(("resting", "hover"), steps, strict=True):
+        fill = _token(theme, mode, f"ha-color-fill-{role}-{level}-{state}", PALETTES[role], step)
+        ratio = _ratio(label, fill)
+        assert ratio >= TEXT_MINIMUM, f"{name} {mode} {role} {level} {state}: {ratio:.2f}"
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("name", list(THEMES))
+def test_form_fields_are_opaque_and_their_text_and_placeholder_meet_aa(name: str, mode: str) -> None:
+    """AD-062: value, label and placeholder (the frontend reads ha-color-neutral-60) reach 4.5:1 on the field."""
+    theme = THEMES[name]
+    for key in FORM_BACKGROUNDS:
+        assert HEX_COLOUR.fullmatch(_resolve(theme, mode, key)), f"{name} {mode} {key} is not opaque"
+    for text in ("primary-text-color", SECONDARY_TEXT, "ha-color-neutral-60"):
+        ratio = _ratio(_resolve(theme, mode, text), _resolve(theme, mode, FORM_BACKGROUNDS[0]))
+        assert ratio >= TEXT_MINIMUM, f"{name} {mode} {text}: {ratio:.2f}"
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("name", list(THEMES))
+def test_semantic_tokens_match_the_classic_variables(name: str, mode: str) -> None:
+    """TH-015: new and older components show one value per role."""
+    for token, classic in SHARED_ROLES.items():
+        assert _resolve(THEMES[name], mode, token) == _resolve(THEMES[name], mode, classic), token
+
+
+@pytest.mark.parametrize("name", list(THEMES))
+def test_no_component_falls_back_to_a_stock_colour(name: str) -> None:
+    """S03, S06, S10: names the frontend reads with a fixed fallback colour are set in both modes."""
+    for mode in ("light", "dark"):
+        for key in STOCK_FALLBACK_KEYS:
+            assert _resolve(THEMES[name], mode, key).startswith(("#", "rgba(")), f"{mode} {key}"
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("name", list(THEMES))
+def test_all_chart_colours_are_themed_distinct_and_visible(name: str, mode: str) -> None:
+    """S11: the 54 series colours are unique and reach 3:1 on cards."""
+    theme = THEMES[name]
+    colours = [_resolve(theme, mode, f"color-{index}") for index in range(1, LAST_CHART_COLOUR + 1)]
+    assert len(set(colours)) == LAST_CHART_COLOUR
+    for index, colour in enumerate(colours, start=1):
+        assert _ratio(colour, _resolve(theme, mode, CARD)) >= GLYPH_MINIMUM, f"{name} {mode} color-{index}"
+
+
+@pytest.mark.parametrize("name", list(THEMES))
+def test_mushroom_colours_point_to_generated_triplets(name: str) -> None:
+    """Home Assistant derives rgb-nth-* only from hex values, so every referenced colour is hex in both modes."""
+    theme = THEMES[name]
+    references = {k: v for k, v in theme.items() if k.startswith("mush-rgb-")}
+    assert references
+    for key, value in references.items():
+        match = MUSHROOM_REFERENCE.fullmatch(value)
+        assert match, f"{key}: {value}"
+        for mode in ("light", "dark"):
+            assert HEX_COLOUR.fullmatch(theme["modes"][mode][match.group(1)]), f"{mode} {key}"
+
+
+@pytest.mark.parametrize("name", list(THEMES))
+def test_sidebar_rows_keep_the_width_of_the_fixed_sidebar(name: str) -> None:
+    """D-D06: the frontend fixes the sidebar at 256 px, so wider rows would cut off the count badges."""
+    assert not {"ha-sidebar-expanded-width", "ha-sidebar-expanded-item-width"} & THEMES[name].keys()
