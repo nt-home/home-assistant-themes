@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-23
+
+### Added
+
+- Added a supported versions statement to `SECURITY.md` and `README.md`: only the latest version receives fixes, including security fixes
+- Added a test that runs the release notes step of the release workflow
+
+### Changed
+
+- Updated `README.md` to state that removing the integration keeps the theme choices saved in user profiles
+- Added decision record D15 and updated the implementation instructions documentation
+- Bumped version to 1.3.1
+
+### Fixed
+
+- Fixed release notes that did not state the minimum Home Assistant version of every release, the support period and what removing the integration deletes
+
 ## [1.3.0] - 2026-12-23
 
 ### Added
@@ -256,7 +273,8 @@ First stable release. A full audit of the integration found no breaking issue an
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
-[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/nt-home/home-assistant-themes/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.2.2...v1.3.0
 [1.2.2]: https://github.com/nt-home/home-assistant-themes/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/nt-home/home-assistant-themes/compare/v1.2.0...v1.2.1

@@ -3946,7 +3946,7 @@ git ls-remote https://github.com/actions/checkout refs/tags/v7.0.1 'refs/tags/v7
 | Log            | Search the log for the integration name                          | No error and no secret                                                   |
 | Unload         | Reload and then remove the entry                                 | No error, and the key store is removed with the last entry               |
 
-**Release notes procedure.** Take the release notes from the changelog section of the version, and make sure they state each user-visible change, each security fix with a description of the fix (SR-025), the minimum Home Assistant version, the support period for the version, and the deletion behaviour on removal (PRIV-02). The release workflow copies the section into the release body, and the check `test -s dist/release-notes.md` fails the workflow when the section is empty.
+**Release notes procedure.** Take the release notes from the changelog section of the version, and make sure they state each user-visible change, each security fix with a description of the fix (SR-025), the minimum Home Assistant version, the support period for the version, and the deletion behaviour on removal (PRIV-02). The release workflow copies the section into the release body and appends the minimum version from `hacs.json`, the support period and the deletion behaviour, and the check `test -s dist/release-notes.md` fails the workflow when the section is empty.
 
 **Cleanup before a re-run.** If the workflow failed after creating a tag, delete the failed pre-release with `gh release delete vX.Y.Z --cleanup-tag` and tag the fixed commit again, because published versions are never rewritten.
 

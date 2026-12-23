@@ -46,6 +46,14 @@ jobs:
           version="${TAG#v}"
           awk -v v="$version" '$0 ~ "^## \\[" v "\\]" {found=1; next} found && /^## \[/ {exit} found' CHANGELOG.md > dist/release-notes.md
           test -s dist/release-notes.md
+          minimum=$(python3 -c 'import json; print(json.load(open("hacs.json"))["homeassistant"])')
+          {
+            echo "### Release information"
+            echo
+            echo "- **Minimum Home Assistant version:** ${minimum}"
+            echo "- **Support period:** this version is supported, including security fixes, until the next version is published. Only the latest version receives fixes."
+            echo "- **Removal:** removing the integration deletes its theme files and its folder in the Home Assistant themes folder. Theme choices saved in user profiles are kept."
+          } >> dist/release-notes.md
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: dist/home_assistant_themes.zip

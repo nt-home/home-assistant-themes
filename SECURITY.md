@@ -1,5 +1,9 @@
 # Security Policy
 
+## Supported versions
+
+Only the latest version receives fixes, including security fixes. Support for a version ends when the next version is published.
+
 ## Reporting a vulnerability
 
 Report vulnerabilities privately through GitHub private vulnerability reporting on this repository. Do not open a public issue and do not attach logs, configuration files or screenshots that contain personal data.
