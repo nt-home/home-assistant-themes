@@ -1,5 +1,5 @@
 # Home Assistant Themes
-![Language](https://img.shields.io/badge/language-Python-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Version](https://img.shields.io/badge/version-1.2.2-informational) ![Build](https://img.shields.io/github/actions/workflow/status/nt-home/home-assistant-themes/ci.yml)
+![Language](https://img.shields.io/badge/language-Python-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Version](https://img.shields.io/badge/version-1.3.0-informational) ![Build](https://img.shields.io/github/actions/workflow/status/nt-home/home-assistant-themes/ci.yml)
 
 A Home Assistant custom integration that installs pre-defined interface themes and lets you choose which one the whole interface uses. It ships the Liquid Glass theme pack, modelled on the Apple Human Interface Guidelines, in light, dark and increased-contrast variants.
 
@@ -29,7 +29,7 @@ A Home Assistant custom integration that installs pre-defined interface themes a
 
 - Python >=3.14
 - pip
-- Home Assistant 2026.10.4 or later
+- Home Assistant 2026.11.0 or later
 - A `frontend:` entry with `themes: !include_dir_merge_named themes` in `configuration.yaml` (the Home Assistant default)
 
 ## Installation
@@ -42,7 +42,6 @@ To set up a development environment, install the test requirements:
 
 ```bash
 pip install -r requirements_test.txt
-pip install --no-deps -r requirements_overrides.txt
 ```
 
 ## Configuration
@@ -68,7 +67,7 @@ Contributions are welcome. Fork the [repository](https://github.com/nt-home/home
 
 ## Tests
 
-Run the unit, security, architecture and performance tests with pytest and the Home Assistant test plugin:
+Run the unit, security, architecture and performance tests with pytest and the official Home Assistant test plugin, `pytest-homeassistant`. The plugin version in `requirements_test.txt` sets the Home Assistant version that the tests run against:
 
 ```bash
 pytest

@@ -8,7 +8,7 @@ import pytest
 import yaml
 from homeassistant.auth.const import GROUP_ID_USER
 from homeassistant.components import frontend as real_frontend
-from homeassistant.components.frontend import DATA_THEMES
+from homeassistant.components.frontend import DATA_THEMES, services
 from homeassistant.components.frontend.storage import async_user_store
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError
@@ -75,7 +75,8 @@ async def test_real_frontend_services_accept_what_the_adapter_sends(hass: HomeAs
     packs = await manager.async_load()
     themes = {name: yaml.safe_load(pack.text)[name] for pack in packs for name in pack.theme_names}
     await real_frontend._async_setup_themes(hass, {})
-    with patch.object(real_frontend, "async_hass_config_yaml", return_value={"frontend": {"themes": themes}}):
+    services.async_setup_services(hass)
+    with patch.object(services, "async_hass_config_yaml", return_value={"frontend": {"themes": themes}}):
         await manager.async_install()
         assert set(themes) <= set(hass.data[DATA_THEMES])
         await manager.async_select("NTHome Liquid Glass")

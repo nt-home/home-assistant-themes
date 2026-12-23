@@ -8,7 +8,7 @@ import pytest
 from homeassistant.config_entries import SOURCE_RECONFIGURE, SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.home_assistant_themes.const import CONF_THEME, DOMAIN
 from custom_components.home_assistant_themes.domain.errors import ThemeValidationError

@@ -5,14 +5,8 @@ from __future__ import annotations
 import asyncio
 from pathlib import Path
 
-from homeassistant.components.frontend import (
-    DATA_DEFAULT_DARK_THEME,
-    DATA_DEFAULT_THEME,
-    DATA_EXTRA_MODULE_URL,
-    DATA_THEMES,
-    add_extra_js_url,
-    remove_extra_js_url,
-)
+from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL, add_extra_js_url, remove_extra_js_url
+from homeassistant.components.frontend.helpers import DATA_DEFAULT_DARK_THEME, DATA_DEFAULT_THEME, DATA_THEMES
 from homeassistant.components.frontend.storage import async_user_store
 from homeassistant.components.http.server import StaticPathConfig
 from homeassistant.core import HomeAssistant

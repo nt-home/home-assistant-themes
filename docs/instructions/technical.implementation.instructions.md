@@ -73,8 +73,8 @@ This section defines what is implemented and what must exist before implementati
 | -------------------- | ----------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------- |
 | Python               | 3.14 with patch 3.14.2 or newer                       | `python3.14 --version`                                              | `Python 3.14.` followed by a patch of 2 or higher |
 | uv                   | Any current release, verified with 0.12.3             | `uv --version`                                                      | `uv ` followed by a version number                |
-| Home Assistant Core  | 2026.12.0 pulled in by the test plugin                | `python -c "import homeassistant.const as c; print(c.__version__)"` | `2026.12.0`                                       |
-| pytest-homeassistant | 2026.12.0, always equal to the Home Assistant version | `pip show pytest-homeassistant`                                     | `Version: 2026.12.0`                              |
+| Home Assistant Core  | 2026.12.3 pulled in by the test plugin                | `python -c "import homeassistant.const as c; print(c.__version__)"` | `2026.12.3`                                       |
+| pytest-homeassistant | 2026.12.3, always equal to the Home Assistant version | `pip show pytest-homeassistant`                                     | `Version: 2026.12.3`                              |
 | pytest               | 9.2.0 as pinned by pytest-homeassistant               | `pytest --version`                                                  | `pytest 9.2.0`                                    |
 | Ruff                 | 0.17.6                                                | `ruff --version`                                                    | `ruff 0.17.6`                                     |
 | mypy                 | 2.4.1                                                 | `mypy --version`                                                    | `mypy 2.4.1` followed by a build note             |
@@ -105,7 +105,7 @@ uv venv --python 3.14 .venv
 
 ```bash
 cat > requirements_test.txt <<'EOF'
-pytest-homeassistant==2026.12.0
+pytest-homeassistant[bluetooth]==2026.12.3
 pytest-cov==7.1.0
 ruff==0.17.6
 mypy==2.4.1
@@ -3537,7 +3537,7 @@ This section defines how the implementation is proven correct. Every test activi
 | Level       | Scope                                                                                                           | Tool                                       | Requirement              |
 | ----------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------ |
 | Unit        | Domain rules, mapper, cipher with no platform and no device                                                     | pytest 9.0.3                               | TST-01, CI-006           |
-| Integration | Setup, coordinator, config flow, actions and diagnostics through the `hass` fixture and a mocked device library | pytest with pytest-homeassistant 2026.12.0 | TST-02, FR-01 to FR-08   |
+| Integration | Setup, coordinator, config flow, actions and diagnostics through the `hass` fixture and a mocked device library | pytest with pytest-homeassistant 2026.12.3 | TST-02, FR-01 to FR-08   |
 | End to end  | Setup from the flow, first refresh, an action, unload                                                           | Same                                       | TST-03                   |
 | Security    | Controls SEC-01 to SEC-30 and the hostile payload corpus                                                        | pytest marker `security`                   | TST-04                   |
 | Performance | Refresh timing, load, stress, soak and spike                                                                    | pytest markers `perf` and `soak`           | TST-05, PERF-02, PERF-05 |

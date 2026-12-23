@@ -14,18 +14,19 @@ from homeassistant.components.frontend import (
     DATA_DEFAULT_THEME,
     DATA_EXTRA_MODULE_URL,
     DATA_THEMES,
-    THEME_SCHEMA,
     UrlManager,
 )
+from homeassistant.components.frontend.helpers import THEME_SCHEMA
 from homeassistant.core import HomeAssistant, ServiceCall
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.home_assistant_themes.const import CONF_THEME, DOMAIN
 
 
-@pytest.fixture(autouse=True)
-def _enable_custom_integrations(enable_custom_integrations: None) -> None:
-    """Let Home Assistant load the integration from ``custom_components``."""
+@pytest.fixture
+def hass_config_dir(hass_tmp_config_dir: str) -> str:
+    """Give each test its own configuration folder, because the integration installs theme files there."""
+    return hass_tmp_config_dir
 
 
 class FakeFrontend:
