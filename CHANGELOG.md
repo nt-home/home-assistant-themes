@@ -4,6 +4,35 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-23
+
+### Added
+
+- Added regression tests for every fix below, including a Node.js test that runs the iframe theme bridge
+
+### Changed
+
+- Changed the "Themes are not loaded" repair text to say that this integration must be reloaded or Home Assistant restarted, because reloading themes alone neither clears the issue nor applies the stored theme
+- Pinned `habluetooth` to 7.1.2 in `requirements_test.txt` and to the version Home Assistant pins in the beta CI job, because version 10 breaks the test plugin and failed every CI run
+- Recorded the Pillow advisory CVE-2026-137940, which has no fixed release and affects only the test environment, as an exception in `SECURITY.md` and `ci.yml`
+- Updated decision records D11 and D12 and the `README.md` documentation
+- Bumped version to 1.2.2
+
+### Fixed
+
+- Fixed a failed profile theme update never being repeated: profiles are now written before the server theme, so the setup retry completes the update
+- Fixed a Home Assistant start resetting the personal theme of every user when an automation or another action had changed the server theme
+- Fixed the options and reconfigure forms refusing their own preselected value when the stored theme is no longer shipped
+- Fixed removed themes staying active until the next theme reload when a theme file could not be deleted
+- Fixed the iframe theme bridge ignoring theme changes in a frame that was removed from the page and shown again, such as a web page card on a cached dashboard
+- Fixed the iframe theme bridge keeping closed add-on pages in memory until the next theme change
+
+### Security
+
+- Rejected CSS comments and `http:` or `https:` text in theme values, because a comment could hide a remote image function from the validator
+- Removed excessive backtracking in the `url()` check, where a malformed value of a few thousand spaces took several seconds
+- Rejected theme values that are not valid Unicode text with a validation error instead of an unhandled exception
+
 ## [1.2.1] - 2026-12-16
 
 ### Fixed
@@ -208,7 +237,8 @@ First stable release. A full audit of the integration found no breaking issue an
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
-[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/nt-home/home-assistant-themes/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/nt-home/home-assistant-themes/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.0.0...v1.1.0

@@ -40,11 +40,12 @@ async def _async_choices(flow_hass: HomeAssistant) -> tuple[str, ...]:
 
 
 def _schema(choices: tuple[str, ...], current: str) -> probatio.Schema:
-    """Build the theme selection form."""
+    """Build the theme selection form, preselecting the standard theme if the current one is no longer shipped."""
+    default = current if current in choices else THEME_DEFAULT
     selector = SelectSelector(
         SelectSelectorConfig(options=list(choices), mode=SelectSelectorMode.DROPDOWN, translation_key=CONF_THEME)
     )
-    return probatio.Schema({probatio.Required(CONF_THEME, default=current): selector})
+    return probatio.Schema({probatio.Required(CONF_THEME, default=default): selector})
 
 
 class ThemesConfigFlow(ConfigFlow, domain=DOMAIN):

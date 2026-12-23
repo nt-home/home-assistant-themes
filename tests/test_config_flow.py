@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
+import pytest
 from homeassistant.config_entries import SOURCE_RECONFIGURE, SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -90,3 +91,17 @@ async def test_options_flow_aborts_when_a_packaged_theme_is_invalid(
         result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "invalid_theme_pack"
+
+
+@pytest.mark.parametrize("flow", ["options", "reconfigure"])
+async def test_form_preselects_a_valid_choice_when_the_stored_theme_vanished(
+    hass: HomeAssistant, frontend: FakeFrontend, entry: MockConfigEntry, flow: str
+) -> None:
+    """Regression: the form offered the vanished theme as default and then refused it on submit."""
+    hass.config_entries.async_update_entry(entry, options={CONF_THEME: "Removed Theme"})
+    assert await setup_entry(hass, entry)
+    if flow == "options":
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+    else:
+        result = await entry.start_reconfigure_flow(hass)
+    assert result["data_schema"]({}) == {CONF_THEME: "default"}

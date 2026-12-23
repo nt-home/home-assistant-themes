@@ -82,7 +82,7 @@
   "issues": {
     "themes_not_loaded": {
       "title": "Themes are not loaded",
-      "description": "The theme files were installed but Home Assistant did not load them. Add `frontend:` with `themes: !include_dir_merge_named {folder}` to `configuration.yaml`, then reload themes or restart."
+      "description": "The theme files were installed but Home Assistant did not load them. Add `frontend:` with `themes: !include_dir_merge_named {folder}` to `configuration.yaml`, then reload this integration or restart Home Assistant."
     }
   }
 }

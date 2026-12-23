@@ -117,12 +117,19 @@
     requestAnimationFrame(syncAll);
   };
 
+  // Dropping detached frames here keeps closed add-on pages from piling up until the next theme change.
+  const attach = (frame) => {
+    for (const other of frames) if (!other.isConnected) frames.delete(other);
+    frames.add(frame);
+    apply(frame);
+  };
+
   const track = (frame) => {
     if (known.has(frame)) return;
     known.add(frame);
-    frames.add(frame);
-    frame.addEventListener("load", () => apply(frame));
-    apply(frame);
+    // A re-attached frame loads again, so its load event puts it back on the list.
+    frame.addEventListener("load", () => attach(frame));
+    attach(frame);
   };
 
   const collect = (node) => {

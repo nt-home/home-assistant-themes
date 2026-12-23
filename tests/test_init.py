@@ -5,8 +5,11 @@ from __future__ import annotations
 from pathlib import Path
 from unittest.mock import patch
 
+from homeassistant.auth.const import GROUP_ID_USER
+from homeassistant.components.frontend import DATA_DEFAULT_THEME
+from homeassistant.components.frontend.storage import async_user_store
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.core import HomeAssistant
+from homeassistant.core import CoreState, HomeAssistant
 from homeassistant.helpers import issue_registry as ir
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -99,6 +102,7 @@ async def test_remove_survives_a_storage_error(
     ):
         assert await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
+    assert frontend.reload_calls == 2
 
 
 async def test_invalid_packaged_theme_is_a_permanent_error(
@@ -184,3 +188,35 @@ async def test_setup_survives_a_bridge_registration_failure(
     ):
         assert await setup_entry(hass, entry)
     assert entry.state is ConfigEntryState.LOADED
+
+
+async def test_start_keeps_profile_themes_when_the_server_theme_was_changed_elsewhere(
+    hass: HomeAssistant, frontend: FakeFrontend, entry: MockConfigEntry
+) -> None:
+    """Regression: an automation calling ``frontend.set_theme`` made the next restart reset every profile."""
+    hass.config_entries.async_update_entry(entry, options={CONF_THEME: LIQUID})
+    user = await hass.auth.async_create_user("Plain", group_ids=[GROUP_ID_USER])
+    store = await async_user_store(hass, user.id)
+    await store.async_set_item("theme", {"theme": "Mine"})
+    hass.data[DATA_DEFAULT_THEME] = "Night"
+    hass.set_state(CoreState.not_running)
+    assert await setup_entry(hass, entry)
+    assert store.data["theme"] == {"theme": "Mine"}
+    assert frontend.set_theme_calls == [{"name": LIQUID, "name_dark": "none"}]
+
+
+async def test_failed_profile_sync_is_repeated_by_the_setup_retry(
+    hass: HomeAssistant, frontend: FakeFrontend, entry: MockConfigEntry
+) -> None:
+    """Regression: the server theme was set first, so the retry took the sync for done."""
+    hass.config_entries.async_update_entry(entry, options={CONF_THEME: LIQUID})
+    user = await hass.auth.async_create_user("Plain", group_ids=[GROUP_ID_USER])
+    with patch(
+        "custom_components.home_assistant_themes.infrastructure.frontend.async_user_store",
+        side_effect=OSError("disk full"),
+    ):
+        assert not await setup_entry(hass, entry)
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert (await async_user_store(hass, user.id)).data["theme"] == {"theme": LIQUID}
