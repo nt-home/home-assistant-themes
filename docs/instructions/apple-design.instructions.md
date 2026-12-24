@@ -281,6 +281,8 @@ home-glass:
 
 > Deviation D-D07 (AD-005, AD-042; theme v5.3, 2026-12-24): unavailable periods in history charts use an opaque grey (`#D1D1D6` light, `#3A3A3C` dark) and unknown periods `#6C6C70`, because Home Assistant drew the unavailable label white on a transparent bar and the unknown bar at 2.84:1 on dark cards. The code editor background is opaque, because the editor uses it for its popups as well. In the Contrast theme the track of bars is `secondary-background-color` instead of the 4.5:1 boundary grey: the fill reached only 1.02:1 against that grey, so the bar did not show its value, and the fill now reaches at least 3:1 against the track (Computed). The track is therefore no longer a boundary of the Contrast theme. The component specifications below list what every component takes from the theme.
 
+> Deviation D-D08 (AD-022, AD-042, AD-061; theme v5.4, 2026-12-24): the list pages keep three parts that Home Assistant fixes: separators run the full width instead of starting at the text, focus outlines sit inside the row, and the tint of hovered and selected table rows is 4 percent, so a check mark carries the selection. In dark mode the neutral fills `ha-color-fill-neutral-quiet-hover`, `-normal-resting` and `-normal-active` are `#2C2C2E` and `-normal-hover` is `#313134`, because the stock steps equal the menu and card colour and showed no highlight. `#313134` is the lightest of the tested greys on which secondary text still reaches 4.5:1 (4.52:1, Computed). Table rows use 13 px and normal letter spacing, like their headers; at 12.25 px they were smaller than the header above them.
+
 **Component specifications.** Every value comes from the active theme; no component gets a value of its own. "Script" marks parts that only `theme-fonts.js` reaches (D17 of the technical requirements). "Fixed" marks parts that Home Assistant hard-codes and that neither a variable nor the script changes.
 
 | Component | Inherits from the theme | Font | Fixed by Home Assistant |
@@ -298,8 +300,15 @@ home-glass:
 | Analog clock | Hands `primary-text-color`; second hand `ha-color-border-danger-normal`, which follows `error-color` | Not applicable | Hand widths and shadows |
 | Code editor | `code-editor-background-color` (opaque), `codemirror-*` | Not set by Home Assistant | Search field and completion detail in Roboto; shadows |
 | Map, temperature forecast scale, cover drawing, restart dialog icons | Markers, zones and trails follow `color-*` and `primary-color` | Not checked | Popups, controls and data palettes. Map land and water read `ha-color-map-*`, which the theme does not set yet |
+| Settings tables (dashboards, automations, scenes, scripts, blueprints, devices, entities, helpers, labels, users, tags, Marketplace) | Surface and group rows `ha-data-table-background`; lines `divider-color`; text `primary-text-color`; second line and icons `secondary-text-color` | `ha-font-family-body`; size and spacing by script from `themes-table-font-size` and `themes-table-letter-spacing` | Row height, full-width lines, 4 percent hover and selection tint |
+| Table toolbar and filter pane | Bar `ha-panel-toolbar-background`; button outlines `ha-assist-chip-outline-color`; search field `ha-color-form-background` | Inherited | 10 px radius of the search field |
+| Menus and pickers | Surface `card-background-color`; highlight `ha-color-fill-neutral-normal-resting` in menus and `ha-color-fill-neutral-quiet-hover` in lists | Inherited | None found |
+| Integration cards and rows | Type icons `label-badge-grey`; row icons `ha-color-fill-neutral-loud-resting`; surface `card-background-color` | Inherited | Title size; quality scale icon colours |
+| Settings overview, areas, people, updates, repairs, logs | `ha-card-*`, `primary-text-color`, `secondary-text-color`, `divider-color` | Inherited | Coloured icon circles with white icons; card title spacing |
+| State and action tools | Rows `primary-background-color` and `table-row-alternative-background-color`; links `primary-color` | Inherited | None found |
+| Help icons, Assist chat code | `ha-help-tooltip-color` | `code-font-family` for code | None found |
 
-The rows were read in the source of frontend 20261125.7. Charts, gauges, circular and tile sliders, buttons, dialogs and the clock were also checked in a browser on 20261125.6; the other rows were checked in source only.
+The rows were read in the source of frontend 20261125.7. Charts, gauges, circular and tile sliders, buttons, dialogs and the clock were also checked in a browser on 20261125.6; the other rows were checked in source only. For theme v5.4 the list pages were checked in a browser on frontend 20261125.6, Marketplace with made-up data; help icons and Assist chat code were checked in source only.
 
 > Assumption A-D04: The translucency, blur and saturation values are Project choices tuned to resemble iOS 26 bars, because Apple publishes no blur radius or opacity for its materials (A04), and they are reviewed against device screenshots.
 

@@ -564,3 +564,48 @@ def test_names_home_assistant_reads_but_never_defines_use_the_theme(name: str) -
         assert scope[key].endswith("var(--ha-font-family-body)")
     assert scope["ha-color-on-error-normal"] == "var(--ha-color-on-danger-normal)"
     assert scope["ha-color-border-danger-normal"] == "var(--error-color)"
+
+
+MENU_HIGHLIGHTS = ("ha-color-fill-neutral-quiet-hover", "ha-color-fill-neutral-normal-resting")
+ROW_HIGHLIGHTS = (*MENU_HIGHLIGHTS, "ha-color-fill-neutral-normal-hover")
+STRIPE = "table-row-alternative-background-color"
+LIST_GLYPHS = ("label-badge-grey", "ha-help-tooltip-color", "ha-color-fill-neutral-loud-resting")
+
+
+@pytest.mark.parametrize("name", list(THEMES))
+def test_menu_and_row_highlights_are_visible_in_dark_mode(name: str) -> None:
+    """Regression: the highlight of menu items and list rows had the colour of the menu itself."""
+    theme = THEMES[name]
+    fills = [_resolve(theme, "dark", key) for key in ROW_HIGHLIGHTS]
+    assert _resolve(theme, "dark", CARD) not in fills
+    for fill in fills:
+        assert _ratio(_resolve(theme, "dark", SECONDARY_TEXT), fill) >= TEXT_MINIMUM
+        assert _ratio(_resolve(theme, "dark", "primary-text-color"), fill) >= TEXT_MINIMUM
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("name", list(THEMES))
+def test_links_stay_readable_on_striped_rows(name: str, mode: str) -> None:
+    theme = THEMES[name]
+    assert _resolve(theme, mode, STRIPE) != _resolve(theme, mode, "primary-background-color")
+    for surface in (STRIPE, "primary-background-color"):
+        assert _ratio(_resolve(theme, mode, "primary-color"), _resolve(theme, mode, surface)) >= TEXT_MINIMUM
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("name", list(THEMES))
+def test_list_page_outlines_and_icons_meet_non_text_contrast(name: str, mode: str) -> None:
+    theme = THEMES[name]
+    outline = _resolve(theme, mode, "ha-assist-chip-outline-color")
+    for surface in (CARD, "primary-background-color"):
+        assert _ratio(outline, _resolve(theme, mode, surface)) >= GLYPH_MINIMUM
+    for key in LIST_GLYPHS:
+        assert _ratio(_resolve(theme, mode, key), _resolve(theme, mode, CARD)) >= GLYPH_MINIMUM, key
+
+
+@pytest.mark.parametrize("name", list(THEMES))
+def test_table_rows_match_their_headers(name: str) -> None:
+    scope = _scope(THEMES[name], "light")
+    assert scope["themes-table-font-size"] == "var(--ha-font-size-s)"
+    assert scope["themes-table-letter-spacing"] == "normal"
+    assert scope["code-font-family"] == "var(--ha-font-family-code)"
