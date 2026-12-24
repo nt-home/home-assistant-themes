@@ -106,13 +106,13 @@ class ThemeManager:
             _LOGGER.info("Set the profile theme of %d users to the selected theme", changed)
         await self._frontend.async_select_theme(theme)
 
-    async def async_enable_iframe_theming(self) -> None:
-        """Have the frontend theme same-origin iframes such as add-on panels."""
-        await self._frontend.async_register_iframe_bridge()
+    async def async_enable_scripts(self) -> None:
+        """Have the frontend theme what variables cannot reach: same-origin iframes and fixed fonts."""
+        await self._frontend.async_register_scripts()
 
-    def disable_iframe_theming(self) -> None:
-        """Stop the frontend loading the iframe bridge on its next page load."""
-        self._frontend.unregister_iframe_bridge()
+    def disable_scripts(self) -> None:
+        """Stop the frontend loading the scripts on its next page load."""
+        self._frontend.unregister_scripts()
 
     async def async_uninstall(self) -> None:
         """Delete the written files and reload the frontend, also when a file could not be deleted."""

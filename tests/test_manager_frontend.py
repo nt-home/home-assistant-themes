@@ -147,30 +147,35 @@ async def test_adapter_knows_the_server_theme(hass: HomeAssistant) -> None:
     assert not adapter.is_server_theme("One")
 
 
-async def test_bridge_is_served_once_and_loaded_as_a_versioned_module(
+async def test_scripts_are_served_once_and_loaded_as_versioned_modules(
     hass: HomeAssistant, frontend: FakeFrontend
 ) -> None:
     adapter = FrontendAdapter(hass)
-    await adapter.async_register_iframe_bridge()
-    await adapter.async_register_iframe_bridge()
+    await adapter.async_register_scripts()
+    await adapter.async_register_scripts()
     frontend.http.async_register_static_paths.assert_awaited_once()
-    config = frontend.http.async_register_static_paths.await_args.args[0][0]
-    assert config.url_path == "/home_assistant_themes/iframe-theme.js"
-    assert config.path.endswith("frontend/iframe-theme.js")
+    configs = frontend.http.async_register_static_paths.await_args.args[0]
+    assert [config.url_path for config in configs] == [
+        "/home_assistant_themes/iframe-theme.js",
+        "/home_assistant_themes/theme-fonts.js",
+    ]
     urls = hass.data[real_frontend.DATA_EXTRA_MODULE_URL].urls
-    assert any(url.startswith(config.url_path + "?v=") for url in urls)
+    assert len(urls) == len(configs)
+    for config in configs:
+        assert config.path.endswith(config.url_path.replace("home_assistant_themes", "frontend"))
+        assert any(url.startswith(config.url_path + "?v=") for url in urls)
 
 
-async def test_bridge_is_removed_from_the_frontend_on_disable(hass: HomeAssistant, frontend: FakeFrontend) -> None:
+async def test_scripts_are_removed_from_the_frontend_on_disable(hass: HomeAssistant, frontend: FakeFrontend) -> None:
     manager = create_manager(hass)
     real_frontend.add_extra_js_url(hass, "/other-module.js")
-    await manager.async_enable_iframe_theming()
-    assert len(hass.data[real_frontend.DATA_EXTRA_MODULE_URL].urls) == 2
-    manager.disable_iframe_theming()
+    await manager.async_enable_scripts()
+    assert len(hass.data[real_frontend.DATA_EXTRA_MODULE_URL].urls) == 3
+    manager.disable_scripts()
     assert hass.data[real_frontend.DATA_EXTRA_MODULE_URL].urls == {"/other-module.js"}
 
 
-async def test_bridge_registration_failure_is_translated(hass: HomeAssistant, frontend: FakeFrontend) -> None:
+async def test_script_registration_failure_is_translated(hass: HomeAssistant, frontend: FakeFrontend) -> None:
     frontend.http.async_register_static_paths.side_effect = RuntimeError("duplicate route")
     with pytest.raises(ThemeActivationError):
-        await FrontendAdapter(hass).async_register_iframe_bridge()
+        await FrontendAdapter(hass).async_register_scripts()

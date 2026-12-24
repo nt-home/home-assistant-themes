@@ -1,5 +1,5 @@
 # =============================================================================
-# NTHome Liquid Glass v5.2  (2026-12-23)
+# NTHome Liquid Glass v5.3  (2026-12-24)
 # Home Assistant theme for phones and tablets, modelled on Apple Home and the
 # Apple Human Interface Guidelines (HIG), with matching light and dark modes.
 # Two themes in this file:
@@ -30,6 +30,9 @@
 #     rest and on hover (D-D06), and the dashboard edit bar, older field states, code editor tokens, label badges,
 #     chart colours 13 to 54 and Mushroom cards use the theme palette. The sidebar width overrides are removed:
 #     the frontend fixes the sidebar at 256 px, so wider rows cut off the Settings and Notifications badges.
+#   - v5.3: unavailable and unknown periods are visible in history charts, code editor popups are opaque, the date
+#     picker and vacuum area mapper use the theme font, invalid fields and the clock second hand use the error
+#     colour, and bars in the Contrast theme stand out from their track (D-D07).
 #   - Glass stays on the navigation and overlay layer (header, sidebar, dialogs, sheets, scrims).
 #     Cards are the content layer: solid, with no blur (HIG Materials).
 #   - Text sizes never fall below 11 px (HIG minimum for iOS); body is 17 px.
@@ -81,6 +84,10 @@ NTHome Liquid Glass:
   ha-font-family-body: '-apple-system, BlinkMacSystemFont, "SF Pro", system-ui, "Segoe UI", Roboto, sans-serif'
   ha-font-family-heading: '-apple-system, BlinkMacSystemFont, "SF Pro", system-ui, "Segoe UI", Roboto, sans-serif'
   ha-font-family-code: 'ui-monospace, "SF Mono", Menlo, monospace'
+  # Home Assistant reads these three in the date picker and the vacuum area mapper but defines none of them.
+  ha-font-body: "var(--ha-font-family-body)"
+  ha-font-body-l: "var(--ha-font-weight-normal) var(--ha-font-size-l) / var(--ha-line-height-normal) var(--ha-font-family-body)"
+  ha-font-body-s: "var(--ha-font-weight-normal) var(--ha-font-size-s) / var(--ha-line-height-normal) var(--ha-font-family-body)"
   ha-font-size-scale: "1"
   ha-font-size-xs: "calc(11px * var(--ha-font-size-scale))"
   ha-font-size-s: "calc(13px * var(--ha-font-size-scale))"
@@ -443,6 +450,10 @@ NTHome Liquid Glass:
   ha-color-fill-neutral-loud-active: "var(--ha-color-neutral-40)"
   clear-background-color: "var(--card-background-color)"
   ha-color-border-neutral-normal: "var(--nth-boundary)"
+  ha-color-border-danger-normal: "var(--error-color)"
+  ha-color-on-error-normal: "var(--ha-color-on-danger-normal)"
+  # White labels reach 4.5:1 on this grey, and it reaches 3:1 on cards, in both modes.
+  history-unknown-color: "#6C6C70"
   outline-hover-color: "var(--nth-boundary)"
   ha-label-badge-label-color: "var(--text-primary-color)"
   # Dashboard edit bar: graphite instead of the stock slate blue.
@@ -678,7 +689,8 @@ NTHome Liquid Glass:
       logbook-category-integration-color: "var(--nth-teal)"
       fc-event-color: "var(--primary-color)"
       fc-event-contrast-color: "var(--text-primary-color)"
-      code-editor-background-color: "rgba(120, 120, 128, 0.12)"
+      code-editor-background-color: "#EFEFF0"
+      history-unavailable-color: "#D1D1D6"
       markdown-code-background-color: "rgba(120, 120, 128, 0.12)"
       markdown-link-color: "var(--primary-color)"
       markdown-table-border-color: "rgba(60, 60, 67, 0.29)"
@@ -933,7 +945,8 @@ NTHome Liquid Glass:
       logbook-category-integration-color: "var(--nth-teal)"
       fc-event-color: "var(--primary-color)"
       fc-event-contrast-color: "var(--text-primary-color)"
-      code-editor-background-color: "rgba(118, 118, 128, 0.24)"
+      code-editor-background-color: "#323235"
+      history-unavailable-color: "#3A3A3C"
       markdown-code-background-color: "rgba(118, 118, 128, 0.24)"
       markdown-link-color: "var(--primary-color)"
       markdown-table-border-color: "rgba(84, 84, 88, 0.65)"
@@ -1024,6 +1037,10 @@ NTHome Liquid Glass Contrast:
   ha-font-family-body: '-apple-system, BlinkMacSystemFont, "SF Pro", system-ui, "Segoe UI", Roboto, sans-serif'
   ha-font-family-heading: '-apple-system, BlinkMacSystemFont, "SF Pro", system-ui, "Segoe UI", Roboto, sans-serif'
   ha-font-family-code: 'ui-monospace, "SF Mono", Menlo, monospace'
+  # Home Assistant reads these three in the date picker and the vacuum area mapper but defines none of them.
+  ha-font-body: "var(--ha-font-family-body)"
+  ha-font-body-l: "var(--ha-font-weight-normal) var(--ha-font-size-l) / var(--ha-line-height-normal) var(--ha-font-family-body)"
+  ha-font-body-s: "var(--ha-font-weight-normal) var(--ha-font-size-s) / var(--ha-line-height-normal) var(--ha-font-family-body)"
   ha-font-size-scale: "1"
   ha-font-size-xs: "calc(11px * var(--ha-font-size-scale))"
   ha-font-size-s: "calc(13px * var(--ha-font-size-scale))"
@@ -1384,6 +1401,10 @@ NTHome Liquid Glass Contrast:
   ha-color-fill-neutral-loud-active: "var(--ha-color-neutral-40)"
   clear-background-color: "var(--card-background-color)"
   ha-color-border-neutral-normal: "var(--nth-boundary)"
+  ha-color-border-danger-normal: "var(--error-color)"
+  ha-color-on-error-normal: "var(--ha-color-on-danger-normal)"
+  # White labels reach 4.5:1 on this grey, and it reaches 3:1 on cards, in both modes.
+  history-unknown-color: "#6C6C70"
   outline-hover-color: "var(--nth-boundary)"
   ha-label-badge-label-color: "var(--text-primary-color)"
   # Dashboard edit bar: graphite instead of the stock slate blue.
@@ -1534,8 +1555,8 @@ NTHome Liquid Glass Contrast:
       ha-box-shadow-m: "0 4px 14px rgba(0, 0, 0, 0.12)"
       ha-box-shadow-l: "0 12px 40px rgba(0, 0, 0, 0.18)"
       state-icon-hover-color: "rgba(0, 0, 0, 0.07)"
-      ha-bar-background-color: "var(--nth-gray)"
-      ha-progress-bar-track-color: "var(--nth-gray)"
+      ha-bar-background-color: "var(--secondary-background-color)"
+      ha-progress-bar-track-color: "var(--secondary-background-color)"
       ha-section-background-color: "var(--secondary-background-color)"
 
       # --- Status colours (4.5:1 or better on cards) and semantic token fixes ---
@@ -1604,7 +1625,8 @@ NTHome Liquid Glass Contrast:
       logbook-category-integration-color: "var(--nth-teal)"
       fc-event-color: "var(--primary-color)"
       fc-event-contrast-color: "var(--text-primary-color)"
-      code-editor-background-color: "rgba(120, 120, 128, 0.16)"
+      code-editor-background-color: "#E9E9EB"
+      history-unavailable-color: "#D1D1D6"
       markdown-code-background-color: "rgba(120, 120, 128, 0.16)"
       markdown-link-color: "var(--primary-color)"
       markdown-table-border-color: "var(--nth-gray)"
@@ -1786,8 +1808,8 @@ NTHome Liquid Glass Contrast:
       ha-box-shadow-m: "0 4px 14px rgba(0, 0, 0, 0.50)"
       ha-box-shadow-l: "0 12px 40px rgba(0, 0, 0, 0.60)"
       state-icon-hover-color: "rgba(255, 255, 255, 0.12)"
-      ha-bar-background-color: "var(--nth-gray)"
-      ha-progress-bar-track-color: "var(--nth-gray)"
+      ha-bar-background-color: "var(--secondary-background-color)"
+      ha-progress-bar-track-color: "var(--secondary-background-color)"
       ha-section-background-color: "var(--secondary-background-color)"
 
       # --- Status colours (4.5:1 or better on cards) and semantic token fixes ---
@@ -1849,7 +1871,8 @@ NTHome Liquid Glass Contrast:
       logbook-category-integration-color: "var(--nth-teal)"
       fc-event-color: "var(--primary-color)"
       fc-event-contrast-color: "var(--text-primary-color)"
-      code-editor-background-color: "rgba(118, 118, 128, 0.24)"
+      code-editor-background-color: "#323235"
+      history-unavailable-color: "#3A3A3C"
       markdown-code-background-color: "rgba(118, 118, 128, 0.30)"
       markdown-link-color: "var(--primary-color)"
       markdown-table-border-color: "var(--nth-gray)"
