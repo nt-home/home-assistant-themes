@@ -183,7 +183,7 @@ async def test_setup_survives_a_bridge_registration_failure(
     hass: HomeAssistant, frontend: FakeFrontend, entry: MockConfigEntry
 ) -> None:
     with patch(
-        "custom_components.home_assistant_themes.infrastructure.frontend.FrontendAdapter.async_register_iframe_bridge",
+        "custom_components.home_assistant_themes.infrastructure.frontend.FrontendAdapter.async_register_scripts",
         side_effect=ThemeActivationError("boom"),
     ):
         assert await setup_entry(hass, entry)

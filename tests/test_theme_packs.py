@@ -55,8 +55,6 @@ BOUNDARY_KEYS = (
     "outline-color",
     "entities-divider-color",
     "input-idle-line-color",
-    "ha-bar-background-color",
-    "ha-progress-bar-track-color",
     "scrollbar-thumb-color",
     "timeline-line-color",
     "markdown-table-border-color",
@@ -511,3 +509,58 @@ def test_mushroom_colours_point_to_generated_triplets(name: str) -> None:
 def test_sidebar_rows_keep_the_width_of_the_fixed_sidebar(name: str) -> None:
     """D-D06: the frontend fixes the sidebar at 256 px, so wider rows would cut off the count badges."""
     assert not {"ha-sidebar-expanded-width", "ha-sidebar-expanded-item-width"} & THEMES[name].keys()
+
+
+HISTORY_KEYS = ("history-unknown-color", "history-unavailable-color")
+BAR_PAIRS = (
+    ("primary-color", "ha-bar-background-color"),
+    ("ha-progress-bar-indicator-color", "ha-progress-bar-track-color"),
+)
+# The frontend writes black on a timeline bar above this luminance and white below it.
+TIMELINE_LABEL_THRESHOLD = 0.5
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("name", list(THEMES))
+@pytest.mark.parametrize("key", HISTORY_KEYS)
+def test_timeline_labels_are_readable_when_a_state_is_missing(name: str, mode: str, key: str) -> None:
+    """Regression: the unavailable label was white on a transparent bar, so invisible on a light card."""
+    colour = _resolve(THEMES[name], mode, key)
+    assert HEX_COLOUR.fullmatch(colour), f"{name} {mode} {key} is not opaque: {colour}"
+    label = "#000000" if _luminance(colour) > TIMELINE_LABEL_THRESHOLD else "#FFFFFF"
+    assert _ratio(label, colour) >= TEXT_MINIMUM
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("name", list(THEMES))
+def test_unknown_periods_are_visible_on_cards(name: str, mode: str) -> None:
+    theme = THEMES[name]
+    assert _ratio(_resolve(theme, mode, "history-unknown-color"), _resolve(theme, mode, CARD)) >= GLYPH_MINIMUM
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("name", list(THEMES))
+def test_bar_fill_stands_out_from_its_track(name: str, mode: str) -> None:
+    """Regression: the bars of the Contrast theme reached 1.02:1 between the filled and the empty part."""
+    theme = THEMES[name]
+    card = _resolve(theme, mode, CARD)
+    for fill, track in BAR_PAIRS:
+        ratio = _ratio(_resolve(theme, mode, fill), _flatten(_resolve(theme, mode, track), card))
+        assert ratio >= GLYPH_MINIMUM, f"{name} {mode} {fill} on {track}: {ratio:.2f}"
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("name", list(THEMES))
+def test_code_editor_popups_are_opaque(name: str, mode: str) -> None:
+    """The editor's popups and full screen use the editor background, so an alpha shows the code behind them."""
+    assert HEX_COLOUR.fullmatch(_resolve(THEMES[name], mode, "code-editor-background-color"))
+
+
+@pytest.mark.parametrize("name", list(THEMES))
+def test_names_home_assistant_reads_but_never_defines_use_the_theme(name: str) -> None:
+    scope = _scope(THEMES[name], "light")
+    assert scope["ha-font-body"] == "var(--ha-font-family-body)"
+    for key in ("ha-font-body-l", "ha-font-body-s"):
+        assert scope[key].endswith("var(--ha-font-family-body)")
+    assert scope["ha-color-on-error-normal"] == "var(--ha-color-on-danger-normal)"
+    assert scope["ha-color-border-danger-normal"] == "var(--error-color)"

@@ -4,6 +4,28 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-24
+
+### Added
+
+- Added tests for the theme font script, missing states in history charts, bar contrast and opaque code editor popups
+- Added component specifications, deviation D-D07 and decision record D17 to the documentation
+
+### Changed
+
+- Changed the integration to serve a second local script, `theme-fonts.js`, next to the iframe script
+- Changed the bar track of the `NTHome Liquid Glass Contrast` theme from the boundary grey to the secondary background colour
+- Updated the `README.md` documentation with the theme font script
+- Bumped version to 1.4.1
+
+### Fixed
+
+- Fixed dialog titles, large values, the sidebar and all chart text, which stayed in Roboto instead of the theme font
+- Fixed unavailable periods in history charts, whose label was white on a transparent bar, and unknown periods that were hard to see in dark mode
+- Fixed the filled part of bars in the `NTHome Liquid Glass Contrast` theme, which had almost the same brightness as the empty part
+- Fixed see-through popups and full-screen mode of the code editor
+- Fixed the font of the date picker and the vacuum area mapper, and the colour of invalid fields and the clock second hand
+
 ## [1.4.0] - 2026-12-23
 
 ### Added
@@ -294,7 +316,8 @@ First stable release. A full audit of the integration found no breaking issue an
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
-[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/nt-home/home-assistant-themes/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.2.2...v1.3.0

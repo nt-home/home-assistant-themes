@@ -279,6 +279,28 @@ home-glass:
 
 > Deviation D-D06 (AD-007, AD-008, AD-062; theme v5.2, 2026-12-23): the labels of buttons, tabs and form fields use darker or lighter steps of the same hue than the Apple values, because the `ha-color-on-*` and `ha-color-fill-*` tokens left them between 1.7:1 and 4.2:1 (Computed). They now reach 4.5:1 at rest and on hover. `ha-color-neutral-60`, which Home Assistant uses for placeholders, is set per mode, and form backgrounds are opaque so that a label stays readable over scrolling text. The dashboard edit bar is graphite (`ha-color-neutral-30`) with white text, chart colours 13 to 54 are darker and lighter tones of the palette that reach 3:1 on cards, and the `mush-rgb-*` variables of Mushroom cards point to the theme palette. The sidebar width overrides of 280 px and 272 px are removed, because the frontend fixes the sidebar at 256 px (`home-assistant-main.ts`) and wider rows cut off the Settings and Notifications badges. Known limit: in light mode the action label of a toast reaches 2.4:1, because Home Assistant colours text buttons on white cards and on the near-black toast with the one variable `ha-color-on-primary-normal`, and no colour reaches 4.5:1 on both surfaces.
 
+> Deviation D-D07 (AD-005, AD-042; theme v5.3, 2026-12-24): unavailable periods in history charts use an opaque grey (`#D1D1D6` light, `#3A3A3C` dark) and unknown periods `#6C6C70`, because Home Assistant drew the unavailable label white on a transparent bar and the unknown bar at 2.84:1 on dark cards. The code editor background is opaque, because the editor uses it for its popups as well. In the Contrast theme the track of bars is `secondary-background-color` instead of the 4.5:1 boundary grey: the fill reached only 1.02:1 against that grey, so the bar did not show its value, and the fill now reaches at least 3:1 against the track (Computed). The track is therefore no longer a boundary of the Contrast theme. The component specifications below list what every component takes from the theme.
+
+**Component specifications.** Every value comes from the active theme; no component gets a value of its own. "Script" marks parts that only `theme-fonts.js` reaches (D17 of the technical requirements). "Fixed" marks parts that Home Assistant hard-codes and that neither a variable nor the script changes.
+
+| Component | Inherits from the theme | Font | Fixed by Home Assistant |
+| --- | --- | --- | --- |
+| Line, bar and statistics charts | Series `color-1` to `color-54`; grid and axis lines `divider-color`; labels and legend `primary-text-color`; tooltip `card-background-color` | Script | 12 px text, 1.5 px lines |
+| History timeline | `state-*-color`, `history-unavailable-color`, `history-unknown-color` | Script | Black or white label, chosen by luminance |
+| Energy graphs, sankey, distribution | `energy-*-color`, `history-unknown-color` for untracked use, `card-background-color` for label outlines | Script | None found |
+| Gauge | Severity `success-color`, `warning-color`, `error-color`, `info-color`; needle and value `primary-text-color`; empty track `primary-background-color` | Script | Stroke widths; the empty track reaches about 1.1:1 on a card, and its only variable is the page background |
+| Bars and progress | Fill `primary-color` or status colour; track `ha-bar-background-color`, `ha-progress-bar-track-color` | Inherited | None found |
+| Circular slider (climate, humidifier) | Arc `state-*-color`; track `disabled-color`; value `primary-text-color` | Script | 24 px stroke, track opacity, white handle, 57 px value |
+| Control sliders and switches (lock, light, cover, fan) | `state-*-color`, `disabled-color`; radius `ha-border-radius-md`, `ha-border-radius-lg` or, on tiles, `ha-card-features-border-radius` | Script for the state text | Thickness, opacity, white handle and active icon; the `control-slider-*` and `control-switch-*` keys have no effect on them |
+| Buttons and icon buttons | `ha-color-fill-*`, `ha-color-on-*`; the round plus and minus buttons `secondary-text-color` | `ha-font-weight-action`; script where the font is inherited | 1 px outline |
+| Dialog titles, sidebar, large values | `primary-text-color`, `ha-dialog-header-title-*` | Script | 36 px state text |
+| Date picker, vacuum area mapper | `primary-text-color`, `disabled-text-color` | `ha-font-body`, `ha-font-body-l`, `ha-font-body-s` | Hovered range text on `primary-color` |
+| Analog clock | Hands `primary-text-color`; second hand `ha-color-border-danger-normal`, which follows `error-color` | Not applicable | Hand widths and shadows |
+| Code editor | `code-editor-background-color` (opaque), `codemirror-*` | Not set by Home Assistant | Search field and completion detail in Roboto; shadows |
+| Map, temperature forecast scale, cover drawing, restart dialog icons | Markers, zones and trails follow `color-*` and `primary-color` | Not checked | Popups, controls and data palettes. Map land and water read `ha-color-map-*`, which the theme does not set yet |
+
+The rows were read in the source of frontend 20261125.7. Charts, gauges, circular and tile sliders, buttons, dialogs and the clock were also checked in a browser on 20261125.6; the other rows were checked in source only.
+
 > Assumption A-D04: The translucency, blur and saturation values are Project choices tuned to resemble iOS 26 bars, because Apple publishes no blur radius or opacity for its materials (A04), and they are reviewed against device screenshots.
 
 ### Motion

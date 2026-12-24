@@ -16,12 +16,12 @@ from homeassistant.loader import async_get_integration
 from ..const import (
     ATTR_NAME,
     ATTR_NAME_DARK,
-    BRIDGE_DIR_NAME,
-    BRIDGE_FILE_NAME,
-    BRIDGE_URL,
-    DATA_BRIDGE_PATH,
+    DATA_SCRIPT_PATHS,
     DOMAIN,
     FRONTEND_DOMAIN,
+    SCRIPT_FILE_NAMES,
+    SCRIPTS_DIR_NAME,
+    SCRIPTS_URL,
     SERVICE_RELOAD_THEMES,
     SERVICE_SET_THEME,
     SERVICE_TIMEOUT_SECONDS,
@@ -34,7 +34,7 @@ from ..domain.errors import ThemeActivationError
 
 __all__ = ["FrontendAdapter"]
 
-_BRIDGE_PATH = str(Path(__file__).resolve().parent.parent / BRIDGE_DIR_NAME / BRIDGE_FILE_NAME)
+_SCRIPTS_DIR = Path(__file__).resolve().parent.parent / SCRIPTS_DIR_NAME
 
 
 class FrontendAdapter:
@@ -111,29 +111,32 @@ class FrontendAdapter:
             raise ThemeActivationError("user theme sync failed") from err
         return changed
 
-    async def async_register_iframe_bridge(self) -> None:
-        """Serve the iframe theme bridge and have the frontend load it as a module.
+    async def async_register_scripts(self) -> None:
+        """Serve the frontend scripts and have the frontend load them as modules.
 
-        The script copies the active theme into same-origin iframes (add-on panels, ``panel_iframe``),
-        which the page's own CSS variables never reach. The URL carries the version so a release
-        is not shadowed by a cached copy.
+        One script copies the active theme into same-origin iframes (add-on panels, ``panel_iframe``),
+        the other applies the theme font where Home Assistant names its own; CSS variables reach
+        neither. The URLs carry the version so a release is not shadowed by a cached copy.
 
         Raises:
-            ThemeActivationError: The script could not be registered with the web server.
+            ThemeActivationError: The scripts could not be registered with the web server.
         """
         try:
-            if not self._hass.data.get(DATA_BRIDGE_PATH):
-                await self._hass.http.async_register_static_paths([StaticPathConfig(BRIDGE_URL, _BRIDGE_PATH, True)])
-                self._hass.data[DATA_BRIDGE_PATH] = True
+            if not self._hass.data.get(DATA_SCRIPT_PATHS):
+                await self._hass.http.async_register_static_paths(
+                    [StaticPathConfig(SCRIPTS_URL + name, str(_SCRIPTS_DIR / name), True) for name in SCRIPT_FILE_NAMES]
+                )
+                self._hass.data[DATA_SCRIPT_PATHS] = True
             integration = await async_get_integration(self._hass, DOMAIN)
         except (AttributeError, RuntimeError, HomeAssistantError) as err:
-            raise ThemeActivationError("iframe bridge registration failed") from err
-        add_extra_js_url(self._hass, f"{BRIDGE_URL}?v={integration.version}")
+            raise ThemeActivationError("frontend script registration failed") from err
+        for name in SCRIPT_FILE_NAMES:
+            add_extra_js_url(self._hass, f"{SCRIPTS_URL}{name}?v={integration.version}")
 
-    def unregister_iframe_bridge(self) -> None:
-        """Stop the frontend loading the iframe theme bridge; the served file stays registered."""
+    def unregister_scripts(self) -> None:
+        """Stop the frontend loading the scripts; the served files stay registered."""
         for url in tuple(self._hass.data[DATA_EXTRA_MODULE_URL].urls):
-            if url.startswith(BRIDGE_URL):
+            if url.startswith(SCRIPTS_URL):
                 remove_extra_js_url(self._hass, url)
 
     async def _async_call(self, service: str, data: dict[str, str]) -> None:
