@@ -4,6 +4,29 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-24
+
+### Added
+
+- Added tests for highlights in dark mode, striped rows, toolbar outlines, list icons and the text style of table rows
+- Added component specifications for the list pages and deviation D-D08 to the documentation
+
+### Changed
+
+- Changed the outlines of the filter, group, sort and select buttons on list pages to the control boundary colour
+- Changed the striped rows of the state and action tools to the card colour
+- Changed the neutral loud fill to a slightly lighter grey
+- Updated the `README.md` documentation with the list pages
+- Bumped version to 1.4.2
+
+### Fixed
+
+- Fixed menu items and list rows that showed no highlight in dark mode on hover or keyboard focus
+- Fixed the rows of settings tables, whose text was smaller than their column headers and widely spaced
+- Fixed entity links on striped rows of the state tool that had a contrast below 4.5:1
+- Fixed row icons on integration pages in dark mode, type icons on integration cards and help icons, which were hard to see
+- Fixed the font of code in the Assist chat
+
 ## [1.4.1] - 2026-12-24
 
 ### Added
@@ -316,7 +339,8 @@ First stable release. A full audit of the integration found no breaking issue an
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
-[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.2...HEAD
+[1.4.2]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/nt-home/home-assistant-themes/compare/v1.3.0...v1.3.1

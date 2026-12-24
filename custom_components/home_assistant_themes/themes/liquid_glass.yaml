@@ -1,5 +1,5 @@
 # =============================================================================
-# NTHome Liquid Glass v5.3  (2026-12-24)
+# NTHome Liquid Glass v5.4  (2026-12-24)
 # Home Assistant theme for phones and tablets, modelled on Apple Home and the
 # Apple Human Interface Guidelines (HIG), with matching light and dark modes.
 # Two themes in this file:
@@ -33,6 +33,8 @@
 #   - v5.3: unavailable and unknown periods are visible in history charts, code editor popups are opaque, the date
 #     picker and vacuum area mapper use the theme font, invalid fields and the clock second hand use the error
 #     colour, and bars in the Contrast theme stand out from their track (D-D07).
+#   - v5.4: list pages. Menu items and list rows show their highlight in dark mode, table rows match the size and
+#     spacing of their headers, toolbar buttons have a visible outline, and striped rows keep links readable (D-D08).
 #   - Glass stays on the navigation and overlay layer (header, sidebar, dialogs, sheets, scrims).
 #     Cards are the content layer: solid, with no blur (HIG Materials).
 #   - Text sizes never fall below 11 px (HIG minimum for iOS); body is 17 px.
@@ -88,6 +90,7 @@ NTHome Liquid Glass:
   ha-font-body: "var(--ha-font-family-body)"
   ha-font-body-l: "var(--ha-font-weight-normal) var(--ha-font-size-l) / var(--ha-line-height-normal) var(--ha-font-family-body)"
   ha-font-body-s: "var(--ha-font-weight-normal) var(--ha-font-size-s) / var(--ha-line-height-normal) var(--ha-font-family-body)"
+  code-font-family: "var(--ha-font-family-code)"
   ha-font-size-scale: "1"
   ha-font-size-xs: "calc(11px * var(--ha-font-size-scale))"
   ha-font-size-s: "calc(13px * var(--ha-font-size-scale))"
@@ -106,6 +109,10 @@ NTHome Liquid Glass:
   ha-font-weight-action: "600"
   ha-line-height-condensed: "1.2"
   ha-line-height-normal: "1.3"
+  # Rows of every settings table, applied by theme-fonts.js: Home Assistant fixes them below the size of their own
+  # column headers and widens the letters for Roboto (AD-022, D-D08).
+  themes-table-font-size: "var(--ha-font-size-s)"
+  themes-table-letter-spacing: "normal"
   # D-D05: tile name in emphasised Subheadline (15 px Semibold), state in Footnote (13 px Regular); 17 px cut
   # names to about 8 characters in a 150 px tile.
   ha-tile-info-primary-font-size: "var(--ha-font-size-m)"
@@ -444,8 +451,9 @@ NTHome Liquid Glass:
   ha-color-on-surface-default: "var(--primary-text-color)"
   ha-color-surface-default: "var(--card-background-color)"
   ha-color-surface-low: "var(--primary-background-color)"
-  # A loud neutral button keeps its white label, which toasts share, so its fill is dark in both modes.
-  ha-color-fill-neutral-loud-resting: "var(--ha-color-neutral-40)"
+  # A loud neutral button keeps its white label, which toasts share, so its fill is dark in both modes. This grey
+  # also draws the row icons of integration pages, which need 3:1 on dark cards.
+  ha-color-fill-neutral-loud-resting: "#6C6C70"
   ha-color-fill-neutral-loud-hover: "var(--ha-color-neutral-30)"
   ha-color-fill-neutral-loud-active: "var(--ha-color-neutral-40)"
   clear-background-color: "var(--card-background-color)"
@@ -455,6 +463,12 @@ NTHome Liquid Glass:
   # White labels reach 4.5:1 on this grey, and it reaches 3:1 on cards, in both modes.
   history-unknown-color: "#6C6C70"
   outline-hover-color: "var(--nth-boundary)"
+  # List pages: outlines of the filter, group and sort buttons, striped rows of the state and action tools, and the
+  # type icons of integration cards and help icons.
+  ha-assist-chip-outline-color: "var(--nth-boundary)"
+  table-row-alternative-background-color: "var(--card-background-color)"
+  label-badge-grey: "var(--secondary-text-color)"
+  ha-help-tooltip-color: "var(--secondary-text-color)"
   ha-label-badge-label-color: "var(--text-primary-color)"
   # Dashboard edit bar: graphite instead of the stock slate blue.
   app-header-edit-background-color: "var(--ha-color-neutral-30)"
@@ -820,6 +834,11 @@ NTHome Liquid Glass:
 
       # --- Buttons, tabs and fields: every label reaches 4.5:1 at rest and on hover (AD-008, AD-062, D-D02, D-D06) ---
       ha-color-neutral-60: "#AEAEB2"
+      # Highlights of menu items and list rows: the stock steps equal the menu and card colour (D-D08).
+      ha-color-fill-neutral-quiet-hover: "var(--ha-color-neutral-20)"
+      ha-color-fill-neutral-normal-resting: "var(--ha-color-neutral-20)"
+      ha-color-fill-neutral-normal-hover: "#313134"
+      ha-color-fill-neutral-normal-active: "var(--ha-color-neutral-20)"
       ha-color-on-neutral-quiet: "var(--ha-color-neutral-70)"
       ha-color-on-neutral-normal: "var(--ha-color-neutral-60)"
       ha-color-on-danger-quiet: "var(--ha-color-red-70)"
@@ -1041,6 +1060,7 @@ NTHome Liquid Glass Contrast:
   ha-font-body: "var(--ha-font-family-body)"
   ha-font-body-l: "var(--ha-font-weight-normal) var(--ha-font-size-l) / var(--ha-line-height-normal) var(--ha-font-family-body)"
   ha-font-body-s: "var(--ha-font-weight-normal) var(--ha-font-size-s) / var(--ha-line-height-normal) var(--ha-font-family-body)"
+  code-font-family: "var(--ha-font-family-code)"
   ha-font-size-scale: "1"
   ha-font-size-xs: "calc(11px * var(--ha-font-size-scale))"
   ha-font-size-s: "calc(13px * var(--ha-font-size-scale))"
@@ -1059,6 +1079,10 @@ NTHome Liquid Glass Contrast:
   ha-font-weight-action: "600"
   ha-line-height-condensed: "1.2"
   ha-line-height-normal: "1.3"
+  # Rows of every settings table, applied by theme-fonts.js: Home Assistant fixes them below the size of their own
+  # column headers and widens the letters for Roboto (AD-022, D-D08).
+  themes-table-font-size: "var(--ha-font-size-s)"
+  themes-table-letter-spacing: "normal"
   # D-D05: tile name in emphasised Subheadline (15 px Semibold), state in Footnote (13 px Regular); 17 px cut
   # names to about 8 characters in a 150 px tile.
   ha-tile-info-primary-font-size: "var(--ha-font-size-m)"
@@ -1395,8 +1419,9 @@ NTHome Liquid Glass Contrast:
   ha-color-on-surface-default: "var(--primary-text-color)"
   ha-color-surface-default: "var(--card-background-color)"
   ha-color-surface-low: "var(--primary-background-color)"
-  # A loud neutral button keeps its white label, which toasts share, so its fill is dark in both modes.
-  ha-color-fill-neutral-loud-resting: "var(--ha-color-neutral-40)"
+  # A loud neutral button keeps its white label, which toasts share, so its fill is dark in both modes. This grey
+  # also draws the row icons of integration pages, which need 3:1 on dark cards.
+  ha-color-fill-neutral-loud-resting: "#6C6C70"
   ha-color-fill-neutral-loud-hover: "var(--ha-color-neutral-30)"
   ha-color-fill-neutral-loud-active: "var(--ha-color-neutral-40)"
   clear-background-color: "var(--card-background-color)"
@@ -1406,6 +1431,12 @@ NTHome Liquid Glass Contrast:
   # White labels reach 4.5:1 on this grey, and it reaches 3:1 on cards, in both modes.
   history-unknown-color: "#6C6C70"
   outline-hover-color: "var(--nth-boundary)"
+  # List pages: outlines of the filter, group and sort buttons, striped rows of the state and action tools, and the
+  # type icons of integration cards and help icons.
+  ha-assist-chip-outline-color: "var(--nth-boundary)"
+  table-row-alternative-background-color: "var(--card-background-color)"
+  label-badge-grey: "var(--secondary-text-color)"
+  ha-help-tooltip-color: "var(--secondary-text-color)"
   ha-label-badge-label-color: "var(--text-primary-color)"
   # Dashboard edit bar: graphite instead of the stock slate blue.
   app-header-edit-background-color: "var(--ha-color-neutral-30)"
@@ -1755,6 +1786,11 @@ NTHome Liquid Glass Contrast:
 
       # --- Buttons, tabs and fields: every label reaches 4.5:1 at rest and on hover (AD-008, AD-062, D-D02, D-D06) ---
       ha-color-neutral-60: "#AEAEB2"
+      # Highlights of menu items and list rows: the stock steps equal the menu and card colour (D-D08).
+      ha-color-fill-neutral-quiet-hover: "var(--ha-color-neutral-20)"
+      ha-color-fill-neutral-normal-resting: "var(--ha-color-neutral-20)"
+      ha-color-fill-neutral-normal-hover: "#313134"
+      ha-color-fill-neutral-normal-active: "var(--ha-color-neutral-20)"
       ha-color-on-neutral-quiet: "var(--ha-color-neutral-70)"
       ha-color-on-neutral-normal: "var(--ha-color-neutral-60)"
       ha-color-on-danger-quiet: "var(--ha-color-red-70)"

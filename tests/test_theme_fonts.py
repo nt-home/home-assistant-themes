@@ -19,7 +19,7 @@ SCRIPT = (
 NODE = shutil.which("node")
 
 HARNESS = """
-const [script, family, method] = process.argv.slice(1);
+const [script, family, method, styles] = process.argv.slice(1);
 const style = { getPropertyValue: (name) => (name === "--ha-font-family-body" ? family : "") };
 const added = [];
 class CanvasRenderingContext2D {
@@ -27,6 +27,8 @@ class CanvasRenderingContext2D {
   get font() { return this.#font; }
   set font(value) { this.#font = value; }
 }
+class CSSStyleSheet { replaceSync(text) { this.text = text; } }
+class Table { static elementStyles = styles === "list" ? ["stock"] : undefined; }
 class Chart {}
 Chart.prototype[method] = function (received) {
   return {
@@ -35,8 +37,9 @@ Chart.prototype[method] = function (received) {
 };
 Object.assign(globalThis, {
   CanvasRenderingContext2D,
+  CSSStyleSheet,
   getComputedStyle: () => style,
-  customElements: { whenDefined: async () => Chart },
+  customElements: { whenDefined: async (name) => (name === "ha-data-table" ? Table : Chart) },
   document: { documentElement: {}, createElement: () => ({}), head: { appendChild: (node) => added.push(node) } },
 });
 (0, eval)(require("node:fs").readFileSync(script, "utf8"));
@@ -47,15 +50,20 @@ setTimeout(() => console.log(JSON.stringify({
   label: draw("12px sans-serif"),
   foreign: [draw("14px Arial"), draw("bold 20px sans-serif")],
   chart: new Chart()[method](style),
+  table: Table.elementStyles?.map((sheet) => sheet.text ?? sheet) ?? null,
 })));
 """
 
 
-def run(family: str, method: str = "_createTheme") -> dict[str, object]:
+def run(family: str, method: str = "_createTheme", styles: str = "list") -> dict[str, object]:
     """Run the script with a theme font and return what the page, the canvas and the chart use."""
     assert NODE is not None
     result = subprocess.run(  # noqa: S603 - fixed local script, no shell and no user input
-        [NODE, "-e", HARNESS, str(SCRIPT), family, method], capture_output=True, check=True, text=True, timeout=30
+        [NODE, "-e", HARNESS, str(SCRIPT), family, method, styles],
+        capture_output=True,
+        check=True,
+        text=True,
+        timeout=30,
     )
     parsed: dict[str, object] = json.loads(result.stdout)
     return parsed
@@ -64,7 +72,9 @@ def run(family: str, method: str = "_createTheme") -> dict[str, object]:
 @pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
 def test_page_and_charts_use_the_theme_font() -> None:
     """Regression: dialog titles, large values and chart text stayed in Roboto under every theme."""
-    assert run('system-ui, "Segoe UI"') == {
+    result = run('system-ui, "Segoe UI"')
+    result.pop("table")
+    assert result == {
         "css": ["body { font-family: var(--ha-font-family-body, Roboto, Noto, sans-serif); }"],
         "measured": '12px system-ui, "Segoe UI"',
         "label": '12px system-ui, "Segoe UI"',
@@ -90,3 +100,23 @@ def test_a_renamed_chart_method_leaves_the_chart_untouched() -> None:
     chart = run("system-ui", method="_renamed")["chart"]
     assert isinstance(chart, dict)
     assert chart["textStyle"] == {"color": "red", "fontFamily": "Roboto, Noto, sans-serif"}
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_table_rows_take_size_and_spacing_from_the_theme() -> None:
+    """Regression: the rows of settings tables were smaller than their headers and widely spaced under every theme."""
+    table = run("system-ui")["table"]
+    assert isinstance(table, list)
+    stock, added = table
+    assert stock == "stock"
+    assert "font-size: var(--themes-table-font-size, 0.875rem);" in added
+    assert "letter-spacing: var(--themes-table-letter-spacing, 0.0178571429em);" in added
+    assert "letter-spacing: var(--themes-table-letter-spacing, 0.0071428571em);" in added
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_a_table_without_a_style_list_stays_untouched() -> None:
+    """A Home Assistant update that stores styles differently must not break its tables."""
+    result = run("system-ui", styles="none")
+    assert result["table"] is None
+    assert result["measured"] == "12px system-ui"

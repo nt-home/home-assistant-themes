@@ -4,8 +4,9 @@
  * A theme sets its font in --ha-font-family-body, but Home Assistant names Roboto directly in two
  * places a CSS variable cannot reach: the body rule of the page, which dialog titles, large values
  * and headings inherit, and the canvas text of its charts. This module points both at the variable.
- * With the standard theme the variable is Roboto as well, so nothing changes. It reads nothing from
- * the network and touches no layout, colour or behaviour.
+ * It also lets a theme set the text size and letter spacing of table rows, which are fixed as well.
+ * With the standard theme every value is the stock one, so nothing changes. It reads nothing from
+ * the network and touches no colour or behaviour.
  */
 (() => {
   const FONT_VARIABLE = "--ha-font-family-body";
@@ -19,6 +20,19 @@
   sheet.id = "nth-theme-fonts";
   sheet.textContent = `body { font-family: var(${FONT_VARIABLE}, ${STOCK_FONT}); }`;
   document.head.appendChild(sheet);
+
+  // The settings tables fix the size and spacing of their text for Roboto. The stock values are the fallbacks.
+  customElements.whenDefined("ha-data-table").then((table) => {
+    if (!Array.isArray(table.elementStyles) || !("replaceSync" in CSSStyleSheet.prototype)) return;
+    const rows = new CSSStyleSheet();
+    rows.replaceSync(`
+      .mdc-data-table__content, .mdc-data-table__cell {
+        font-size: var(--themes-table-font-size, 0.875rem);
+        letter-spacing: var(--themes-table-letter-spacing, 0.0178571429em);
+      }
+      .mdc-data-table__header-cell { letter-spacing: var(--themes-table-letter-spacing, 0.0071428571em); }`);
+    table.elementStyles.push(rows);
+  });
 
   // Charts reserve room for a label by measuring it in the stock font, so the measured and the drawn
   // font must change together or long labels are cut off.
