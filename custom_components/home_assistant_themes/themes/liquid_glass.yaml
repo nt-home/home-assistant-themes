@@ -1,5 +1,5 @@
 # =============================================================================
-# NTHome Liquid Glass v5.4  (2026-12-24)
+# NTHome Liquid Glass v5.5  (2026-12-25)
 # Home Assistant theme for phones and tablets, modelled on Apple Home and the
 # Apple Human Interface Guidelines (HIG), with matching light and dark modes.
 # Two themes in this file:
@@ -35,6 +35,8 @@
 #     colour, and bars in the Contrast theme stand out from their track (D-D07).
 #   - v5.4: list pages. Menu items and list rows show their highlight in dark mode, table rows match the size and
 #     spacing of their headers, toolbar buttons have a visible outline, and striped rows keep links readable (D-D08).
+#   - v5.5: table rows use the body text size like every other list, and the filter, group and sort buttons
+#     use the Footnote size instead of a fixed 12.25 px (D-D09).
 #   - Glass stays on the navigation and overlay layer (header, sidebar, dialogs, sheets, scrims).
 #     Cards are the content layer: solid, with no blur (HIG Materials).
 #   - Text sizes never fall below 11 px (HIG minimum for iOS); body is 17 px.
@@ -109,10 +111,12 @@ NTHome Liquid Glass:
   ha-font-weight-action: "600"
   ha-line-height-condensed: "1.2"
   ha-line-height-normal: "1.3"
-  # Rows of every settings table, applied by theme-fonts.js: Home Assistant fixes them below the size of their own
-  # column headers and widens the letters for Roboto (AD-022, D-D08).
-  themes-table-font-size: "var(--ha-font-size-s)"
+  # Rows of every settings table, applied by theme-fonts.js: Home Assistant fixes them at 12.25 px and widens the
+  # letters for Roboto. They use the body size, like the lists on other pages (AD-022, AD-023, D-D09).
+  themes-table-font-size: "var(--ha-font-size-m)"
   themes-table-letter-spacing: "normal"
+  # Chips, such as the filter, group and sort buttons above a table: Home Assistant fixes them at 12.25 px (D-D09).
+  ha-chip-label-size: "var(--ha-font-size-s)"
   # D-D05: tile name in emphasised Subheadline (15 px Semibold), state in Footnote (13 px Regular); 17 px cut
   # names to about 8 characters in a 150 px tile.
   ha-tile-info-primary-font-size: "var(--ha-font-size-m)"
@@ -1079,10 +1083,12 @@ NTHome Liquid Glass Contrast:
   ha-font-weight-action: "600"
   ha-line-height-condensed: "1.2"
   ha-line-height-normal: "1.3"
-  # Rows of every settings table, applied by theme-fonts.js: Home Assistant fixes them below the size of their own
-  # column headers and widens the letters for Roboto (AD-022, D-D08).
-  themes-table-font-size: "var(--ha-font-size-s)"
+  # Rows of every settings table, applied by theme-fonts.js: Home Assistant fixes them at 12.25 px and widens the
+  # letters for Roboto. They use the body size, like the lists on other pages (AD-022, AD-023, D-D09).
+  themes-table-font-size: "var(--ha-font-size-m)"
   themes-table-letter-spacing: "normal"
+  # Chips, such as the filter, group and sort buttons above a table: Home Assistant fixes them at 12.25 px (D-D09).
+  ha-chip-label-size: "var(--ha-font-size-s)"
   # D-D05: tile name in emphasised Subheadline (15 px Semibold), state in Footnote (13 px Regular); 17 px cut
   # names to about 8 characters in a 150 px tile.
   ha-tile-info-primary-font-size: "var(--ha-font-size-m)"

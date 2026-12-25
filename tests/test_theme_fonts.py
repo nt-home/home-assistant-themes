@@ -45,7 +45,7 @@ Object.assign(globalThis, {
 (0, eval)(require("node:fs").readFileSync(script, "utf8"));
 const draw = (font) => Object.assign(new CanvasRenderingContext2D(), { font }).font;
 setTimeout(() => console.log(JSON.stringify({
-  css: added.map((node) => node.textContent),
+  css: added.map((node) => node.textContent.replace(/\\s+/g, " ")),
   measured: draw("12px Roboto, Noto, sans-serif"),
   label: draw("12px sans-serif"),
   foreign: [draw("14px Arial"), draw("bold 20px sans-serif")],
@@ -75,7 +75,10 @@ def test_page_and_charts_use_the_theme_font() -> None:
     result = run('system-ui, "Segoe UI"')
     result.pop("table")
     assert result == {
-        "css": ["body { font-family: var(--ha-font-family-body, Roboto, Noto, sans-serif); }"],
+        "css": [
+            "body { font-family: var(--ha-font-family-body, Roboto, Noto, sans-serif);"
+            " font-size: var(--ha-font-size-m, 1rem); }"
+        ],
         "measured": '12px system-ui, "Segoe UI"',
         "label": '12px system-ui, "Segoe UI"',
         "foreign": ["14px Arial", "bold 20px sans-serif"],
@@ -104,12 +107,12 @@ def test_a_renamed_chart_method_leaves_the_chart_untouched() -> None:
 
 @pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
 def test_table_rows_take_size_and_spacing_from_the_theme() -> None:
-    """Regression: the rows of settings tables were smaller than their headers and widely spaced under every theme."""
+    """Regression: rows ignored the text size of the theme. The fallback equals the stock 0.875rem at the stock 14px."""
     table = run("system-ui")["table"]
     assert isinstance(table, list)
     stock, added = table
     assert stock == "stock"
-    assert "font-size: var(--themes-table-font-size, 0.875rem);" in added
+    assert "font-size: var(--themes-table-font-size, calc(var(--ha-font-size-m, 1rem) * 0.875));" in added
     assert "letter-spacing: var(--themes-table-letter-spacing, 0.0178571429em);" in added
     assert "letter-spacing: var(--themes-table-letter-spacing, 0.0071428571em);" in added
 

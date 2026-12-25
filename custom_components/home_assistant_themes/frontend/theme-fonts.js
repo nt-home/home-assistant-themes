@@ -4,12 +4,14 @@
  * A theme sets its font in --ha-font-family-body, but Home Assistant names Roboto directly in two
  * places a CSS variable cannot reach: the body rule of the page, which dialog titles, large values
  * and headings inherit, and the canvas text of its charts. This module points both at the variable.
- * It also lets a theme set the text size and letter spacing of table rows, which are fixed as well.
+ * Home Assistant also fixes the base text size of the page and the text size of table rows, so the
+ * module makes both follow --ha-font-size-m, the body text size of the active theme.
  * With the standard theme every value is the stock one, so nothing changes. It reads nothing from
  * the network and touches no colour or behaviour.
  */
 (() => {
   const FONT_VARIABLE = "--ha-font-family-body";
+  const SIZE_VARIABLE = "--ha-font-size-m";
   const STOCK_FONT = "Roboto, Noto, sans-serif";
   // The chart library draws text without a font of its own, such as timeline labels, in this one.
   const CHART_DEFAULT_FONT = "12px sans-serif";
@@ -18,16 +20,21 @@
 
   const sheet = document.createElement("style");
   sheet.id = "nth-theme-fonts";
-  sheet.textContent = `body { font-family: var(${FONT_VARIABLE}, ${STOCK_FONT}); }`;
+  // Text without a size of its own inherits the root size, which stays 14px under every theme.
+  sheet.textContent = `body {
+    font-family: var(${FONT_VARIABLE}, ${STOCK_FONT});
+    font-size: var(${SIZE_VARIABLE}, 1rem);
+  }`;
   document.head.appendChild(sheet);
 
-  // The settings tables fix the size and spacing of their text for Roboto. The stock values are the fallbacks.
+  // The settings tables fix the size and spacing of their text for Roboto. Without a table size of its own a theme
+  // gets its body size at the stock ratio, which is exactly the stock 0.875rem under the standard theme.
   customElements.whenDefined("ha-data-table").then((table) => {
     if (!Array.isArray(table.elementStyles) || !("replaceSync" in CSSStyleSheet.prototype)) return;
     const rows = new CSSStyleSheet();
     rows.replaceSync(`
       .mdc-data-table__content, .mdc-data-table__cell {
-        font-size: var(--themes-table-font-size, 0.875rem);
+        font-size: var(--themes-table-font-size, calc(var(${SIZE_VARIABLE}, 1rem) * 0.875));
         letter-spacing: var(--themes-table-letter-spacing, 0.0178571429em);
       }
       .mdc-data-table__header-cell { letter-spacing: var(--themes-table-letter-spacing, 0.0071428571em); }`);

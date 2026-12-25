@@ -22,6 +22,25 @@ All notable changes to this project will be documented in this file. The format 
 - Updated the `README.md` and `SECURITY.md` documentation with the Security dashboard
 - Bumped version to 1.5.0
 
+## [1.4.3] - 2026-12-25
+
+### Added
+
+- Added tests for the text size of table rows, toolbar buttons and the page
+- Added deviation D-D09 to the documentation
+
+### Changed
+
+- Changed the filter, group and sort buttons above tables from a fixed 12.25 px to the Footnote size of the theme, 13 px
+- Updated the `README.md` documentation with the text size of tables
+- Bumped version to 1.4.3
+
+### Fixed
+
+- Fixed the rows of every settings table, such as devices, entities, automations and Marketplace, which used a smaller text size than the lists on other pages; they now use the body text size of the theme, 15 px
+- Fixed table rows that kept a fixed text size under themes from other sources; they now follow the body text size of the active theme
+- Fixed page text without a size of its own, such as the storage description, which stayed at 14 px under every theme
+
 ## [1.4.2] - 2026-12-24
 
 ### Added
@@ -358,7 +377,8 @@ First stable release. A full audit of the integration found no breaking issue an
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
 [Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.5.0...HEAD
-[1.5.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.2...v1.5.0
+[1.5.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.3...v1.5.0
+[1.4.3]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.2...v1.4.3
 [1.4.2]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.3.1...v1.4.0
