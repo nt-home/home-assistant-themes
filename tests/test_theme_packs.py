@@ -604,8 +604,10 @@ def test_list_page_outlines_and_icons_meet_non_text_contrast(name: str, mode: st
 
 
 @pytest.mark.parametrize("name", list(THEMES))
-def test_table_rows_match_their_headers(name: str) -> None:
+def test_table_rows_use_the_body_text_size(name: str) -> None:
+    """Regression: table rows were set to the Footnote size, so they looked smaller than the lists on other pages."""
     scope = _scope(THEMES[name], "light")
-    assert scope["themes-table-font-size"] == "var(--ha-font-size-s)"
+    assert scope["themes-table-font-size"] == "var(--ha-font-size-m)"
+    assert scope["ha-chip-label-size"] == "var(--ha-font-size-s)"
     assert scope["themes-table-letter-spacing"] == "normal"
     assert scope["code-font-family"] == "var(--ha-font-family-code)"
