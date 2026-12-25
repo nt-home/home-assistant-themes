@@ -57,3 +57,15 @@ class FrontendPort(Protocol):
     def unregister_scripts(self) -> None:
         """Stop the frontend loading the scripts."""
         ...
+
+
+class DashboardPort(Protocol):
+    """Optional dashboard that the integration adds to Home Assistant."""
+
+    def show(self, labels: tuple[str, ...]) -> None:
+        """Add the dashboard to the sidebar, with the entities that carry one of the labels."""
+        ...
+
+    def hide(self) -> None:
+        """Remove the dashboard."""
+        ...

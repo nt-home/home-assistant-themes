@@ -5,7 +5,8 @@
   "config_flow": true,
   "dependencies": [
     "frontend",
-    "http"
+    "http",
+    "lovelace"
   ],
   "documentation": "https://github.com/nt-home/home-assistant-themes",
   "integration_type": "service",
@@ -16,5 +17,5 @@
   ],
   "requirements": [],
   "single_config_entry": true,
-  "version": "1.4.3"
+  "version": "1.5.0"
 }

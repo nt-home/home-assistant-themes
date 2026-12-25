@@ -761,7 +761,7 @@ The project processes no personal data and holds no runtime secrets, so the secu
 | SEC-012 | Must     | Dependencies are pinned by version and hash, reviewed before addition and updated through reviewed automated pull requests.                    | Supply chain failures are Top 10 2025 A03 (TR-DEP-01).                 | uv lock, Dependabot     |
 | SEC-013 | Must     | Release artefacts are built in CI from a protected tag and attested, and the checksum is published.                                            | Provenance lets users verify the build (TR-REL-01, TR-REL-02).         | Release workflow        |
 | SEC-014 | Must     | Security tests include fuzzing of the value grammar and a broken-theme fixture for each rule.                                                  | Negative tests prove rules fail (TR-TST-04).                           | pytest, hypothesis      |
-| SEC-015 | Should   | No third-party code runs in the user's Home Assistant, so card-mod and similar are not part of the deliverable. The theme file itself never depends on `extra_module_url`; the integration's own scripts (D13, D17) are separate.            | Pure YAML has no code execution surface (TR-ARC-01).                   | Validator               |
+| SEC-015 | Should   | No third-party code runs in the user's Home Assistant, so card-mod and similar are not part of the deliverable. The theme file itself never depends on `extra_module_url`; the integration's own scripts (D13, D17, D18) are separate.       | Pure YAML has no code execution surface (TR-ARC-01).                   | Validator               |
 
 The sample for SEC-002 shows the safe and unsafe YAML loaders.
 

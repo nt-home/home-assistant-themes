@@ -116,7 +116,9 @@ class FrontendAdapter:
 
         One script copies the active theme into same-origin iframes (add-on panels, ``panel_iframe``),
         the other applies the theme font where Home Assistant names its own; CSS variables reach
-        neither. The URLs carry the version so a release is not shadowed by a cached copy.
+        neither. The third draws the Security dashboard and does nothing while that is switched off; it
+        is always loaded, because an open page never loads a script that is added later. The URLs carry
+        the version so a release is not shadowed by a cached copy.
 
         Raises:
             ThemeActivationError: The scripts could not be registered with the web server.

@@ -32,13 +32,27 @@
   "options": {
     "step": {
       "init": {
-        "title": "Choose a theme",
-        "description": "Pick the theme to use for the whole Home Assistant interface.",
+        "title": "Theme and dashboards",
+        "description": "Pick the theme to use for the whole Home Assistant interface and switch optional dashboards on or off.",
         "data": {
           "theme": "Theme"
         },
         "data_description": {
           "theme": "The theme shown to every user. Saving a different theme also sets it as the theme in each user's profile."
+        },
+        "sections": {
+          "dashboards": {
+            "name": "Dashboards",
+            "description": "Optional dashboards that this integration adds to the sidebar. Each user can hide or move them in the sidebar settings of their profile, under Appearance.",
+            "data": {
+              "security_dashboard": "Security dashboard",
+              "security_labels": "Security labels"
+            },
+            "data_description": {
+              "security_dashboard": "Adds one page with your cameras, their latest alert images, locks, alarms, sensors and recent activity. It is off by default.",
+              "security_labels": "Security devices are found automatically. Everything with one of these labels, or on a device or in an area with one of them, is shown as well."
+            }
+          }
         }
       }
     },
@@ -65,6 +79,14 @@
     "theme": {
       "options": {
         "default": "Home Assistant default"
+      }
+    },
+    "security_dashboard": {
+      "options": {
+        "cameras": "Security cameras",
+        "latest_alerts": "Latest camera alerts",
+        "no_alerts": "No alert images yet.",
+        "other_sensors": "Motion and other security sensors"
       }
     }
   },

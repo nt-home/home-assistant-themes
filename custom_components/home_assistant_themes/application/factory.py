@@ -1,4 +1,4 @@
-"""Build the concrete adapters and the manager (the only place that does so)."""
+"""Build the concrete adapters, the manager and the dashboard (the only place that does so)."""
 
 from __future__ import annotations
 
@@ -7,12 +7,14 @@ from pathlib import Path
 from homeassistant.core import HomeAssistant
 
 from ..const import DOMAIN, PACKAGED_THEMES_DIR_NAME, THEMES_DIR_NAME
+from ..domain.ports import DashboardPort
 from ..infrastructure.catalog import PackagedThemeCatalog
+from ..infrastructure.dashboard import SecurityDashboardAdapter
 from ..infrastructure.frontend import FrontendAdapter
 from ..infrastructure.store import DirectoryThemeStore
 from .manager import ThemeManager
 
-__all__ = ["create_manager"]
+__all__ = ["create_manager", "create_security_dashboard"]
 
 
 def create_manager(hass: HomeAssistant) -> ThemeManager:
@@ -32,3 +34,15 @@ def create_manager(hass: HomeAssistant) -> ThemeManager:
         FrontendAdapter(hass),
         hass.async_add_executor_job,
     )
+
+
+def create_security_dashboard(hass: HomeAssistant) -> DashboardPort:
+    """Create the optional Security dashboard, which stays hidden until it is shown.
+
+    Args:
+        hass: The Home Assistant instance.
+
+    Returns:
+        The dashboard.
+    """
+    return SecurityDashboardAdapter(hass)

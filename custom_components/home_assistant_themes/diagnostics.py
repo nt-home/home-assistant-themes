@@ -8,8 +8,9 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
 from . import ThemesConfigEntry
+from .const import CONF_SECURITY_LABELS
 
-TO_REDACT = {"title", "unique_id", "entry_id"}
+TO_REDACT = {"title", "unique_id", "entry_id", CONF_SECURITY_LABELS}
 
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ThemesConfigEntry) -> dict[str, Any]:

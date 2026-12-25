@@ -158,6 +158,7 @@ async def test_scripts_are_served_once_and_loaded_as_versioned_modules(
     assert [config.url_path for config in configs] == [
         "/home_assistant_themes/iframe-theme.js",
         "/home_assistant_themes/theme-fonts.js",
+        "/home_assistant_themes/security-dashboard.js",
     ]
     urls = hass.data[real_frontend.DATA_EXTRA_MODULE_URL].urls
     assert len(urls) == len(configs)
@@ -170,7 +171,7 @@ async def test_scripts_are_removed_from_the_frontend_on_disable(hass: HomeAssist
     manager = create_manager(hass)
     real_frontend.add_extra_js_url(hass, "/other-module.js")
     await manager.async_enable_scripts()
-    assert len(hass.data[real_frontend.DATA_EXTRA_MODULE_URL].urls) == 3
+    assert len(hass.data[real_frontend.DATA_EXTRA_MODULE_URL].urls) == 4
     manager.disable_scripts()
     assert hass.data[real_frontend.DATA_EXTRA_MODULE_URL].urls == {"/other-module.js"}
 
