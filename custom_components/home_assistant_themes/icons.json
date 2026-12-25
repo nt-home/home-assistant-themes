@@ -5,5 +5,14 @@
         "default": "mdi:palette-outline"
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "sections": {
+          "dashboards": "mdi:view-dashboard-outline"
+        }
+      }
+    }
   }
 }

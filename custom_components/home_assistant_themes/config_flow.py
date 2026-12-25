@@ -1,4 +1,4 @@
-"""Config, reconfigure and options flows: choose the theme to use."""
+"""Config, reconfigure and options flows: choose the theme and the optional dashboards."""
 
 from __future__ import annotations
 
@@ -13,14 +13,25 @@ from homeassistant.config_entries import (
     OptionsFlowWithReload,
 )
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.data_entry_flow import section
 from homeassistant.helpers.selector import (
+    BooleanSelector,
+    LabelSelector,
+    LabelSelectorConfig,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
 )
 
 from .application.factory import create_manager
-from .const import CONF_THEME, DOMAIN, THEME_DEFAULT
+from .const import (
+    CONF_SECURITY_DASHBOARD,
+    CONF_SECURITY_LABELS,
+    CONF_THEME,
+    DOMAIN,
+    SECTION_DASHBOARDS,
+    THEME_DEFAULT,
+)
 from .domain.errors import ThemeValidationError
 
 __all__ = ["ThemesConfigFlow", "ThemesOptionsFlow"]
@@ -48,11 +59,39 @@ def _schema(choices: tuple[str, ...], current: str) -> probatio.Schema:
     return probatio.Schema({probatio.Required(CONF_THEME, default=default): selector})
 
 
+def _dashboards_section(options: Mapping[str, Any]) -> section:
+    """Build the form section that switches the optional dashboards on or off."""
+    return section(
+        probatio.Schema(
+            {
+                probatio.Required(
+                    CONF_SECURITY_DASHBOARD, default=options.get(CONF_SECURITY_DASHBOARD, False)
+                ): BooleanSelector(),
+                # Suggested, not a default: a default would bring back labels that the user just removed.
+                probatio.Optional(
+                    CONF_SECURITY_LABELS, description={"suggested_value": options.get(CONF_SECURITY_LABELS, [])}
+                ): LabelSelector(LabelSelectorConfig(multiple=True)),
+            }
+        ),
+        {"collapsed": False},
+    )
+
+
+def _flatten_options(user_input: Mapping[str, Any]) -> dict[str, Any]:
+    """Merge the dashboards section into the flat options that the setup code reads."""
+    dashboards = user_input[SECTION_DASHBOARDS]
+    return {
+        CONF_THEME: user_input[CONF_THEME],
+        CONF_SECURITY_DASHBOARD: dashboards[CONF_SECURITY_DASHBOARD],
+        CONF_SECURITY_LABELS: dashboards.get(CONF_SECURITY_LABELS, []),
+    }
+
+
 class ThemesConfigFlow(ConfigFlow, domain=DOMAIN):
     """Set up the integration by choosing the first theme."""
 
     VERSION = 1
-    MINOR_VERSION = 0
+    MINOR_VERSION = 1
 
     async def async_step_user(self, user_input: Mapping[str, Any] | None = None) -> ConfigFlowResult:
         """Show the theme choice and create the entry.
@@ -110,10 +149,10 @@ class ThemesConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class ThemesOptionsFlow(OptionsFlowWithReload):
-    """Choose another theme; the entry reloads to apply it."""
+    """Choose the theme and the optional dashboards; the entry reloads to apply them."""
 
     async def async_step_init(self, user_input: Mapping[str, Any] | None = None) -> ConfigFlowResult:
-        """Show the theme choice and save it.
+        """Show the options and save them.
 
         Args:
             user_input: The submitted form, or None on the first call.
@@ -126,6 +165,9 @@ class ThemesOptionsFlow(OptionsFlowWithReload):
         except ThemeValidationError:
             return self.async_abort(reason=ABORT_INVALID_PACK)
         if user_input is not None:
-            return self.async_create_entry(data={**self.config_entry.options, CONF_THEME: user_input[CONF_THEME]})
-        current = self.config_entry.options.get(CONF_THEME, THEME_DEFAULT)
-        return self.async_show_form(step_id="init", data_schema=_schema(choices, current))
+            return self.async_create_entry(data={**self.config_entry.options, **_flatten_options(user_input)})
+        options = self.config_entry.options
+        schema = _schema(choices, options.get(CONF_THEME, THEME_DEFAULT)).extend(
+            {probatio.Required(SECTION_DASHBOARDS): _dashboards_section(options)}
+        )
+        return self.async_show_form(step_id="init", data_schema=schema)

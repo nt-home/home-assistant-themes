@@ -1,4 +1,4 @@
-"""Home Assistant Themes: install and select pre-defined themes."""
+"""Home Assistant Themes: install and select pre-defined themes, and offer optional dashboards."""
 
 from __future__ import annotations
 
@@ -9,11 +9,11 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
 
-from .application.factory import create_manager
+from .application.factory import create_manager, create_security_dashboard
 from .application.issues import async_update_not_loaded_issue
 from .application.manager import ThemeManager
-from .const import CONF_THEME, DOMAIN, THEME_DEFAULT
-from .domain.errors import ThemeActivationError, ThemeStorageError, ThemeValidationError
+from .const import CONF_SECURITY_DASHBOARD, CONF_SECURITY_LABELS, CONF_THEME, DOMAIN, THEME_DEFAULT
+from .domain.errors import DashboardError, ThemeActivationError, ThemeStorageError, ThemeValidationError
 
 __all__ = ["ThemesConfigEntry", "async_remove_entry", "async_setup_entry", "async_unload_entry"]
 
@@ -54,11 +54,24 @@ async def async_setup_entry(hass: HomeAssistant, entry: ThemesConfigEntry) -> bo
     else:
         # Runs after a successful unload or a failed setup, never after a failed unload (CI-016).
         entry.async_on_unload(manager.disable_scripts)
+    if entry.options.get(CONF_SECURITY_DASHBOARD, False):
+        _show_security_dashboard(hass, entry)
     if not missing:
         await _async_apply_selection(hass, manager, entry)
     entry.runtime_data = manager
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
+
+
+def _show_security_dashboard(hass: HomeAssistant, entry: ThemesConfigEntry) -> None:
+    """Show the Security dashboard until the entry unloads; the themes also work without it."""
+    dashboard = create_security_dashboard(hass)
+    try:
+        dashboard.show(tuple(entry.options.get(CONF_SECURITY_LABELS, ())))
+    except DashboardError as err:
+        _LOGGER.warning("The Security dashboard could not be added: %s", err)
+        return
+    entry.async_on_unload(dashboard.hide)
 
 
 async def _async_apply_selection(hass: HomeAssistant, manager: ThemeManager, entry: ThemesConfigEntry) -> None:

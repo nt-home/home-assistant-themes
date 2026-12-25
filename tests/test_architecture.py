@@ -76,6 +76,7 @@ def test_only_the_factory_builds_adapters() -> None:
             continue
         text = path.read_text(encoding="utf-8")
         assert "FrontendAdapter(" not in text
+        assert "SecurityDashboardAdapter(" not in text
         assert "DirectoryThemeStore(" not in text
         assert "PackagedThemeCatalog(" not in text
 

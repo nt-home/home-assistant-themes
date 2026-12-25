@@ -35,5 +35,9 @@ class ThemeActivationError(ThemeError):
     """The frontend refused to reload or select a theme."""
 
 
+class DashboardError(ThemeError):
+    """A dashboard could not be added to Home Assistant."""
+
+
 class ThemeSelectionError(ThemeError):
     """The requested theme is not provided by this integration."""

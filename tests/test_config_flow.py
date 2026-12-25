@@ -10,7 +10,13 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.home_assistant_themes.const import CONF_THEME, DOMAIN
+from custom_components.home_assistant_themes.const import (
+    CONF_SECURITY_DASHBOARD,
+    CONF_SECURITY_LABELS,
+    CONF_THEME,
+    DOMAIN,
+    SECTION_DASHBOARDS,
+)
 from custom_components.home_assistant_themes.domain.errors import ThemeValidationError
 
 from .conftest import FakeFrontend, setup_entry
@@ -76,7 +82,9 @@ async def test_options_flow_changes_the_theme_and_reloads(
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "init"
-    result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_THEME: f"{LIQUID} Contrast"})
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_THEME: f"{LIQUID} Contrast", SECTION_DASHBOARDS: {}}
+    )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert entry.options[CONF_THEME] == f"{LIQUID} Contrast"
@@ -104,4 +112,50 @@ async def test_form_preselects_a_valid_choice_when_the_stored_theme_vanished(
         result = await hass.config_entries.options.async_init(entry.entry_id)
     else:
         result = await entry.start_reconfigure_flow(hass)
-    assert result["data_schema"]({}) == {CONF_THEME: "default"}
+    submitted = {SECTION_DASHBOARDS: {}} if flow == "options" else {}
+    assert result["data_schema"](submitted)[CONF_THEME] == "default"
+
+
+async def test_security_dashboard_is_off_until_it_is_switched_on(
+    hass: HomeAssistant, frontend: FakeFrontend, entry: MockConfigEntry
+) -> None:
+    assert await setup_entry(hass, entry)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_THEME: LIQUID, SECTION_DASHBOARDS: {}}
+    )
+    assert result["data"] == {CONF_THEME: LIQUID, CONF_SECURITY_DASHBOARD: False, CONF_SECURITY_LABELS: []}
+
+
+async def test_options_flow_stores_the_dashboard_choice_and_offers_it_again(
+    hass: HomeAssistant, frontend: FakeFrontend, entry: MockConfigEntry
+) -> None:
+    assert await setup_entry(hass, entry)
+    chosen = {CONF_SECURITY_DASHBOARD: True, CONF_SECURITY_LABELS: ["cctv"]}
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_THEME: "default", SECTION_DASHBOARDS: chosen}
+    )
+    assert result["data"] == {CONF_THEME: "default", **chosen}
+    await hass.async_block_till_done()
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    form = result["data_schema"].schema[SECTION_DASHBOARDS].schema.schema
+    label_field = next(key for key in form if key == CONF_SECURITY_LABELS)
+    assert label_field.description == {"suggested_value": ["cctv"]}
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_THEME: "default", SECTION_DASHBOARDS: {}}
+    )
+    assert result["data"] == {CONF_THEME: "default", CONF_SECURITY_DASHBOARD: True, CONF_SECURITY_LABELS: []}
+
+
+async def test_reconfigure_keeps_the_dashboard_choice(
+    hass: HomeAssistant, frontend: FakeFrontend, entry: MockConfigEntry
+) -> None:
+    chosen = {CONF_SECURITY_DASHBOARD: True, CONF_SECURITY_LABELS: ["cctv"]}
+    hass.config_entries.async_update_entry(entry, options={CONF_THEME: "default", **chosen})
+    assert await setup_entry(hass, entry)
+    result = await entry.start_reconfigure_flow(hass)
+    await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_THEME: LIQUID})
+    await hass.async_block_till_done()
+    assert entry.options == {CONF_THEME: LIQUID, **chosen}

@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-25
+
+### Added
+
+- Added a Dashboards section to the integration options, which switches optional dashboards on or off
+- Added an optional Security dashboard, off by default, as one page in the sidebar that each user can hide or show under Appearance
+- Added the latest camera alert images, the security cameras, sirens, doorbells, and motion, occupancy, sound and vibration sensors to what the Security page of Home Assistant shows, including its favourites, active alerts and Activity card
+- Added a Security labels option, which shows everything that carries a chosen label or belongs to a device or an area with one
+- Added tests for the dashboard, its script and its options
+- Added decision record D18 to the documentation
+
+### Changed
+
+- Changed the integration to serve a third local script, `security-dashboard.js`, and to depend on the `lovelace` integration
+- Changed diagnostics to redact the chosen label identifiers
+- Updated the `README.md` and `SECURITY.md` documentation with the Security dashboard
+- Bumped version to 1.5.0
+
 ## [1.4.2] - 2026-12-24
 
 ### Added
@@ -339,7 +357,8 @@ First stable release. A full audit of the integration found no breaking issue an
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
-[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.2...HEAD
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.2...v1.5.0
 [1.4.2]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.3.1...v1.4.0

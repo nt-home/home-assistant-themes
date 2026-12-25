@@ -17,6 +17,8 @@ from homeassistant.components.frontend import (
     UrlManager,
 )
 from homeassistant.components.frontend.helpers import THEME_SCHEMA
+from homeassistant.components.lovelace import LovelaceData
+from homeassistant.components.lovelace.const import LOVELACE_DATA, MODE_STORAGE
 from homeassistant.core import HomeAssistant, ServiceCall
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -66,8 +68,11 @@ def frontend(hass: HomeAssistant) -> Generator[FakeFrontend]:
     hass.data[DATA_DEFAULT_THEME] = "default"
     hass.data[DATA_DEFAULT_DARK_THEME] = None
     hass.data[DATA_EXTRA_MODULE_URL] = UrlManager(lambda *_: None, [])
+    hass.data[LOVELACE_DATA] = LovelaceData(
+        resource_mode=MODE_STORAGE, dashboards={}, resources=MagicMock(), yaml_dashboards={}
+    )
     hass.http = fake.http
-    hass.config.components.add("frontend")
+    hass.config.components.update({"frontend", "lovelace"})
     hass.services.async_register("frontend", "reload_themes", fake._reload)
     hass.services.async_register("frontend", "set_theme", fake._set_theme)
     with patch("homeassistant.components.frontend.async_setup", return_value=True):
