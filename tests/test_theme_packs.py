@@ -625,3 +625,37 @@ def test_table_rows_use_the_body_text_size(name: str) -> None:
         " + 2 * var(--ha-space-3) + var(--ha-border-width-sm))"
     )
     assert scope["code-font-family"] == "var(--ha-font-family-code)"
+
+
+FIELD_OUTLINES = ("themes-field-border-color", "themes-field-focus-color", "themes-field-invalid-color")
+TOAST_BACKGROUND = "ha-color-neutral-10"
+AA_ON_TOAST = ((TOAST_BACKGROUND, "rest"), ("themes-toast-action-hover-color", "hover"))
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("name", list(THEMES))
+def test_field_outlines_meet_non_text_contrast(name: str, mode: str) -> None:
+    """AD-012, D-D11: the outline that replaces the underline reaches 3:1 on cards and on the field itself."""
+    theme = THEMES[name]
+    for key in FIELD_OUTLINES:
+        for surface in (CARD, FORM_BACKGROUNDS[0]):
+            ratio = _ratio(_resolve(theme, mode, key), _resolve(theme, mode, surface))
+            assert ratio >= GLYPH_MINIMUM, f"{name} {mode} {key} on {surface}: {ratio:.2f}"
+
+
+@pytest.mark.parametrize("name", list(THEMES))
+def test_fields_follow_the_shape_table(name: str) -> None:
+    """AD-062: fields have a 12 px radius and no underline, and a time field has one outline for its group."""
+    assert _resolve(THEMES[name], "light", "themes-field-border-radius") == "12px"
+    assert THEMES[name]["themes-field-line-opacity"] == "0"
+    assert THEMES[name]["themes-field-group-line-color"] == "transparent"
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("name", list(THEMES))
+def test_toast_actions_meet_aa(name: str, mode: str) -> None:
+    """Regression: the action of a toast used the light-mode accent on the dark toast."""
+    theme = THEMES[name]
+    for surface, state in AA_ON_TOAST:
+        ratio = _ratio(_resolve(theme, mode, "themes-toast-action-color"), _resolve(theme, mode, surface))
+        assert ratio >= TEXT_MINIMUM, f"{name} {mode} {state}: {ratio:.2f}"
