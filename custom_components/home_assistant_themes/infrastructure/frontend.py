@@ -114,9 +114,10 @@ class FrontendAdapter:
     async def async_register_scripts(self) -> None:
         """Serve the frontend scripts and have the frontend load them as modules.
 
-        One script copies the active theme into same-origin iframes (add-on panels, ``panel_iframe``),
-        the other applies the theme font where Home Assistant names its own; CSS variables reach
-        neither. The URLs carry the version so a release is not shadowed by a cached copy.
+        One script copies the active theme into same-origin iframes (add-on panels, ``panel_iframe``), one adds the
+        fonts and shapes of the theme to framed apps that use the same component library, and one applies the theme
+        font to page text and charts; CSS variables alone reach none of them. The URLs carry the version so a release
+        is not shadowed by a cached copy.
 
         Raises:
             ThemeActivationError: The scripts could not be registered with the web server.
