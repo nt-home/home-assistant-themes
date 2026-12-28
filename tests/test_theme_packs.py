@@ -692,3 +692,27 @@ def test_rows_and_calendar_use_the_spacing_and_type_scale(name: str) -> None:
     for key in ("themes-calendar-event-size", "themes-calendar-header-size"):
         assert scope[key] == "var(--ha-font-size-s)"
     assert scope["paper-item-icon-color"] == "var(--state-icon-color)"
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("name", list(THEMES))
+def test_tab_labels_are_readable_on_the_track_and_the_segment(name: str, mode: str) -> None:
+    """AD-060, D-D13: labels reach 4.5:1 (7:1 for text at rest in the Contrast theme) on both parts."""
+    theme = THEMES[name]
+    text = _resolve(theme, mode, "themes-tab-active-color")
+    segment = _resolve(theme, mode, "themes-tab-active-background")
+    assert _ratio(text, segment) >= TEXT_MINIMUM
+    backdrop = _resolve(theme, mode, "primary-background-color")
+    track = _flatten(_resolve(theme, mode, "themes-tab-track-background"), backdrop)
+    minimum = HIGH_CONTRAST_TEXT_MINIMUM if name == HIGH_CONTRAST else TEXT_MINIMUM
+    assert _ratio(_resolve(theme, mode, "primary-text-color"), track) >= minimum
+    assert segment != track
+
+
+@pytest.mark.parametrize("name", list(THEMES))
+def test_the_selected_tab_is_not_marked_by_colour_alone(name: str) -> None:
+    theme = THEMES[name]
+    assert theme["themes-tab-active-weight"] == "var(--ha-font-weight-bold)"
+    assert theme["themes-tab-border-radius"] == "var(--ha-border-radius-pill)"
+    ringed = "var(--nth-boundary)" in _scope(theme, "light")["themes-tab-active-shadow"]
+    assert ringed is (name == HIGH_CONTRAST)

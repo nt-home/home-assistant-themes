@@ -92,7 +92,11 @@
       if (!values.has(name)) style.removeProperty(name);
     }
     for (const [name, value] of values) style.setProperty(name, value);
-    style.setProperty("color-scheme", getComputedStyle(document.documentElement).colorScheme || "normal");
+    // Home Assistant declares its mode in a meta tag. The frame element carries it too, because browsers may take the
+    // dark mode preference of a framed page from there.
+    const scheme = document.querySelector("meta[name=color-scheme]")?.content || "normal";
+    style.setProperty("color-scheme", scheme);
+    frame.style.colorScheme = scheme;
     applied.set(frame, new Set(values.keys()));
     let sheet = doc.getElementById(STYLE_ID);
     if (!sheet) {
@@ -101,6 +105,7 @@
       sheet.textContent = BRIDGE_CSS;
       (doc.head ?? doc.documentElement).appendChild(sheet);
     }
+    dispatchEvent(new CustomEvent("nth-iframe-themed", { detail: { frame } }));
   };
 
   const syncAll = () => {
@@ -163,5 +168,6 @@
     attributes: true,
     attributeFilter: ["style", "class"],
   });
+  addEventListener("nth-iframe-theme-request", syncAll);
   watch(document);
 })();

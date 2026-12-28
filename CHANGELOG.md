@@ -4,6 +4,29 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-28
+
+### Added
+
+- Added a script that gives every framed app with the component library of Home Assistant the fonts, text sizes, corners, status colours, shadows, bars and cards of the active theme
+- Added theme variables for tabs (`themes-tab-*`)
+- Added tests for tabs, their label contrast and the unchanged tab bar on phones
+- Added tests for framed apps with and without the library and for their light and dark mode
+- Added decision record D19 and deviation D-D13 to the documentation
+
+### Changed
+
+- Changed the tabs of settings pages, dashboards, Tools and dialogs from a square highlight with an underline to a segmented control with a raised capsule
+- Changed framed apps with the library to follow the light or dark mode of Home Assistant while they are shown there; their own saved setting is kept
+- Changed the documentation to describe framed apps in general instead of naming single ones
+- Updated the `README.md` and `SECURITY.md` documentation with framed apps and tabs
+- Bumped version to 1.7.0
+
+### Fixed
+
+- Fixed framed apps showing dark components on a light page, or the reverse, when the mode of Home Assistant differed from that of the device
+- Fixed the light or dark mode that is passed to framed apps, which was always reported as normal
+
 ## [1.6.0] - 2026-12-28
 
 ### Added
@@ -305,7 +328,7 @@ First stable release. A full audit of the integration found no breaking issue an
 
 ### Fixed
 
-- Fixed the iframe theme bridge breaking the layout of add-on pages such as ESPHome Builder by copying only colour variables into the iframe instead of every theme variable, which included spacing, size, radius and typography values that the page's own components use for layout
+- Fixed the iframe theme bridge breaking the layout of add-on pages by copying only colour variables into the iframe instead of every theme variable, which included spacing, size, radius and typography values that the page's own components use for layout
 - Added a security test that keeps layout variables out of the bridge script
 
 ### Changed
@@ -317,7 +340,7 @@ First stable release. A full audit of the integration found no breaking issue an
 
 ### Added
 
-- Added the iframe theme bridge `frontend/iframe-theme.js`, which copies the active theme variables into same-origin iframes such as add-on panels (Zigbee2MQTT, ESPHome Builder) and `panel_iframe` pages and maps them onto Material, Bootstrap 5 and daisyUI variable names
+- Added the iframe theme bridge `frontend/iframe-theme.js`, which copies the active theme variables into same-origin iframes such as add-on panels and `panel_iframe` pages and maps them onto Material, Bootstrap 5 and daisyUI variable names
 - Added `FrontendAdapter.async_register_iframe_bridge` and `unregister_iframe_bridge`, the matching `FrontendPort` methods and `ThemeManager.async_enable_iframe_theming` and `disable_iframe_theming`
 - Added bridge constants in `const.py` and the `http` dependency in `manifest.json`
 - Added tests for bridge registration, removal, setup failure and a security test that forbids network and dynamic-code calls in the script
@@ -433,7 +456,8 @@ First stable release. A full audit of the integration found no breaking issue an
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
-[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/nt-home/home-assistant-themes/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.4...v1.5.0

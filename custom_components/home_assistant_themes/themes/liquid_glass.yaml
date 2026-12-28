@@ -1,5 +1,5 @@
 # =============================================================================
-# NTHome Liquid Glass v5.8  (2026-12-28)
+# NTHome Liquid Glass v5.9  (2026-12-28)
 # Home Assistant theme for phones and tablets, modelled on Apple Home and the
 # Apple Human Interface Guidelines (HIG), with matching light and dark modes.
 # Two themes in this file:
@@ -42,6 +42,7 @@
 #     and background from the theme through theme-fonts.js (D18, D-D11).
 #   - v5.8: clickable rows without side padding get a margin around their text, and calendar events are tinted with the
 #     colour of their calendar and use the text colour and sizes of the theme (D18, D-D12).
+#   - v5.9: tabs are a segmented control with a raised capsule instead of an underline (D18, D-D13).
 #   - Glass stays on the navigation and overlay layer (header, sidebar, dialogs, sheets, scrims).
 #     Cards are the content layer: solid, with no blur (HIG Materials).
 #   - Text sizes never fall below 11 px (HIG minimum for iOS); body is 17 px.
@@ -126,6 +127,14 @@ NTHome Liquid Glass:
   # Clickable rows that a page leaves without side padding: the text keeps this distance from the edge of the hover
   # and focus highlight, the 16 px that every other row and the text inside a field have (AD-028, D-D12).
   themes-row-padding-inline: "var(--ha-space-4)"
+  # Tabs, applied by theme-fonts.js: a segmented control with a track and a raised capsule instead of an underline
+  # (AD-060, D-D13). The colours are set per mode below. The label is bold, so the colour never marks it alone.
+  themes-tab-inset: "var(--ha-space-2)"
+  themes-tab-gap: "2px"
+  themes-tab-margin: "var(--ha-space-3)"
+  themes-tab-border-radius: "var(--ha-border-radius-pill)"
+  themes-tab-active-color: "var(--primary-text-color)"
+  themes-tab-active-weight: "var(--ha-font-weight-bold)"
   # Fields, applied by theme-fonts.js (D18): a filled box with 12 px corners and a full outline instead of the stock
   # underline (AD-012, AD-062, D-D11). The parts of a time field share the outline of their group.
   themes-field-border-radius: "var(--ha-border-radius-md)"
@@ -665,6 +674,9 @@ NTHome Liquid Glass:
       lovelace-background: "radial-gradient(120% 70% at 0% 0%, #FFFFFF 0%, rgba(255, 255, 255, 0) 60%) fixed,
         linear-gradient(165deg, #F2F5FB 0%, #E7ECF7 55%, #F2EAF7 100%) fixed"
       ha-panel-background: "var(--lovelace-background)"
+      themes-tab-track-background: "rgba(116, 116, 128, 0.08)"
+      themes-tab-active-background: "var(--card-background-color)"
+      themes-tab-active-shadow: "0 1px 3px rgba(0, 0, 0, 0.12)"
       ha-panel-toolbar-background: "rgba(242, 242, 247, 0.88)"
       ha-card-background: "var(--card-background-color)"
       ha-data-table-background: "var(--card-background-color)"
@@ -937,6 +949,9 @@ NTHome Liquid Glass:
       lovelace-background: "radial-gradient(120% 70% at 0% 0%, #172036 0%, rgba(23, 32, 54, 0) 60%) fixed,
         linear-gradient(165deg, #000000 0%, #0A0F1E 55%, #130C22 100%) fixed"
       ha-panel-background: "var(--lovelace-background)"
+      themes-tab-track-background: "rgba(116, 116, 128, 0.18)"
+      themes-tab-active-background: "var(--ha-color-neutral-40)"
+      themes-tab-active-shadow: "0 1px 3px rgba(0, 0, 0, 0.12)"
       ha-panel-toolbar-background: "rgba(0, 0, 0, 0.80)"
       ha-card-background: "var(--card-background-color)"
       ha-data-table-background: "var(--card-background-color)"
@@ -1147,6 +1162,14 @@ NTHome Liquid Glass Contrast:
   # Clickable rows that a page leaves without side padding: the text keeps this distance from the edge of the hover
   # and focus highlight, the 16 px that every other row and the text inside a field have (AD-028, D-D12).
   themes-row-padding-inline: "var(--ha-space-4)"
+  # Tabs, applied by theme-fonts.js: a segmented control with a track and a raised capsule instead of an underline
+  # (AD-060, D-D13). The colours are set per mode below. The label is bold, so the colour never marks it alone.
+  themes-tab-inset: "var(--ha-space-2)"
+  themes-tab-gap: "2px"
+  themes-tab-margin: "var(--ha-space-3)"
+  themes-tab-border-radius: "var(--ha-border-radius-pill)"
+  themes-tab-active-color: "var(--primary-text-color)"
+  themes-tab-active-weight: "var(--ha-font-weight-bold)"
   # Fields, applied by theme-fonts.js (D18): a filled box with 12 px corners and a full outline instead of the stock
   # underline (AD-012, AD-062, D-D11). The parts of a time field share the outline of their group.
   themes-field-border-radius: "var(--ha-border-radius-md)"
@@ -1683,6 +1706,9 @@ NTHome Liquid Glass Contrast:
       card-background-color: "#FFFFFF"
       lovelace-background: "var(--primary-background-color)"
       ha-panel-background: "var(--primary-background-color)"
+      themes-tab-track-background: "rgba(116, 116, 128, 0.08)"
+      themes-tab-active-background: "var(--card-background-color)"
+      themes-tab-active-shadow: "inset 0 0 0 1px var(--nth-boundary)"
       ha-panel-toolbar-background: "var(--primary-background-color)"
       ha-card-background: "var(--card-background-color)"
       ha-data-table-background: "var(--card-background-color)"
@@ -1941,6 +1967,9 @@ NTHome Liquid Glass Contrast:
       card-background-color: "#1C1C1E"
       lovelace-background: "var(--primary-background-color)"
       ha-panel-background: "var(--primary-background-color)"
+      themes-tab-track-background: "rgba(116, 116, 128, 0.18)"
+      themes-tab-active-background: "var(--ha-color-neutral-40)"
+      themes-tab-active-shadow: "inset 0 0 0 1px var(--nth-boundary)"
       ha-panel-toolbar-background: "var(--primary-background-color)"
       ha-card-background: "var(--card-background-color)"
       ha-data-table-background: "var(--card-background-color)"

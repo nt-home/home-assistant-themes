@@ -12,8 +12,8 @@
  * Home Assistant also fixes the shape of its fields, notifications, toasts and calendar (D18). The module
  * adds rules to those components that read --themes-* tokens, and lets custom panels, which integrations
  * from the Marketplace bring along, show the wallpaper of the theme and its field and button shape.
- * It also gives clickable rows without side padding a margin around their text and draws calendar events in the text
- * colour and sizes of the theme.
+ * It draws tabs as a segmented control, gives clickable rows without side padding a margin around their text and draws
+ * calendar events in the text colour and sizes of the theme.
  * With the standard theme every value is the stock one, so nothing changes. It reads nothing from
  * the network and touches no colour or behaviour.
  */
@@ -174,6 +174,65 @@
   // headline and bring their padding along, so they stay as they are.
   extendWhen("ha-list-item-base", "style(--ha-row-item-padding-inline: 0) and style(--themes-row-padding-inline)", [
     ":host([interactive]) .base:has(.headline) { padding-inline: var(--themes-row-padding-inline); }",
+  ]);
+
+  // Tabs: Home Assistant underlines the selected tab. The theme draws a segmented control instead, a track with a
+  // raised segment, behind the tabs. Nothing takes room, so every page keeps the size and click area of its tabs.
+  // The tabs touch each other, so each one draws its part of the track, and the first and the last round it off.
+  // Phones show the tabs of a page as a bar at the bottom, which stays as it is.
+  const TABS = "style(--themes-tab-track-background)";
+  const segments = (host, active) => [
+    `${host} { position: relative; isolation: isolate; }`,
+    `${host}::before {
+      content: ""; position: absolute; z-index: -2; inset: var(--themes-tab-inset) 0;
+      background: var(--themes-tab-track-background);
+      border-start-start-radius: var(--nth-tab-start, 0); border-end-start-radius: var(--nth-tab-start, 0);
+      border-start-end-radius: var(--nth-tab-end, 0); border-end-end-radius: var(--nth-tab-end, 0);
+    }`,
+    `${active}::after {
+      content: ""; position: absolute; z-index: -1;
+      inset: calc(var(--themes-tab-inset) + var(--themes-tab-gap)) var(--themes-tab-gap);
+      background: var(--themes-tab-active-background); border-radius: var(--themes-tab-border-radius);
+      box-shadow: var(--themes-tab-active-shadow);
+    }`,
+  ];
+  extendWhen("ha-tab", TABS, [
+    ...segments(":host(:not([narrow]))", ":host(:not([narrow])[active])"),
+    ":host(:not([narrow])) { display: block; }",
+    `:host(:not([narrow])[active]) {
+      color: var(--themes-tab-active-color);
+      font-weight: var(--themes-tab-active-weight);
+    }`,
+    ":host(:not([narrow])[active]) div { border-bottom: none; }",
+    `:host(:not([narrow])) ha-ripple {
+      inset: calc(var(--themes-tab-inset) + var(--themes-tab-gap)) var(--themes-tab-gap);
+      border-radius: var(--themes-tab-border-radius);
+    }`,
+  ]);
+  extendWhen("hass-tabs-subpage", TABS, [
+    "#tabbar:not(.bottom-bar) > a:first-child { --nth-tab-start: var(--themes-tab-border-radius); }",
+    "#tabbar:not(.bottom-bar) > a:last-child { --nth-tab-end: var(--themes-tab-border-radius); }",
+    `#tabbar:not(.bottom-bar) > a:focus-visible {
+      background: none; border-radius: var(--themes-tab-border-radius);
+      outline-offset: calc(-1 * (var(--themes-tab-inset) + var(--themes-tab-gap)));
+    }`,
+  ]);
+  extendWhen("ha-tab-group", TABS, [
+    // The margin scrolls with the tabs and keeps the round ends off the side of a page or dialog.
+    ".tab-group-top .tabs { border-bottom-color: transparent; margin-inline: var(--themes-tab-margin); }",
+    ".tab-group-top ::slotted(ha-tab-group-tab[active]) { border-block-end: none; margin-block-end: 0; }",
+  ]);
+  // A dashboard hides the tabs of some views with a class, so the first tab that shows starts the track.
+  extendWhen("ha-tab-group-tab", TABS, [
+    ...segments(":host", ":host([active])"),
+    ":host { opacity: 1; }",
+    ":host(:nth-child(1 of ha-tab-group-tab:not(.hide-tab))) { --nth-tab-start: var(--themes-tab-border-radius); }",
+    ":host(:nth-last-child(1 of ha-tab-group-tab:not(.hide-tab))) { --nth-tab-end: var(--themes-tab-border-radius); }",
+    `:host([active]:not([disabled])) {
+      --wa-color-brand-on-quiet: var(--themes-tab-active-color);
+      font-weight: var(--themes-tab-active-weight);
+    }`,
+    ":host(:focus-visible) .tab { border-radius: var(--themes-tab-border-radius); }",
   ]);
 
   // Notifications: the drawer shows the wallpaper of the theme, and titles use its headline style.

@@ -26,7 +26,7 @@ PACKAGED_THEMES_DIR_NAME: Final = "themes"
 PACK_SUFFIX: Final = ".yaml"
 
 SCRIPTS_DIR_NAME: Final = "frontend"
-SCRIPT_FILE_NAMES: Final = ("iframe-theme.js", "theme-fonts.js")
+SCRIPT_FILE_NAMES: Final = ("app-theme.js", "iframe-theme.js", "theme-fonts.js")
 SCRIPTS_URL: Final = f"/{DOMAIN}/"
 DATA_SCRIPT_PATHS: Final = f"{DOMAIN}_script_paths"
 
