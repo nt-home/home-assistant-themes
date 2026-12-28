@@ -1,5 +1,5 @@
 # =============================================================================
-# NTHome Liquid Glass v5.5  (2026-12-25)
+# NTHome Liquid Glass v5.6  (2026-12-25)
 # Home Assistant theme for phones and tablets, modelled on Apple Home and the
 # Apple Human Interface Guidelines (HIG), with matching light and dark modes.
 # Two themes in this file:
@@ -37,6 +37,7 @@
 #     spacing of their headers, toolbar buttons have a visible outline, and striped rows keep links readable (D-D08).
 #   - v5.5: table rows use the body text size like every other list, and the filter, group and sort buttons
 #     use the Footnote size instead of a fixed 12.25 px (D-D09).
+#   - v5.6: table rows are as high as the rows of other lists, 64 px instead of 44 to 60 px (D-D10).
 #   - Glass stays on the navigation and overlay layer (header, sidebar, dialogs, sheets, scrims).
 #     Cards are the content layer: solid, with no blur (HIG Materials).
 #   - Text sizes never fall below 11 px (HIG minimum for iOS); body is 17 px.
@@ -115,6 +116,9 @@ NTHome Liquid Glass:
   # letters for Roboto. They use the body size, like the lists on other pages (AD-022, AD-023, D-D09).
   themes-table-font-size: "var(--ha-font-size-m)"
   themes-table-letter-spacing: "normal"
+  # Least height of a table row: two lines of body text, 12 px above and below and the separator, which is how
+  # Marketplace > Discover builds its rows (64 px). It grows with ha-font-size-scale (AD-028, AD-061, D-D10).
+  themes-table-row-height: "calc(2 * var(--ha-font-size-m) * var(--ha-line-height-normal) + 2 * var(--ha-space-3) + var(--ha-border-width-sm))"
   # Chips, such as the filter, group and sort buttons above a table: Home Assistant fixes them at 12.25 px (D-D09).
   ha-chip-label-size: "var(--ha-font-size-s)"
   # D-D05: tile name in emphasised Subheadline (15 px Semibold), state in Footnote (13 px Regular); 17 px cut
@@ -1087,6 +1091,9 @@ NTHome Liquid Glass Contrast:
   # letters for Roboto. They use the body size, like the lists on other pages (AD-022, AD-023, D-D09).
   themes-table-font-size: "var(--ha-font-size-m)"
   themes-table-letter-spacing: "normal"
+  # Least height of a table row: two lines of body text, 12 px above and below and the separator, which is how
+  # Marketplace > Discover builds its rows (64 px). It grows with ha-font-size-scale (AD-028, AD-061, D-D10).
+  themes-table-row-height: "calc(2 * var(--ha-font-size-m) * var(--ha-line-height-normal) + 2 * var(--ha-space-3) + var(--ha-border-width-sm))"
   # Chips, such as the filter, group and sort buttons above a table: Home Assistant fixes them at 12.25 px (D-D09).
   ha-chip-label-size: "var(--ha-font-size-s)"
   # D-D05: tile name in emphasised Subheadline (15 px Semibold), state in Footnote (13 px Regular); 17 px cut
