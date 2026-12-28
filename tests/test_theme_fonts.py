@@ -174,12 +174,51 @@ def test_fields_take_their_shape_from_the_theme_and_fall_back_to_stock() -> None
         assert "inset 0 0 0 2px var(--themes-field-invalid-color, transparent)" in extended[tag], tag
 
 
+BORDERED_CHIP_FIELDS = ("ha-labels-picker", "ha-entity-type-picker", "ha-selector-select")
+LINED_CHIP_FIELDS = (
+    "ha-entity-name-picker",
+    "ha-entity-id-format-editor",
+    "ha-entity-state-content-picker",
+    "ha-clock-date-format-picker",
+)
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_fields_that_hold_chips_look_like_every_other_field() -> None:
+    """Regression: the label picker and similar fields kept an underline, square corners and an older fill."""
+    extended = run("system-ui")["extended"]
+    assert isinstance(extended, dict)
+    for tag in (*BORDERED_CHIP_FIELDS, *LINED_CHIP_FIELDS):
+        assert STOCK_RADIUS in extended[tag], tag
+        assert "background-color: var(--themes-field-group-background, var(--mdc-text-field-fill-color" in extended[tag]
+    for tag in BORDERED_CHIP_FIELDS:
+        assert "var(--themes-field-group-line-color, var(--ha-color-border-neutral-normal))" in extended[tag], tag
+        assert "outline: 1px solid var(--themes-field-border-color, transparent);" in extended[tag], tag
+        assert "outline: 2px solid var(--themes-field-focus-color, transparent);" in extended[tag], tag
+    for tag in LINED_CHIP_FIELDS:
+        assert "::after { opacity: var(--themes-field-line-opacity, 1); }" in extended[tag], tag
+        assert "inset 0 0 0 2px var(--themes-field-focus-color, transparent)" in extended[tag], tag
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_the_upload_area_keeps_its_drag_colour() -> None:
+    """The edge colour must not cover the accent that Home Assistant shows while a file is dragged over the area."""
+    extended = run("system-ui")["extended"]
+    assert isinstance(extended, dict)
+    assert "label.container:not(.dragged) { border-color:" in extended["ha-file-upload"]
+    assert (
+        "var(--themes-field-border-radius, var(--mdc-shape-small, var(--ha-border-radius-sm)))"
+        in (extended["ha-file-upload"])
+    )
+
+
 @pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
 def test_added_rules_never_change_the_size_of_a_field() -> None:
     """The outline is an inset shadow, so no rule may set a width, a height, a padding or a border width."""
     extended = run("system-ui")["extended"]
     assert isinstance(extended, dict)
-    for tag in ("ha-input", "ha-textarea", "ha-picker-field", "ha-base-time-input"):
+    fields = ("ha-input", "ha-textarea", "ha-picker-field", "ha-base-time-input", "ha-file-upload")
+    for tag in (*fields, *BORDERED_CHIP_FIELDS, *LINED_CHIP_FIELDS):
         for name in ("width:", "height:", "padding", "border:", "margin"):
             assert name not in extended[tag], f"{tag} {name}"
 

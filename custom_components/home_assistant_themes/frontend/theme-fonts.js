@@ -102,6 +102,45 @@
     "wa-textarea.input.invalid:not([disabled])::part(base)",
   ));
   extend("ha-picker-field", field(".field", ".field:focus-within", ":host([invalid]) .field"));
+  // Fields that hold chips draw a box of their own, in the older field colour. The first group draws its line as a
+  // bottom border, which an inset shadow would leave below the outline, so these use a real outline.
+  const chipFill = (stock) => `background-color: var(--themes-field-group-background, ${stock});`;
+  for (const [tag, box] of [
+    ["ha-labels-picker", "ha-chip-set"],
+    ["ha-entity-type-picker", "ha-chip-set"],
+    ["ha-selector-select", "ha-sortable ha-chip-set"],
+  ]) {
+    extend(tag, [
+      `${box} {
+        ${fieldShape} ${chipFill("var(--mdc-text-field-fill-color)")}
+        border-bottom-color: var(--themes-field-group-line-color, var(--ha-color-border-neutral-normal));
+        outline: 1px solid var(--themes-field-border-color, transparent); outline-offset: -1px;
+      }`,
+      `${box}:focus-within {
+        outline: 2px solid var(--themes-field-focus-color, transparent); outline-offset: -2px;
+      }`,
+    ]);
+  }
+  for (const [tag, box] of [
+    ["ha-entity-name-picker", ".field"],
+    ["ha-entity-id-format-editor", ".field"],
+    ["ha-entity-state-content-picker", ".container"],
+    ["ha-clock-date-format-picker", ".container"],
+  ]) {
+    extend(tag, [
+      `${box} { ${fieldShape} ${OUTLINE} ${chipFill("var(--mdc-text-field-fill-color, whitesmoke)")} }`,
+      `${box}::after { opacity: var(--themes-field-line-opacity, 1); }`,
+      `${box}:focus-within { ${FOCUS} }`,
+    ]);
+  }
+  // The upload area keeps its dashed edge, which marks a place to drop a file.
+  const dropRadius = "border-radius: var(--themes-field-border-radius, var(--mdc-shape-small, var(--ha-border-radius-sm)));";
+  extend("ha-file-upload", [
+    `.container, .dragged::before { ${dropRadius} }`,
+    `label.container:not(.dragged) {
+      border-color: var(--themes-field-border-color, var(--mdc-text-field-idle-line-color, #0000006b));
+    }`,
+  ]);
   // A time field joins several inputs, so the group has the shape and its inputs have none. A theme without group
   // tokens leaves the two redefined variables unset, which keeps the stock shape.
   extend("ha-base-time-input", [
