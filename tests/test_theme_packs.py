@@ -13,6 +13,7 @@ from homeassistant.components.frontend.helpers import THEME_SCHEMA
 from custom_components.home_assistant_themes.infrastructure.catalog import PackagedThemeCatalog
 
 PACKAGED = Path(__file__).resolve().parent.parent / "custom_components" / "home_assistant_themes" / "themes"
+SCRIPTS = PACKAGED.parent / "frontend"
 PACKS = PackagedThemeCatalog(PACKAGED).list_packs()
 THEMES = {name: yaml.safe_load(pack.text)[name] for pack in PACKS for name in pack.theme_names}
 HIGH_CONTRAST = "NTHome Liquid Glass Contrast"
@@ -604,10 +605,23 @@ def test_list_page_outlines_and_icons_meet_non_text_contrast(name: str, mode: st
 
 
 @pytest.mark.parametrize("name", list(THEMES))
+def test_every_script_token_is_declared_in_the_theme(name: str) -> None:
+    """Design values live in the theme file: a script may only read a --themes-* token that every theme declares."""
+    scripts = "".join(path.read_text(encoding="utf-8") for path in sorted(SCRIPTS.glob("[!.]*.js")))
+    read = set(re.findall(r"var\(--(themes-[a-z-]+)", scripts))
+    assert read
+    assert read == {key for key in _scope(THEMES[name], "light") if key.startswith("themes-")}
+
+
+@pytest.mark.parametrize("name", list(THEMES))
 def test_table_rows_use_the_body_text_size(name: str) -> None:
     """Regression: table rows were set to the Footnote size, so they looked smaller than the lists on other pages."""
     scope = _scope(THEMES[name], "light")
     assert scope["themes-table-font-size"] == "var(--ha-font-size-m)"
     assert scope["ha-chip-label-size"] == "var(--ha-font-size-s)"
     assert scope["themes-table-letter-spacing"] == "normal"
+    assert scope["themes-table-row-height"] == (
+        "calc(2 * var(--ha-font-size-m) * var(--ha-line-height-normal)"
+        " + 2 * var(--ha-space-3) + var(--ha-border-width-sm))"
+    )
     assert scope["code-font-family"] == "var(--ha-font-family-code)"
