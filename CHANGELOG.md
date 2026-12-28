@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-28
+
+### Added
+
+- Added theme variables for the outline width of fields at rest (`themes-field-border-width`) and with focus or an error (`themes-field-focus-width`)
+- Added a test that rejects colours, lengths, fonts and letter cases in the frontend scripts
+- Added decision record D20 to the documentation
+
+### Changed
+
+- Changed the frontend scripts to hold no visual value of their own; tables, toasts, notifications and the calendar fall back to the value that Home Assistant sets itself instead of a copy of it
+- Updated the `README.md` documentation with the source of all visual values
+- Bumped version to 1.8.0
+
+### Fixed
+
+- Fixed the action label of toast notifications, which was dark blue on the dark toast in light mode because the button of Home Assistant reads another variable
+
 ## [1.7.0] - 2026-12-28
 
 ### Added
@@ -456,7 +474,8 @@ First stable release. A full audit of the integration found no breaking issue an
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
-[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/nt-home/home-assistant-themes/compare/v1.5.0...v1.5.1

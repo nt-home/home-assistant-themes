@@ -20,7 +20,7 @@ SCRIPT = (
 NODE = shutil.which("node")
 
 HARNESS = """
-const [script, family, method, styles] = process.argv.slice(1);
+const [script, family, method, styles, stockRules] = process.argv.slice(1);
 const style = { getPropertyValue: (name) => (name === "--ha-font-family-body" ? family : "") };
 const added = [];
 const extended = {};
@@ -35,16 +35,33 @@ class CSSStyleSheet {
   insertRule(rule, index) { this.cssRules.splice(index, 0, rule); }
 }
 class Panel { appendChild(node) { return node; } }
+class Rule {
+  constructor(selectorText, values) {
+    this.selectorText = selectorText;
+    this.values = { ...values };
+    this.style = {
+      getPropertyValue: (name) => this.values[name] ?? "",
+      setProperty: (name, value) => { this.values[name] = value; },
+    };
+  }
+}
+// Rules that Home Assistant 2026.12 ships, and that the script joins with the tokens of the theme.
+const STOCK_RULES = styles === "renamed" ? {} : JSON.parse(stockRules);
 // A component as Lit builds it: the last style holds the sheet that every instance shares.
 const built = {};
 const component = (name) => built[name] ??= build(name);
 const build = (name) => {
+  if (styles === "plain") return class { static elementStyles = stylesOf[name] = ["base"]; };
   const own = new CSSStyleSheet();
+  own.cssRules = Object.entries(STOCK_RULES[name] ?? {}).map(([selector, values]) => new Rule(selector, values));
   extended[name] = own.cssRules;
   return class { static elementStyles = ["base", { styleSheet: own }]; };
 };
-const DEFINED = { "ha-data-table": () => Table, "ha-chart-base": () => Chart, "ha-panel-custom": () => Panel };
-class Table { static elementStyles = styles === "list" ? ["stock"] : undefined; }
+const stylesOf = {};
+const DEFINED = {
+  ...(styles === "none" ? { "ha-data-table": () => class {} } : {}),
+  "ha-chart-base": () => Chart, "ha-panel-custom": () => Panel,
+};
 class Chart {}
 Chart.prototype[method] = function (received) {
   return {
@@ -69,17 +86,46 @@ setTimeout(() => console.log(JSON.stringify({
   label: draw("12px sans-serif"),
   foreign: [draw("14px Arial"), draw("bold 20px sans-serif")],
   chart: new Chart()[method](style),
-  table: Table.elementStyles?.map((sheet) => sheet.text ?? sheet) ?? null,
-  extended: Object.fromEntries(Object.entries(extended).map(([k, v]) => [k, v.join(" ").replace(/\\s+/g, " ")])),
+  plain: Object.fromEntries(Object.entries(stylesOf).map(([k, v]) => [k, v.map((sheet) => sheet.text ?? sheet)])),
+  extended: Object.fromEntries(Object.entries(extended).map(([k, v]) => [
+    k, v.filter((rule) => typeof rule === "string").join(" ").replace(/\\s+/g, " "),
+  ])),
+  joined: Object.fromEntries(Object.entries(extended).map(([k, v]) => [
+    k, Object.fromEntries(v.filter((rule) => rule instanceof Rule).map((rule) => [rule.selectorText, rule.values])),
+  ])),
 })));
 """
+
+
+ROW_TEXT = {"font-size": "0.875rem", "letter-spacing": "0.0178571em"}
+ROW_HEIGHT = "var(--data-table-row-height,52px)"
+CALENDAR_HEADER = "linear-gradient(red, red) var(--fc-classic-background)"
+STOCK_RULES: dict[str, dict[str, dict[str, str]]] = {
+    "ha-data-table": {
+        ".mdc-data-table__content": ROW_TEXT,
+        ".other, .mdc-data-table__cell": ROW_TEXT,
+        ".mdc-data-table__header-cell": {"letter-spacing": "0.00714286em"},
+        ".mdc-data-table__row": {"height": ROW_HEIGHT, "display": "flex"},
+        ".group-header": {"height": ROW_HEIGHT},
+        "lit-virtualizer.grouped": {"scroll-padding-top": ROW_HEIGHT},
+    },
+    "notification-item-template": {"ha-card .header": {"font-size": "var(--ha-font-size-2xl)", "font-weight": "400"}},
+    "ha-toast": {".toast": {"border-radius": "var(--ha-border-radius-sm)"}},
+    "ha-panel-calendar": {
+        "ha-full-calendar": {"--calendar-border-radius": "0", "--calendar-border-width": "1px 0"},
+    },
+    "ha-full-calendar": {
+        ".ha-fc-table-header": {"background": CALENDAR_HEADER},
+        ".ha-fc-day-header-inner": {"text-transform": "uppercase"},
+    },
+}
 
 
 def run(family: str, method: str = "_createTheme", styles: str = "list") -> dict[str, object]:
     """Run the script with a theme font and return what the page, the canvas and the chart use."""
     assert NODE is not None
     result = subprocess.run(  # noqa: S603 - fixed local script, no shell and no user input
-        [NODE, "-e", HARNESS, str(SCRIPT), family, method, styles],
+        [NODE, "-e", HARNESS, str(SCRIPT), family, method, styles, json.dumps(STOCK_RULES)],
         capture_output=True,
         check=True,
         text=True,
@@ -93,12 +139,11 @@ def run(family: str, method: str = "_createTheme", styles: str = "list") -> dict
 def test_page_and_charts_use_the_theme_font() -> None:
     """Regression: dialog titles, large values and chart text stayed in Roboto under every theme."""
     result = run('system-ui, "Segoe UI"')
-    result.pop("table")
-    result.pop("extended")
+    for name in ("plain", "extended", "joined"):
+        result.pop(name)
     assert result == {
         "css": [
-            "body { font-family: var(--ha-font-family-body, Roboto, Noto, sans-serif);"
-            " font-size: var(--ha-font-size-m, 1rem); }"
+            "body { font-family: var(--ha-font-family-body); font-size: var(--ha-font-size-m); }",
         ],
         "measured": '12px system-ui, "Segoe UI"',
         "label": '12px system-ui, "Segoe UI"',
@@ -111,6 +156,7 @@ def test_page_and_charts_use_the_theme_font() -> None:
 def test_a_theme_without_a_font_keeps_the_stock_font() -> None:
     result = run("")
     assert result["measured"] == "12px Roboto, Noto, sans-serif"
+    assert result["label"] == "12px sans-serif"
     assert result["chart"] == {
         "color": "kept",
         "textStyle": {"color": "red", "fontFamily": "Roboto, Noto, sans-serif"},
@@ -126,36 +172,68 @@ def test_a_renamed_chart_method_leaves_the_chart_untouched() -> None:
     assert chart["textStyle"] == {"color": "red", "fontFamily": "Roboto, Noto, sans-serif"}
 
 
+def joined(tag: str, styles: str = "list") -> dict[str, dict[str, str]]:
+    """Return the rules of a component after the script has joined them with the tokens of the theme."""
+    components = run("system-ui", styles=styles)["joined"]
+    assert isinstance(components, dict)
+    rules: dict[str, dict[str, str]] = components[tag]
+    return rules
+
+
 @pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
 def test_table_rows_take_size_and_spacing_from_the_theme() -> None:
-    """Regression: rows ignored the text size of the theme. The fallback equals the stock 0.875rem at the stock 14px."""
-    table = run("system-ui")["table"]
-    assert isinstance(table, list)
-    stock, added = table
-    assert stock == "stock"
-    assert "font-size: var(--themes-table-font-size, calc(var(--ha-font-size-m, 1rem) * 0.875));" in added
-    assert "letter-spacing: var(--themes-table-letter-spacing, 0.0178571429em);" in added
-    assert "letter-spacing: var(--themes-table-letter-spacing, 0.0071428571em);" in added
+    """Regression: rows ignored the text size of the theme. The fallback is the value of Home Assistant itself."""
+    table = joined("ha-data-table")
+    for selector in (".mdc-data-table__content", ".other, .mdc-data-table__cell"):
+        assert table[selector] == {
+            "font-size": "var(--themes-table-font-size, calc(var(--ha-font-size-m) * 0.875))",
+            "letter-spacing": "var(--themes-table-letter-spacing, 0.0178571em)",
+        }
+    assert table[".mdc-data-table__header-cell"] == {
+        "letter-spacing": "var(--themes-table-letter-spacing, 0.00714286em)"
+    }
 
 
 @pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
 def test_table_rows_are_at_least_as_high_as_the_theme_asks() -> None:
     """Regression: rows kept heights of 44 to 60 px. A page that needs more keeps its own height."""
-    table = run("system-ui")["table"]
-    assert isinstance(table, list)
-    height = "max(var(--themes-table-row-height, 0px), var(--data-table-row-height, 52px))"
-    assert f".mdc-data-table__row, .group-header {{ height: {height}; }}" in table[1]
-    assert f"lit-virtualizer.grouped {{ scroll-padding-top: {height}; }}" in table[1]
+    table = joined("ha-data-table")
+    height = f"max(var(--themes-table-row-height, 0px), {ROW_HEIGHT})"
+    assert table[".mdc-data-table__row"] == {"height": height, "display": "flex"}
+    assert table[".group-header"] == {"height": height}
+    assert table["lit-virtualizer.grouped"] == {"scroll-padding-top": height}
 
 
 @pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
 def test_a_table_without_a_style_list_stays_untouched() -> None:
     """A Home Assistant update that stores styles differently must not break its tables."""
     result = run("system-ui", styles="none")
-    assert result["table"] is None
+    assert isinstance(result["joined"], dict)
+    assert "ha-data-table" not in result["joined"]
     assert result["measured"] == "12px system-ui"
 
 
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_a_renamed_rule_keeps_the_stock_look() -> None:
+    """The script holds no stock value, so it must add nothing where it finds no rule to read one from."""
+    result = run("system-ui", styles="renamed")
+    assert isinstance(result["joined"], dict)
+    assert isinstance(result["extended"], dict)
+    assert not any(result["joined"].values())
+    assert result["extended"]["ha-data-table"] == ""
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_a_component_without_a_shared_sheet_gets_its_own() -> None:
+    plain = run("system-ui", styles="plain")["plain"]
+    assert isinstance(plain, dict)
+    base, added = plain["notification-drawer"]
+    assert base == "base"
+    assert "var(--themes-notifications-background, var(--primary-background-color))" in added
+
+
+EDGE = "var(--themes-field-border-width, 0px)"
+FOCUS_EDGE = "var(--themes-field-focus-width, 0px)"
 STOCK_RADIUS = (
     "border-radius: var(--themes-field-border-radius, var(--ha-border-radius-sm))"
     " var(--themes-field-border-radius, var(--ha-border-radius-sm))"
@@ -171,11 +249,11 @@ def test_fields_take_their_shape_from_the_theme_and_fall_back_to_stock() -> None
     assert isinstance(extended, dict)
     for tag in ("ha-input", "ha-textarea", "ha-picker-field", "ha-base-time-input"):
         assert STOCK_RADIUS in extended[tag], tag
-        assert "inset 0 0 0 1px var(--themes-field-border-color, transparent)" in extended[tag], tag
-        assert "inset 0 0 0 2px var(--themes-field-focus-color, transparent)" in extended[tag], tag
+        assert f"inset 0 0 0 {EDGE} var(--themes-field-border-color, transparent)" in extended[tag], tag
+        assert f"inset 0 0 0 {FOCUS_EDGE} var(--themes-field-focus-color, transparent)" in extended[tag], tag
     for tag in ("ha-input", "ha-textarea", "ha-picker-field"):
         assert "::after { opacity: var(--themes-field-line-opacity, 1); }" in extended[tag], tag
-        assert "inset 0 0 0 2px var(--themes-field-invalid-color, transparent)" in extended[tag], tag
+        assert f"inset 0 0 0 {FOCUS_EDGE} var(--themes-field-invalid-color, transparent)" in extended[tag], tag
 
 
 BORDERED_CHIP_FIELDS = ("ha-labels-picker", "ha-entity-type-picker", "ha-selector-select")
@@ -197,11 +275,11 @@ def test_fields_that_hold_chips_look_like_every_other_field() -> None:
         assert "background-color: var(--themes-field-group-background, var(--mdc-text-field-fill-color" in extended[tag]
     for tag in BORDERED_CHIP_FIELDS:
         assert "var(--themes-field-group-line-color, var(--ha-color-border-neutral-normal))" in extended[tag], tag
-        assert "outline: 1px solid var(--themes-field-border-color, transparent);" in extended[tag], tag
-        assert "outline: 2px solid var(--themes-field-focus-color, transparent);" in extended[tag], tag
+        assert f"outline: {EDGE} solid var(--themes-field-border-color, transparent);" in extended[tag], tag
+        assert f"outline: {FOCUS_EDGE} solid var(--themes-field-focus-color, transparent);" in extended[tag], tag
     for tag in LINED_CHIP_FIELDS:
         assert "::after { opacity: var(--themes-field-line-opacity, 1); }" in extended[tag], tag
-        assert "inset 0 0 0 2px var(--themes-field-focus-color, transparent)" in extended[tag], tag
+        assert f"inset 0 0 0 {FOCUS_EDGE} var(--themes-field-focus-color, transparent)" in extended[tag], tag
 
 
 @pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
@@ -223,7 +301,7 @@ def test_added_rules_never_change_the_size_of_a_field() -> None:
     assert isinstance(extended, dict)
     fields = ("ha-input", "ha-textarea", "ha-picker-field", "ha-base-time-input", "ha-file-upload")
     for tag in (*fields, *BORDERED_CHIP_FIELDS, *LINED_CHIP_FIELDS):
-        for name in ("width:", "height:", "padding", "border:", "margin"):
+        for name in (" width:", "height:", "padding", "border:", "margin"):
             assert name not in extended[tag], f"{tag} {name}"
 
 
@@ -233,10 +311,31 @@ def test_notifications_and_calendar_fall_back_to_stock() -> None:
     extended = run("system-ui")["extended"]
     assert isinstance(extended, dict)
     assert "var(--themes-notifications-background, var(--primary-background-color))" in extended["notification-drawer"]
-    assert "var(--themes-notifications-title-size, var(--ha-font-size-2xl))" in extended["notification-item-template"]
-    assert "var(--themes-toast-border-radius, var(--ha-border-radius-sm))" in extended["ha-toast"]
-    assert "var(--themes-calendar-border-width, 1px 0)" in extended["ha-panel-calendar"]
     assert "margin: var(--calendar-inset, 0);" in extended["ha-full-calendar"]
+    assert joined("notification-item-template")["ha-card .header"] == {
+        "font-size": "var(--themes-notifications-title-size, var(--ha-font-size-2xl))",
+        "font-weight": "var(--themes-notifications-title-weight, 400)",
+    }
+    assert joined("ha-toast")[".toast"] == {
+        "border-radius": "var(--themes-toast-border-radius, var(--ha-border-radius-sm))"
+    }
+    assert joined("ha-panel-calendar")["ha-full-calendar"] == {
+        "--calendar-border-radius": "var(--themes-calendar-border-radius, 0)",
+        "--calendar-border-width": "var(--themes-calendar-border-width, 1px 0)",
+    }
+    assert joined("ha-full-calendar") == {
+        ".ha-fc-table-header": {"background": f"var(--themes-calendar-header-background, {CALENDAR_HEADER})"},
+        ".ha-fc-day-header-inner": {"text-transform": "var(--themes-calendar-header-transform, uppercase)"},
+    }
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_the_toast_action_sets_the_colour_that_the_button_reads() -> None:
+    """Regression: the action stayed dark blue on the dark toast, because the button reads the library name."""
+    extended = run("system-ui")["extended"]
+    assert isinstance(extended, dict)
+    assert "--wa-color-brand-on-normal: var(--themes-toast-action-color, inherit);" in extended["ha-toast"]
+    assert re.findall(r"var\\(--themes-toast-[a-z-]+\\)", extended["ha-toast"]) == []
 
 
 @pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
