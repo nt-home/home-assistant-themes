@@ -22,12 +22,25 @@ HARNESS = """
 const [script, family, method, styles] = process.argv.slice(1);
 const style = { getPropertyValue: (name) => (name === "--ha-font-family-body" ? family : "") };
 const added = [];
+const extended = {};
 class CanvasRenderingContext2D {
   #font = "";
   get font() { return this.#font; }
   set font(value) { this.#font = value; }
 }
-class CSSStyleSheet { replaceSync(text) { this.text = text; } }
+class CSSStyleSheet {
+  cssRules = [];
+  replaceSync(text) { this.text = text; }
+  insertRule(rule, index) { this.cssRules.splice(index, 0, rule); }
+}
+class Panel { appendChild(node) { return node; } }
+// A component as Lit builds it: the last style holds the sheet that every instance shares.
+const component = (name) => {
+  const own = new CSSStyleSheet();
+  extended[name] = own.cssRules;
+  return class { static elementStyles = ["base", { styleSheet: own }]; };
+};
+const DEFINED = { "ha-data-table": () => Table, "ha-chart-base": () => Chart, "ha-panel-custom": () => Panel };
 class Table { static elementStyles = styles === "list" ? ["stock"] : undefined; }
 class Chart {}
 Chart.prototype[method] = function (received) {
@@ -39,7 +52,9 @@ Object.assign(globalThis, {
   CanvasRenderingContext2D,
   CSSStyleSheet,
   getComputedStyle: () => style,
-  customElements: { whenDefined: async (name) => (name === "ha-data-table" ? Table : Chart) },
+  HTMLElement: class {},
+  MutationObserver: class { observe() {} },
+  customElements: { whenDefined: async (name) => (DEFINED[name] ?? (() => component(name)))() },
   document: { documentElement: {}, createElement: () => ({}), head: { appendChild: (node) => added.push(node) } },
 });
 (0, eval)(require("node:fs").readFileSync(script, "utf8"));
@@ -51,6 +66,7 @@ setTimeout(() => console.log(JSON.stringify({
   foreign: [draw("14px Arial"), draw("bold 20px sans-serif")],
   chart: new Chart()[method](style),
   table: Table.elementStyles?.map((sheet) => sheet.text ?? sheet) ?? null,
+  extended: Object.fromEntries(Object.entries(extended).map(([k, v]) => [k, v.join(" ").replace(/\\s+/g, " ")])),
 })));
 """
 
@@ -74,6 +90,7 @@ def test_page_and_charts_use_the_theme_font() -> None:
     """Regression: dialog titles, large values and chart text stayed in Roboto under every theme."""
     result = run('system-ui, "Segoe UI"')
     result.pop("table")
+    result.pop("extended")
     assert result == {
         "css": [
             "body { font-family: var(--ha-font-family-body, Roboto, Noto, sans-serif);"
@@ -133,3 +150,144 @@ def test_a_table_without_a_style_list_stays_untouched() -> None:
     result = run("system-ui", styles="none")
     assert result["table"] is None
     assert result["measured"] == "12px system-ui"
+
+
+STOCK_RADIUS = (
+    "border-radius: var(--themes-field-border-radius, var(--ha-border-radius-sm))"
+    " var(--themes-field-border-radius, var(--ha-border-radius-sm))"
+    " var(--themes-field-border-radius, var(--ha-border-radius-square))"
+    " var(--themes-field-border-radius, var(--ha-border-radius-square));"
+)
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_fields_take_their_shape_from_the_theme_and_fall_back_to_stock() -> None:
+    """Regression: inputs, text areas and selects kept square lower corners and an underline under every theme."""
+    extended = run("system-ui")["extended"]
+    assert isinstance(extended, dict)
+    for tag in ("ha-input", "ha-textarea", "ha-picker-field", "ha-base-time-input"):
+        assert STOCK_RADIUS in extended[tag], tag
+        assert "inset 0 0 0 1px var(--themes-field-border-color, transparent)" in extended[tag], tag
+        assert "inset 0 0 0 2px var(--themes-field-focus-color, transparent)" in extended[tag], tag
+    for tag in ("ha-input", "ha-textarea", "ha-picker-field"):
+        assert "::after { opacity: var(--themes-field-line-opacity, 1); }" in extended[tag], tag
+        assert "inset 0 0 0 2px var(--themes-field-invalid-color, transparent)" in extended[tag], tag
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_added_rules_never_change_the_size_of_a_field() -> None:
+    """The outline is an inset shadow, so no rule may set a width, a height, a padding or a border width."""
+    extended = run("system-ui")["extended"]
+    assert isinstance(extended, dict)
+    for tag in ("ha-input", "ha-textarea", "ha-picker-field", "ha-base-time-input"):
+        for name in ("width:", "height:", "padding", "border:", "margin"):
+            assert name not in extended[tag], f"{tag} {name}"
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_notifications_and_calendar_fall_back_to_stock() -> None:
+    """Regression: the notification drawer and the calendar page ignored the wallpaper and shape of the theme."""
+    extended = run("system-ui")["extended"]
+    assert isinstance(extended, dict)
+    assert "var(--themes-notifications-background, var(--primary-background-color))" in extended["notification-drawer"]
+    assert "var(--themes-notifications-title-size, var(--ha-font-size-2xl))" in extended["notification-item-template"]
+    assert "var(--themes-toast-border-radius, var(--ha-border-radius-sm))" in extended["ha-toast"]
+    assert "var(--themes-calendar-border-width, 1px 0)" in extended["ha-panel-calendar"]
+    assert "margin: var(--calendar-inset, 0);" in extended["ha-full-calendar"]
+
+
+PANEL_HARNESS = """
+const [script, radius, colour, late] = process.argv.slice(1);
+const PAGE = "rgb(1, 1, 1)";
+const observers = new Map();
+const makeStyle = () => ({
+  props: {}, setProperty(name, value, priority) { this.props[name] = `${value} ${priority}`; },
+});
+class HTMLElement {
+  localName = "x-panel"; style = makeStyle(); background = "";
+  append() {}
+  remove() {}
+}
+class CSSStyleSheet { replaceSync() {} }
+class Host extends HTMLElement { background = PAGE; appendChild(node) { return node; } }
+const token = { value: radius };
+const root = {};
+Object.assign(globalThis, {
+  HTMLElement, CSSStyleSheet,
+  CanvasRenderingContext2D: class { get font() { return ""; } set font(value) {} },
+  MutationObserver: class {
+    constructor(callback) { this.callback = callback; }
+    observe(target) { observers.set(target, this.callback); }
+  },
+  getComputedStyle: (element) => ({
+    backgroundColor: element.isPage ? PAGE : element.background,
+    getPropertyValue: (name) => (name === "--themes-field-border-radius" ? token.value : ""),
+  }),
+  customElements: {
+    whenDefined: (name) => (name === "ha-panel-custom" ? Promise.resolve(Host) : new Promise(() => {})),
+  },
+  document: {
+    documentElement: root, head: { appendChild() {} },
+    createElement: () => Object.assign(new HTMLElement(), { isPage: true }),
+  },
+});
+(0, eval)(require("node:fs").readFileSync(script, "utf8"));
+setTimeout(() => {
+  const host = new Host();
+  const panel = new HTMLElement();
+  panel.background = colour === "page" ? PAGE : "rgb(9, 9, 9)";
+  panel.shadowRoot = { adoptedStyleSheets: ["own"] };
+  const returned = host.appendChild(panel) === panel;
+  const first = panel.style.props.background ?? null;
+  if (late) { panel.background = PAGE; observers.get(panel)(); }
+  const [own, controls] = panel.shadowRoot.adoptedStyleSheets;
+  const disabled = controls.disabled;
+  token.value = "";
+  observers.get(root)();
+  console.log(JSON.stringify({
+    returned, own, first, last: panel.style.props.background ?? null, disabled, afterSwitch: controls.disabled,
+  }));
+});
+"""
+
+
+def run_panel(radius: str, colour: str, late: str = "") -> dict[str, object]:
+    """Add a custom panel to its host and return what the script changed on it."""
+    assert NODE is not None
+    result = subprocess.run(  # noqa: S603 - fixed local script, no shell and no user input
+        [NODE, "-e", PANEL_HARNESS, str(SCRIPT), radius, colour, late],
+        capture_output=True,
+        check=True,
+        text=True,
+        timeout=30,
+    )
+    parsed: dict[str, object] = json.loads(result.stdout)
+    return parsed
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_a_panel_with_the_flat_page_colour_shows_the_wallpaper() -> None:
+    """Regression: panels of Marketplace integrations stayed flat grey, unlike every page of Home Assistant."""
+    result = run_panel("12px", "page")
+    assert result["returned"] is True
+    assert result["own"] == "own"
+    assert result["first"] == "none important"
+    assert result["disabled"] is False
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_a_panel_with_its_own_background_keeps_it() -> None:
+    assert run_panel("12px", "own")["last"] is None
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_a_panel_that_sets_its_style_late_is_covered() -> None:
+    result = run_panel("12px", "own", "late")
+    assert (result["first"], result["last"]) == (None, "none important")
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_panel_controls_stay_stock_without_the_theme_tokens() -> None:
+    """The control rules have no stock value to fall back to, so a theme without the tokens switches them off."""
+    assert run_panel("", "page")["disabled"] is True
+    assert run_panel("12px", "page")["afterSwitch"] is True

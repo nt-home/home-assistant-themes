@@ -13,7 +13,7 @@ Target response times: acknowledgement in 7 days, a fix or mitigation for a conf
 ## What the integration does
 
 - It copies validated theme files that ship inside the integration into `<config>/themes/home_assistant_themes/` and calls the `frontend.reload_themes` and `frontend.set_theme` actions.
-- It makes no network requests, stores no credentials and collects no telemetry. It serves three local frontend scripts: one styles same-origin iframes, one applies the theme font and table text style, and one builds the optional Security dashboard. `tests/test_security.py` forbids network, dynamic-code and storage calls in all of them.
+- It makes no network requests, stores no credentials and collects no telemetry. It serves three local frontend scripts: one styles same-origin iframes, one applies the theme font, the table text style and the shape of fields, notifications, the calendar and custom panels, and one builds the optional Security dashboard. `tests/test_security.py` forbids network, dynamic-code and storage calls in all of them.
 - The optional Security dashboard is off by default. It keeps no copy of any image or state: the browser shows entities through the cards of Home Assistant, with the rights of the signed-in user. Like the Security page of Home Assistant, it is open to every user, not only to administrators, and each user can hide it from their sidebar.
 - It never edits `configuration.yaml` and never writes outside its own folder.
 - Every theme file is validated before use: no remote URLs, CSS escapes or comments, remote image functions, scripts, `@import` rules, YAML aliases, duplicate keys or structure-breaking characters, and size limits apply.

@@ -1,5 +1,5 @@
 # =============================================================================
-# NTHome Liquid Glass v5.6  (2026-12-25)
+# NTHome Liquid Glass v5.7  (2026-12-28)
 # Home Assistant theme for phones and tablets, modelled on Apple Home and the
 # Apple Human Interface Guidelines (HIG), with matching light and dark modes.
 # Two themes in this file:
@@ -38,6 +38,8 @@
 #   - v5.5: table rows use the body text size like every other list, and the filter, group and sort buttons
 #     use the Footnote size instead of a fixed 12.25 px (D-D09).
 #   - v5.6: table rows are as high as the rows of other lists, 64 px instead of 44 to 60 px (D-D10).
+#   - v5.7: fields, notifications, toasts, the calendar page and the panels of other integrations take their shape
+#     and background from the theme through theme-fonts.js (D18, D-D11).
 #   - Glass stays on the navigation and overlay layer (header, sidebar, dialogs, sheets, scrims).
 #     Cards are the content layer: solid, with no blur (HIG Materials).
 #   - Text sizes never fall below 11 px (HIG minimum for iOS); body is 17 px.
@@ -119,6 +121,33 @@ NTHome Liquid Glass:
   # Least height of a table row: two lines of body text, 12 px above and below and the separator, which is how
   # Marketplace > Discover builds its rows (64 px). It grows with ha-font-size-scale (AD-028, AD-061, D-D10).
   themes-table-row-height: "calc(2 * var(--ha-font-size-m) * var(--ha-line-height-normal) + 2 * var(--ha-space-3) + var(--ha-border-width-sm))"
+  # Fields, applied by theme-fonts.js (D18): a filled box with 12 px corners and a full outline instead of the stock
+  # underline (AD-012, AD-062, D-D11). The parts of a time field share the outline of their group.
+  themes-field-border-radius: "var(--ha-border-radius-md)"
+  themes-field-border-color: "var(--nth-boundary)"
+  themes-field-focus-color: "var(--primary-color)"
+  themes-field-invalid-color: "var(--error-color)"
+  themes-field-line-opacity: "0"
+  themes-field-group-radius: "0px"
+  themes-field-group-line-color: "transparent"
+  themes-field-group-background: "var(--ha-color-form-background)"
+  # Buttons of custom panels: a capsule up to 48 px high, and a rounded box when a panel uses larger buttons.
+  themes-panel-button-border-radius: "var(--ha-border-radius-2xl)"
+  # Notification drawer and toasts (D-D11). Toasts are dark in both modes, so their action needs the light accent.
+  themes-notifications-background: "var(--ha-panel-background)"
+  themes-notifications-empty-color: "var(--secondary-text-color)"
+  themes-notifications-title-size: "var(--ha-font-size-l)"
+  themes-notifications-title-weight: "var(--ha-font-weight-bold)"
+  themes-toast-border-radius: "var(--ha-border-radius-2xl)"
+  themes-toast-action-color: "#5CB8FF"
+  themes-toast-action-hover-color: "var(--ha-color-neutral-30)"
+  # Calendar page: the month is a card on the wallpaper, with weekday names like section headers (AD-063, D-D11).
+  themes-calendar-border-radius: "var(--ha-card-border-radius)"
+  themes-calendar-border-width: "var(--ha-card-border-width)"
+  themes-calendar-margin: "0 var(--ha-space-3) var(--ha-space-3)"
+  themes-calendar-header-background: "transparent"
+  themes-calendar-header-color: "var(--secondary-text-color)"
+  themes-calendar-header-transform: "none"
   # Chips, such as the filter, group and sort buttons above a table: Home Assistant fixes them at 12.25 px (D-D09).
   ha-chip-label-size: "var(--ha-font-size-s)"
   # D-D05: tile name in emphasised Subheadline (15 px Semibold), state in Footnote (13 px Regular); 17 px cut
@@ -1094,6 +1123,33 @@ NTHome Liquid Glass Contrast:
   # Least height of a table row: two lines of body text, 12 px above and below and the separator, which is how
   # Marketplace > Discover builds its rows (64 px). It grows with ha-font-size-scale (AD-028, AD-061, D-D10).
   themes-table-row-height: "calc(2 * var(--ha-font-size-m) * var(--ha-line-height-normal) + 2 * var(--ha-space-3) + var(--ha-border-width-sm))"
+  # Fields, applied by theme-fonts.js (D18): a filled box with 12 px corners and a full outline instead of the stock
+  # underline (AD-012, AD-062, D-D11). The parts of a time field share the outline of their group.
+  themes-field-border-radius: "var(--ha-border-radius-md)"
+  themes-field-border-color: "var(--nth-boundary)"
+  themes-field-focus-color: "var(--primary-color)"
+  themes-field-invalid-color: "var(--error-color)"
+  themes-field-line-opacity: "0"
+  themes-field-group-radius: "0px"
+  themes-field-group-line-color: "transparent"
+  themes-field-group-background: "var(--ha-color-form-background)"
+  # Buttons of custom panels: a capsule up to 48 px high, and a rounded box when a panel uses larger buttons.
+  themes-panel-button-border-radius: "var(--ha-border-radius-2xl)"
+  # Notification drawer and toasts (D-D11). Toasts are dark in both modes, so their action needs the light accent.
+  themes-notifications-background: "var(--ha-panel-background)"
+  themes-notifications-empty-color: "var(--secondary-text-color)"
+  themes-notifications-title-size: "var(--ha-font-size-l)"
+  themes-notifications-title-weight: "var(--ha-font-weight-bold)"
+  themes-toast-border-radius: "var(--ha-border-radius-2xl)"
+  themes-toast-action-color: "#5CB8FF"
+  themes-toast-action-hover-color: "var(--ha-color-neutral-30)"
+  # Calendar page: the month is a card on the wallpaper, with weekday names like section headers (AD-063, D-D11).
+  themes-calendar-border-radius: "var(--ha-card-border-radius)"
+  themes-calendar-border-width: "var(--ha-card-border-width)"
+  themes-calendar-margin: "0 var(--ha-space-3) var(--ha-space-3)"
+  themes-calendar-header-background: "transparent"
+  themes-calendar-header-color: "var(--secondary-text-color)"
+  themes-calendar-header-transform: "none"
   # Chips, such as the filter, group and sort buttons above a table: Home Assistant fixes them at 12.25 px (D-D09).
   ha-chip-label-size: "var(--ha-font-size-s)"
   # D-D05: tile name in emphasised Subheadline (15 px Semibold), state in Footnote (13 px Regular); 17 px cut
