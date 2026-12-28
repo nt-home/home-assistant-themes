@@ -28,20 +28,28 @@ const makeStyle = (values) => Object.assign([], {
 });
 const theme = new Map([["--primary-color", "red"]]);
 class HTMLIFrameElement {
-  nodeType = 1; isConnected = true; reads = 0; colours = new Map();
+  nodeType = 1; isConnected = true; reads = 0; style = {}; colours = new Map();
   document = { documentElement: { style: makeStyle(this.colours) }, getElementById: () => ({}) };
   get contentDocument() { this.reads += 1; return this.document; }
   addEventListener(type, listener) { this.load = listener; }
   querySelectorAll() { return []; }
 }
+const announced = [];
+const requests = [];
 Object.assign(globalThis, {
   HTMLIFrameElement,
+  CustomEvent: class { constructor(type, init) { Object.assign(this, { type }, init); } },
+  addEventListener: (type, listener) => requests.push([type, listener]),
+  dispatchEvent: (event) => announced.push(event.type),
   Node: { DOCUMENT_NODE: 9, ELEMENT_NODE: 1, DOCUMENT_FRAGMENT_NODE: 11 },
   Element: class { attachShadow() {} },
   MutationObserver: class { constructor(callback) { observers.push(callback); } observe() {} },
   getComputedStyle: () => ({ getPropertyValue: (name) => theme.get(name) ?? "", colorScheme: "light" }),
   requestAnimationFrame: (callback) => callback(),
-  document: { nodeType: 9, documentElement: { nodeType: 1, style: makeStyle(theme), querySelectorAll: () => [] } },
+  document: {
+    nodeType: 9, querySelector: () => ({ content: "dark" }),
+    documentElement: { nodeType: 1, style: makeStyle(theme), querySelectorAll: () => [] },
+  },
 });
 (0, eval)(require("node:fs").readFileSync(process.argv[1], "utf8"));
 const [themeChanged, nodesChanged] = observers;
@@ -67,7 +75,14 @@ add(new HTMLIFrameElement());
 closed.isConnected = true;
 closed.reads = 0;
 change("black");
-console.log(JSON.stringify({ first, reattached, switched, closedReads: closed.reads }));
+const closedReads = closed.reads;
+announced.length = 0;
+const [[requestType, onRequest]] = requests;
+onRequest();
+const scheme = [cached.colours.get("color-scheme"), cached.style.colorScheme];
+console.log(JSON.stringify({
+  first, reattached, switched, closedReads, scheme, requestType, answered: [...new Set(announced)],
+}));
 """
 
 
@@ -83,4 +98,7 @@ def test_bridge_follows_reattached_frames_and_releases_closed_ones() -> None:
         "reattached": "blue",
         "switched": "green",
         "closedReads": 0,
+        "scheme": ["dark", "dark"],
+        "requestType": "nth-iframe-theme-request",
+        "answered": ["nth-iframe-themed"],
     }

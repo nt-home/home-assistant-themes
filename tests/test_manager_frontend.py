@@ -14,6 +14,7 @@ from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError
 
 from custom_components.home_assistant_themes.application.factory import create_manager
+from custom_components.home_assistant_themes.const import SCRIPT_FILE_NAMES
 from custom_components.home_assistant_themes.domain.errors import ThemeActivationError, ThemeSelectionError
 from custom_components.home_assistant_themes.infrastructure.frontend import FrontendAdapter
 
@@ -156,6 +157,7 @@ async def test_scripts_are_served_once_and_loaded_as_versioned_modules(
     frontend.http.async_register_static_paths.assert_awaited_once()
     configs = frontend.http.async_register_static_paths.await_args.args[0]
     assert [config.url_path for config in configs] == [
+        "/home_assistant_themes/app-theme.js",
         "/home_assistant_themes/iframe-theme.js",
         "/home_assistant_themes/theme-fonts.js",
         "/home_assistant_themes/security-dashboard.js",
@@ -171,7 +173,7 @@ async def test_scripts_are_removed_from_the_frontend_on_disable(hass: HomeAssist
     manager = create_manager(hass)
     real_frontend.add_extra_js_url(hass, "/other-module.js")
     await manager.async_enable_scripts()
-    assert len(hass.data[real_frontend.DATA_EXTRA_MODULE_URL].urls) == 4
+    assert len(hass.data[real_frontend.DATA_EXTRA_MODULE_URL].urls) == len(SCRIPT_FILE_NAMES) + 1
     manager.disable_scripts()
     assert hass.data[real_frontend.DATA_EXTRA_MODULE_URL].urls == {"/other-module.js"}
 

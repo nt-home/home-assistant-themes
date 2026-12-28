@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -270,6 +271,46 @@ def test_a_browser_without_style_queries_keeps_the_stock_rows() -> None:
     assert isinstance(extended, dict)
     assert "ha-list-item-base" not in extended
     assert "@container" not in "".join(extended.values())
+
+
+TAB_TAGS = ("ha-tab", "ha-tab-group", "ha-tab-group-tab", "hass-tabs-subpage")
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_tabs_become_a_segmented_control_only_while_the_theme_asks_for_it() -> None:
+    """Regression: tabs kept the square highlight and the underline of Home Assistant under every theme."""
+    extended = run("system-ui")["extended"]
+    assert isinstance(extended, dict)
+    for tag in TAB_TAGS:
+        assert extended[tag].startswith("@container style(--themes-tab-track-background) {"), tag
+    for tag in ("ha-tab", "ha-tab-group-tab"):
+        assert "background: var(--themes-tab-track-background);" in extended[tag], tag
+        assert "background: var(--themes-tab-active-background);" in extended[tag], tag
+        assert "font-weight: var(--themes-tab-active-weight);" in extended[tag], tag
+    assert ":host(:not([narrow])[active]) div { border-bottom: none; }" in extended["ha-tab"]
+    assert "border-block-end: none; margin-block-end: 0;" in extended["ha-tab-group"]
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_the_track_of_tabs_takes_no_room() -> None:
+    """Pages set the height and padding of their tabs, so the track and the segment only lie behind them."""
+    extended = run("system-ui")["extended"]
+    assert isinstance(extended, dict)
+    for tag in TAB_TAGS:
+        for name in ("padding", "height:", " width:", "flex", "pointer-events"):
+            assert name not in extended[tag], f"{tag} {name}"
+    for tag in ("ha-tab", "ha-tab-group-tab"):
+        assert extended[tag].count("position: absolute; z-index: -") == 2, tag
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_the_tab_bar_of_phones_stays_as_it_is() -> None:
+    extended = run("system-ui")["extended"]
+    assert isinstance(extended, dict)
+    selectors = re.findall(r"([^{}]+?) \{", extended["ha-tab"].partition("{")[2])
+    assert selectors
+    assert all(":not([narrow])" in selector for selector in selectors)
+    assert extended["hass-tabs-subpage"].count("#tabbar") == extended["hass-tabs-subpage"].count(":not(.bottom-bar)")
 
 
 PANEL_HARNESS = """
