@@ -22,6 +22,27 @@ All notable changes to this project will be documented in this file. The format 
 - Updated the `README.md` and `SECURITY.md` documentation with the Security dashboard
 - Bumped version to 2.0.0
 
+## [1.6.0] - 2026-12-28
+
+### Added
+
+- Added theme variables for the side padding of clickable rows (`themes-row-padding-inline`) and for the tint, start bar, text colour, text sizes and overflow popup of the calendar (`themes-calendar-event-*`, `themes-calendar-past-opacity`, `themes-calendar-day-size`, `themes-calendar-header-size`, `themes-calendar-title-weight`, `themes-calendar-popover-*`)
+- Added the older variable `paper-item-icon-color`, so that cards such as mini-media-player use the theme icon colour instead of a fixed blue-grey
+- Added tests for row padding, calendar events, their contrast on all 54 calendar colours and browsers without style queries
+- Added deviation D-D12 to the documentation
+
+### Changed
+
+- Changed calendar events from solid blocks with black or white text to a tint of the calendar colour with a bar at the start and the text colour of the theme
+- Changed the day numbers, weekday names, event text and title of the calendar to the text sizes and weights of the theme
+- Updated the `README.md` documentation with clickable rows and calendar events
+- Bumped version to 1.6.0
+
+### Fixed
+
+- Fixed clickable rows, such as Voice assistants in the entity settings, whose text touched the edge of the highlight
+- Fixed the date in the overflow popup of the calendar, which touched the edge of the popup
+
 ## [1.5.1] - 2026-12-28
 
 ### Added
@@ -431,7 +452,8 @@ First stable release. A full audit of the integration found no breaking issue an
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
 [Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v2.0.0...HEAD
-[2.0.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.5.1...v2.0.0
+[2.0.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.6.0...v2.0.0
+[1.6.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/nt-home/home-assistant-themes/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.4...v1.5.0
 [1.4.4]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.3...v1.4.4
