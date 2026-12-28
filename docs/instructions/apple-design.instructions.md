@@ -312,7 +312,7 @@ home-glass:
 | Integration cards and rows | Type icons `label-badge-grey`; row icons `ha-color-fill-neutral-loud-resting`; surface `card-background-color` | Inherited | Title size; quality scale icon colours |
 | Settings overview, areas, people, updates, repairs, logs | `ha-card-*`, `primary-text-color`, `secondary-text-color`, `divider-color` | Inherited | Coloured icon circles with white icons; card title spacing |
 | State and action tools | Rows `primary-background-color` and `table-row-alternative-background-color`; links `primary-color` | Inherited | None found |
-| Text fields, text areas, selects, pickers, date and time fields | Fill `ha-color-form-background`; shape and outline `themes-field-*` (script) | Inherited | 56 px height, label inside the field |
+| Text fields, text areas, selects, pickers, date and time fields, label and chip fields, upload area | Fill `ha-color-form-background`; shape and outline `themes-field-*` (script) | Inherited | 56 px height, label inside the field |
 | Notification drawer, toasts | `themes-notifications-*`, `themes-toast-*` (script); toast surface `ha-color-neutral-10` | Inherited | Full-width square toast on phones |
 | Calendar page and card | Grid `card-background-color`, lines `divider-color`, events `color-*`; page shape `themes-calendar-*` (script) | Inherited | Event text black or white, chosen by contrast |
 | Custom panels of other integrations | Wallpaper `ha-panel-background`; radius `themes-field-border-radius`, `themes-panel-button-border-radius` (script) | Set by the panel | Everything else the panel draws, such as its card outlines |

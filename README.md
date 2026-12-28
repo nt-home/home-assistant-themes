@@ -1,5 +1,5 @@
 # Home Assistant Themes
-![Language](https://img.shields.io/badge/language-Python-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Version](https://img.shields.io/badge/version-1.5.0-informational) ![Build](https://img.shields.io/github/actions/workflow/status/nt-home/home-assistant-themes/ci.yml)
+![Language](https://img.shields.io/badge/language-Python-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Version](https://img.shields.io/badge/version-1.5.1-informational) ![Build](https://img.shields.io/github/actions/workflow/status/nt-home/home-assistant-themes/ci.yml)
 
 A Home Assistant custom integration that installs pre-defined interface themes and lets you choose which one the whole interface uses. It ships the Liquid Glass theme pack, modelled on the Apple Human Interface Guidelines, in light, dark and increased-contrast variants.
 
@@ -22,7 +22,7 @@ A Home Assistant custom integration that installs pre-defined interface themes a
 - Offers `NTHome Liquid Glass Contrast` with solid surfaces, stronger edges and 7:1 text for reduced transparency and increased contrast.
 - Colours the whole interface, including the sidebar, dashboards, dialogs, menus, notifications, form fields, code editors, charts, settings pages and list pages such as Dashboards, Automations, Devices and Marketplace, and custom cards that read Home Assistant theme variables, such as Mushroom, Bubble Card, button-card and mini-graph-card.
 - Lets you choose the theme during setup, in the integration options, or with a `select` entity.
-- Gives input fields, text areas, selects, pickers and time fields rounded corners and a full outline instead of the Home Assistant underline, with an accent outline on focus and a red outline when a value is invalid.
+- Gives input fields, text areas, selects, pickers, time fields and fields that hold labels or other chips rounded corners and a full outline instead of the Home Assistant underline, with an accent outline on focus and a red outline when a value is invalid.
 - Shows the theme wallpaper behind the notification drawer, the calendar page (Local Calendar, Holiday and every other calendar) and the panels that other integrations add, such as BTR TTLock and WebAuthn MFA.
 - Validates every theme file before use: no remote URLs, CSS escapes or comments, remote image functions, scripts, YAML aliases, duplicate keys or oversized files.
 - Themes add-on panels (Zigbee2MQTT, ESPHome Builder) and other same-origin iframe pages through a small bundled frontend script.

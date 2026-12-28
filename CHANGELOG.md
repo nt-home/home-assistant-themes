@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-28
+
+### Added
+
+- Added tests for the fields that hold chips and for the upload area
+
+### Changed
+
+- Updated the `README.md` documentation with label and chip fields
+- Bumped version to 1.5.1
+
+### Fixed
+
+- Fixed the label picker, multiple-choice lists and the pickers for entity types, entity names, entity ID formats, state content and clock dates, which kept a grey box with square lower corners and an underline; they now look like every other field
+- Fixed the corners and edge colour of the file upload area
+
 ## [1.5.0] - 2026-12-28
 
 ### Added
@@ -396,7 +412,8 @@ First stable release. A full audit of the integration found no breaking issue an
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
-[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.5.1...HEAD
+[1.5.1]: https://github.com/nt-home/home-assistant-themes/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.4...v1.5.0
 [1.4.4]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.3...v1.4.4
 [1.4.3]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.2...v1.4.3
