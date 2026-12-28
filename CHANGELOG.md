@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
-## [1.6.0] - 2026-12-28
+## [2.0.0] - 2026-12-28
 
 ### Added
 
@@ -20,7 +20,7 @@ All notable changes to this project will be documented in this file. The format 
 - Changed the integration to serve a third local script, `security-dashboard.js`, and to depend on the `lovelace` integration
 - Changed diagnostics to redact the chosen label identifiers
 - Updated the `README.md` and `SECURITY.md` documentation with the Security dashboard
-- Bumped version to 1.6.0
+- Bumped version to 2.0.0
 
 ## [1.5.1] - 2026-12-28
 
@@ -430,8 +430,8 @@ First stable release. A full audit of the integration found no breaking issue an
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
-[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.6.0...HEAD
-[1.6.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.5.1...v1.6.0
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.5.1...v2.0.0
 [1.5.1]: https://github.com/nt-home/home-assistant-themes/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.4...v1.5.0
 [1.4.4]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.3...v1.4.4
