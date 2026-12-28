@@ -7,7 +7,8 @@
  * Home Assistant also fixes the base text size of the page and the text size of table rows, so the
  * module makes both follow --ha-font-size-m, the body text size of the active theme.
  * Every design value comes from the theme file: the --themes-table-* tokens set the text size, letter
- * spacing and row height of tables. STOCK holds the values of Home Assistant for themes without them.
+ * spacing and row height of tables. A theme without a token keeps the value of Home Assistant, which is read
+ * from its own rule or variable, so this module holds no size, colour or font of its own (D20).
  *
  * Home Assistant also fixes the shape of its fields, notifications, toasts and calendar (D18). The module
  * adds rules to those components that read --themes-* tokens, and lets custom panels, which integrations
@@ -20,30 +21,40 @@
 (() => {
   const FONT_VARIABLE = "--ha-font-family-body";
   const SIZE_VARIABLE = "--ha-font-size-m";
+  // The two fonts that Home Assistant and its chart library name for canvas text. They are only looked for, never set.
   const STOCK_FONT = "Roboto, Noto, sans-serif";
-  // The chart library draws text without a font of its own, such as timeline labels, in this one.
   const CHART_DEFAULT_FONT = "12px sans-serif";
+  const GENERIC_FONT = "sans-serif";
 
-  const STOCK = {
-    bodySize: "1rem",
-    tableSizeRatio: 0.875,
-    cellSpacing: "0.0178571429em",
-    headerSpacing: "0.0071428571em",
-    rowHeight: "52px",
-    fieldRadius: "var(--ha-border-radius-sm)",
-    fieldLine: "var(--ha-color-border-neutral-loud)",
-  };
-
-  const themeFont = (style) => style.getPropertyValue(FONT_VARIABLE).trim() || STOCK_FONT;
+  const themeFont = (style) => style.getPropertyValue(FONT_VARIABLE).trim();
 
   const sheet = document.createElement("style");
   sheet.id = "nth-theme-fonts";
-  // Text without a size of its own inherits the root size, which stays 14px under every theme.
+  // Text without a size of its own inherits the root size, which stays the same under every theme.
   sheet.textContent = `body {
-    font-family: var(${FONT_VARIABLE}, ${STOCK_FONT});
-    font-size: var(${SIZE_VARIABLE}, ${STOCK.bodySize});
+    font-family: var(${FONT_VARIABLE});
+    font-size: var(${SIZE_VARIABLE});
   }`;
   document.head.appendChild(sheet);
+
+  // Where Home Assistant fixes a value in a rule, that rule reads the token of the theme first and keeps its own value
+  // as the fallback. Later rules stay in force, such as the square toast on phones, and a rule that a release renames
+  // keeps its look. Each entry names a selector and, per property, how the token joins the value.
+  const retheme = (tag, changes) => customElements.whenDefined(tag).then((component) => {
+    const styles = component.elementStyles;
+    if (!Array.isArray(styles)) return;
+    for (const rule of styles.flatMap((style) => [...(style.styleSheet?.cssRules ?? [])])) {
+      const selectors = rule.selectorText?.split(",").map((selector) => selector.trim()) ?? [];
+      for (const [selector, properties] of Object.entries(changes)) {
+        if (!selectors.includes(selector)) continue;
+        for (const [property, join] of Object.entries(properties)) {
+          const stock = rule.style.getPropertyValue(property).trim();
+          if (stock) rule.style.setProperty(property, join(stock));
+        }
+      }
+    }
+  });
+  const token = (name) => (stock) => `var(${name}, ${stock})`;
 
   // The rules join the last style sheet of the component, which all its instances share, so fields that were
   // drawn before this module loaded change too. A component that keeps its styles differently stays untouched.
@@ -61,31 +72,38 @@
   });
 
   // The settings tables fix the size and spacing of their text for Roboto. Without a table size of its own a theme
-  // gets its body size at the stock ratio, which is exactly the stock 0.875rem under the standard theme.
+  // gets its body size at the stock ratio, which is exactly the stock size under the standard theme.
   // Pages fix the row height too. The theme sets the least height; a page that needs more, such as the three-line
   // rows on phones, keeps its own, so nothing is cut off.
-  const rowHeight = `max(var(--themes-table-row-height, 0px), var(--data-table-row-height, ${STOCK.rowHeight}))`;
-  extend("ha-data-table", [
-    `.mdc-data-table__content, .mdc-data-table__cell {
-      font-size: var(--themes-table-font-size, calc(var(${SIZE_VARIABLE}, ${STOCK.bodySize}) * ${STOCK.tableSizeRatio}));
-      letter-spacing: var(--themes-table-letter-spacing, ${STOCK.cellSpacing});
-    }`,
-    `.mdc-data-table__header-cell { letter-spacing: var(--themes-table-letter-spacing, ${STOCK.headerSpacing}); }`,
-    `.mdc-data-table__row, .group-header { height: ${rowHeight}; }`,
-    `lit-virtualizer.grouped { scroll-padding-top: ${rowHeight}; }`,
-  ]);
+  const rowText = {
+    "font-size": (stock) => token("--themes-table-font-size")(
+      stock.endsWith("rem") ? `calc(var(${SIZE_VARIABLE}) * ${parseFloat(stock)})` : stock,
+    ),
+    "letter-spacing": token("--themes-table-letter-spacing"),
+  };
+  const rowHeight = (stock) => `max(var(--themes-table-row-height, 0px), ${stock})`;
+  retheme("ha-data-table", {
+    ".mdc-data-table__content": rowText,
+    ".mdc-data-table__cell": rowText,
+    ".mdc-data-table__header-cell": { "letter-spacing": token("--themes-table-letter-spacing") },
+    ".mdc-data-table__row": { height: rowHeight },
+    ".group-header": { height: rowHeight },
+    "lit-virtualizer.grouped": { "scroll-padding-top": rowHeight },
+  });
 
   // Fields: Home Assistant draws a filled box with square lower corners and a line below it. The theme rounds all
   // corners, hides the line and draws an inset outline, which takes no room, so no field changes its size.
   const fieldShape = `
-    border-radius: var(--themes-field-border-radius, ${STOCK.fieldRadius})
-      var(--themes-field-border-radius, ${STOCK.fieldRadius})
+    border-radius: var(--themes-field-border-radius, var(--ha-border-radius-sm))
+      var(--themes-field-border-radius, var(--ha-border-radius-sm))
       var(--themes-field-border-radius, var(--ha-border-radius-square))
       var(--themes-field-border-radius, var(--ha-border-radius-square));`;
   const outline = (width, colour) => `box-shadow: inset 0 0 0 ${width} ${colour};`;
-  const OUTLINE = outline("1px", "var(--themes-field-border-color, transparent)");
-  const FOCUS = outline("2px", "var(--themes-field-focus-color, transparent)");
-  const INVALID = outline("2px", "var(--themes-field-invalid-color, transparent)");
+  const EDGE = "var(--themes-field-border-width, 0px)";
+  const FOCUS_EDGE = "var(--themes-field-focus-width, 0px)";
+  const OUTLINE = outline(EDGE, "var(--themes-field-border-color, transparent)");
+  const FOCUS = outline(FOCUS_EDGE, "var(--themes-field-focus-color, transparent)");
+  const INVALID = outline(FOCUS_EDGE, "var(--themes-field-invalid-color, transparent)");
   const field = (base, focus, invalid) => [
     `${base} { ${fieldShape} ${OUTLINE} }`,
     `${base}::after { opacity: var(--themes-field-line-opacity, 1); }`,
@@ -116,10 +134,11 @@
       `${box} {
         ${fieldShape} ${chipFill("var(--mdc-text-field-fill-color)")}
         border-bottom-color: var(--themes-field-group-line-color, var(--ha-color-border-neutral-normal));
-        outline: 1px solid var(--themes-field-border-color, transparent); outline-offset: -1px;
+        outline: ${EDGE} solid var(--themes-field-border-color, transparent); outline-offset: calc(-1 * ${EDGE});
       }`,
       `${box}:focus-within {
-        outline: 2px solid var(--themes-field-focus-color, transparent); outline-offset: -2px;
+        outline: ${FOCUS_EDGE} solid var(--themes-field-focus-color, transparent);
+        outline-offset: calc(-1 * ${FOCUS_EDGE});
       }`,
     ]);
   }
@@ -130,7 +149,7 @@
     ["ha-clock-date-format-picker", ".container"],
   ]) {
     extend(tag, [
-      `${box} { ${fieldShape} ${OUTLINE} ${chipFill("var(--mdc-text-field-fill-color, whitesmoke)")} }`,
+      `${box} { ${fieldShape} ${OUTLINE} ${chipFill("var(--mdc-text-field-fill-color)")} }`,
       `${box}::after { opacity: var(--themes-field-line-opacity, 1); }`,
       `${box}:focus-within { ${FOCUS} }`,
     ]);
@@ -140,7 +159,7 @@
   extend("ha-file-upload", [
     `.container, .dragged::before { ${dropRadius} }`,
     `label.container:not(.dragged) {
-      border-color: var(--themes-field-border-color, var(--mdc-text-field-idle-line-color, #0000006b));
+      border-color: var(--themes-field-border-color, var(--mdc-text-field-idle-line-color));
     }`,
   ]);
   // A time field joins several inputs, so the group has the shape and its inputs have none. A theme without group
@@ -158,7 +177,7 @@
       --themes-field-focus-color: var(--themes-field-group-line-color);
     }`,
     `.sign, .sign-divider, .time-separator, .time-input-wrap ha-icon-button {
-      border-bottom-color: var(--themes-field-group-line-color, ${STOCK.fieldLine});
+      border-bottom-color: var(--themes-field-group-line-color, var(--ha-color-border-neutral-loud));
     }`,
   ]);
 
@@ -240,40 +259,40 @@
     `.notifications { background: var(--themes-notifications-background, var(--primary-background-color)); }`,
     `.empty { color: var(--themes-notifications-empty-color, inherit); }`,
   ]);
-  extend("notification-item-template", [
-    `ha-card .header {
-      font-size: var(--themes-notifications-title-size, var(--ha-font-size-2xl));
-      font-weight: var(--themes-notifications-title-weight, var(--ha-font-weight-normal));
-    }`,
-  ]);
+  retheme("notification-item-template", {
+    "ha-card .header": {
+      "font-size": token("--themes-notifications-title-size"),
+      "font-weight": token("--themes-notifications-title-weight"),
+    },
+  });
   // On phones a toast fills the width of the screen and keeps its square corners.
+  retheme("ha-toast", { ".toast": { "border-radius": token("--themes-toast-border-radius") } });
   extend("ha-toast", [
-    `@media (width > 450px) and (height > 500px) {
-      .toast { border-radius: var(--themes-toast-border-radius, ${STOCK.fieldRadius}); }
-    }`,
+    // The button reads its label colour from the library name, which was resolved for the page and not for the toast.
     `.actions {
-      --ha-color-on-primary-quiet: var(--themes-toast-action-color);
-      --ha-color-fill-primary-quiet-hover: var(--themes-toast-action-hover-color);
-      --ha-color-fill-primary-quiet-resting: var(--themes-toast-action-hover-color);
+      --wa-color-brand-on-normal: var(--themes-toast-action-color, inherit);
+      --ha-color-on-primary-quiet: var(--themes-toast-action-color, inherit);
+      --ha-color-fill-primary-quiet-hover: var(--themes-toast-action-hover-color, inherit);
+      --ha-color-fill-primary-quiet-resting: var(--themes-toast-action-hover-color, inherit);
+      --ha-color-fill-primary-quiet-active: var(--themes-toast-action-hover-color, inherit);
     }`,
   ]);
 
   // Calendar: the calendar page draws the month as a card on the wallpaper, like every other page.
-  extend("ha-panel-calendar", [
-    `ha-full-calendar {
-      --calendar-border-radius: var(--themes-calendar-border-radius, var(--ha-border-radius-square));
-      --calendar-border-width: var(--themes-calendar-border-width, 1px 0);
-      --calendar-inset: var(--themes-calendar-margin);
-    }`,
-  ]);
+  retheme("ha-panel-calendar", {
+    "ha-full-calendar": {
+      "--calendar-border-radius": token("--themes-calendar-border-radius"),
+      "--calendar-border-width": token("--themes-calendar-border-width"),
+    },
+  });
+  extend("ha-panel-calendar", [`ha-full-calendar { --calendar-inset: var(--themes-calendar-margin); }`]);
+  retheme("ha-full-calendar", {
+    ".ha-fc-table-header": { background: token("--themes-calendar-header-background") },
+    ".ha-fc-day-header-inner": { "text-transform": token("--themes-calendar-header-transform") },
+  });
   extend("ha-full-calendar", [
     `#calendar { margin: var(--calendar-inset, 0); border-radius: var(--calendar-border-radius, 0); }`,
-    `.ha-fc-table-header { background: var(--themes-calendar-header-background, linear-gradient(
-      var(--table-header-background-color), var(--table-header-background-color)) var(--fc-classic-background)); }`,
-    `.ha-fc-day-header-inner {
-      color: var(--themes-calendar-header-color, inherit);
-      text-transform: var(--themes-calendar-header-transform, uppercase);
-    }`,
+    `.ha-fc-day-header-inner { color: var(--themes-calendar-header-color, inherit); }`,
   ]);
 
   // Home Assistant fills an event with the colour of its calendar and picks black or white for the text. The theme
@@ -360,12 +379,10 @@
   Object.defineProperty(canvas, "font", {
     ...nativeFont,
     set(value) {
-      let font = value;
-      if (value === CHART_DEFAULT_FONT) font = `12px ${themeFont(rootStyle)}`;
-      else if (String(value).endsWith(STOCK_FONT)) {
-        font = String(value).slice(0, -STOCK_FONT.length) + themeFont(rootStyle);
-      }
-      nativeFont.set.call(this, font);
+      const family = themeFont(rootStyle);
+      const stock = value === CHART_DEFAULT_FONT ? GENERIC_FONT : STOCK_FONT;
+      const replace = family && String(value).endsWith(stock);
+      nativeFont.set.call(this, replace ? String(value).slice(0, -stock.length) + family : value);
     },
   });
 
@@ -375,7 +392,8 @@
     if (typeof nativeCreateTheme !== "function") return;
     chart.prototype._createTheme = function createTheme(style) {
       const theme = nativeCreateTheme.call(this, style);
-      if (theme?.textStyle) theme.textStyle.fontFamily = themeFont(style);
+      const family = themeFont(style);
+      if (family && theme?.textStyle) theme.textStyle.fontFamily = family;
       return theme;
     };
   });
