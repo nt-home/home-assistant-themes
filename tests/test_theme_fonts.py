@@ -118,6 +118,16 @@ def test_table_rows_take_size_and_spacing_from_the_theme() -> None:
 
 
 @pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_table_rows_are_at_least_as_high_as_the_theme_asks() -> None:
+    """Regression: rows kept heights of 44 to 60 px. A page that needs more keeps its own height."""
+    table = run("system-ui")["table"]
+    assert isinstance(table, list)
+    height = "max(var(--themes-table-row-height, 0px), var(--data-table-row-height, 52px))"
+    assert f".mdc-data-table__row, .group-header {{ height: {height}; }}" in table[1]
+    assert f"lit-virtualizer.grouped {{ scroll-padding-top: {height}; }}" in table[1]
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
 def test_a_table_without_a_style_list_stays_untouched() -> None:
     """A Home Assistant update that stores styles differently must not break its tables."""
     result = run("system-ui", styles="none")

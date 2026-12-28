@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [1.4.4] - 2026-12-25
+
+### Added
+
+- Added the theme variable `themes-table-row-height`, which sets the least height of table rows and group headers
+- Added tests for the row height, and a test that every variable the scripts read is declared in every packaged theme
+- Added deviation D-D10 to the documentation
+
+### Changed
+
+- Updated the `README.md` documentation with the row height of tables
+- Bumped version to 1.4.4
+
+### Fixed
+
+- Fixed the rows of settings tables, which were 44 to 60 px high and hard to read; they are now 64 px high, like the rows of the Discover tab in Marketplace, and rows that hold three lines on phones stay at 72 px
+
 ## [1.4.3] - 2026-12-25
 
 ### Added
@@ -358,7 +375,8 @@ First stable release. A full audit of the integration found no breaking issue an
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
-[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.3...HEAD
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.4...HEAD
+[1.4.4]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.3...v1.4.4
 [1.4.3]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.2...v1.4.3
 [1.4.2]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.0...v1.4.1
