@@ -12,6 +12,8 @@
  * Home Assistant also fixes the shape of its fields, notifications, toasts and calendar (D18). The module
  * adds rules to those components that read --themes-* tokens, and lets custom panels, which integrations
  * from the Marketplace bring along, show the wallpaper of the theme and its field and button shape.
+ * It also gives clickable rows without side padding a margin around their text and draws calendar events in the text
+ * colour and sizes of the theme.
  * With the standard theme every value is the stock one, so nothing changes. It reads nothing from
  * the network and touches no colour or behaviour.
  */
@@ -160,6 +162,20 @@
     }`,
   ]);
 
+  // Style queries read a token where a stock value cannot serve as the fallback: the rules apply only while the theme
+  // declares it. A browser without style queries skips them and shows the stock look.
+  const extendWhen = (tag, query, rules) => {
+    if ("CSSContainerRule" in window) extend(tag, [`@container ${query} { ${rules.join("\n")} }`]);
+  };
+
+  // List rows: many pages remove the side padding of a clickable row, which leaves its text on the edge of the hover
+  // and focus highlight. These rows get the padding of the theme back. It stays inside the row, because lists and
+  // some rows cut off whatever is drawn outside them. Rows with content of their own, as in the pickers, have no
+  // headline and bring their padding along, so they stay as they are.
+  extendWhen("ha-list-item-base", "style(--ha-row-item-padding-inline: 0) and style(--themes-row-padding-inline)", [
+    ":host([interactive]) .base:has(.headline) { padding-inline: var(--themes-row-padding-inline); }",
+  ]);
+
   // Notifications: the drawer shows the wallpaper of the theme, and titles use its headline style.
   extend("notification-drawer", [
     `.notifications { background: var(--themes-notifications-background, var(--primary-background-color)); }`,
@@ -199,6 +215,42 @@
       color: var(--themes-calendar-header-color, inherit);
       text-transform: var(--themes-calendar-header-transform, uppercase);
     }`,
+  ]);
+
+  // Home Assistant fills an event with the colour of its calendar and picks black or white for the text. The theme
+  // tints the event instead, marks its start with the full colour and uses its own text colour and sizes. Tentative
+  // events keep their stripes. The tint is opaque, so the lines between the days stay behind an event. Narrow
+  // calendars keep the smaller stock text, because their cells are too small.
+  extendWhen("ha-full-calendar", "style(--themes-calendar-event-tint)", [
+    `.ha-fc-row-event:not(.tentative) {
+      background-color: color-mix(
+        in srgb, var(--fc-event-color) var(--themes-calendar-event-tint), var(--fc-classic-background)
+      );
+      border-inline-start-width: var(--themes-calendar-event-bar-width);
+      border-inline-start-color: var(--fc-event-color);
+    }`,
+    `.ha-fc-row-event-inner {
+      color: var(--themes-calendar-event-color);
+      padding-inline: var(--themes-calendar-event-padding);
+    }`,
+    `:host(:not([narrow])) :is(.ha-fc-row-event-inner, .ha-fc-dot-event-text, .ha-fc-more-link > *) {
+      font-size: var(--themes-calendar-event-size);
+      line-height: var(--ha-line-height-normal);
+    }`,
+    `.ha-fc-day-past :is(.ha-fc-event, .ha-fc-more-link) { opacity: var(--themes-calendar-past-opacity); }`,
+    `.ha-fc-day-past .ha-fc-row-event:not(.tentative) { opacity: 1; }`,
+    `.ha-fc-day-past .ha-fc-row-event:not(.tentative) .ha-fc-row-event-inner {
+      opacity: var(--themes-calendar-past-opacity);
+    }`,
+    `.ha-fc-day-number { font-size: var(--themes-calendar-day-size); }`,
+    `.ha-fc-day-header-inner { font-size: var(--themes-calendar-header-size); }`,
+    `.header h1 { font-weight: var(--themes-calendar-title-weight); }`,
+    `.ha-fc-popover {
+      background-color: var(--themes-calendar-popover-background);
+      border-radius: var(--themes-calendar-popover-border-radius);
+      overflow: clip;
+    }`,
+    `.ha-fc-popover-header { padding-inline: var(--themes-calendar-popover-padding); }`,
   ]);
 
   // Custom panels bring their own markup. A panel that paints the flat page colour lets the wallpaper of the theme
