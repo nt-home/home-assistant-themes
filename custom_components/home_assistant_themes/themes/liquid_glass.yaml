@@ -1,5 +1,5 @@
 # =============================================================================
-# NTHome Liquid Glass v5.7  (2026-12-28)
+# NTHome Liquid Glass v5.8  (2026-12-28)
 # Home Assistant theme for phones and tablets, modelled on Apple Home and the
 # Apple Human Interface Guidelines (HIG), with matching light and dark modes.
 # Two themes in this file:
@@ -40,6 +40,8 @@
 #   - v5.6: table rows are as high as the rows of other lists, 64 px instead of 44 to 60 px (D-D10).
 #   - v5.7: fields, notifications, toasts, the calendar page and the panels of other integrations take their shape
 #     and background from the theme through theme-fonts.js (D18, D-D11).
+#   - v5.8: clickable rows without side padding get a margin around their text, and calendar events are tinted with the
+#     colour of their calendar and use the text colour and sizes of the theme (D18, D-D12).
 #   - Glass stays on the navigation and overlay layer (header, sidebar, dialogs, sheets, scrims).
 #     Cards are the content layer: solid, with no blur (HIG Materials).
 #   - Text sizes never fall below 11 px (HIG minimum for iOS); body is 17 px.
@@ -121,6 +123,9 @@ NTHome Liquid Glass:
   # Least height of a table row: two lines of body text, 12 px above and below and the separator, which is how
   # Marketplace > Discover builds its rows (64 px). It grows with ha-font-size-scale (AD-028, AD-061, D-D10).
   themes-table-row-height: "calc(2 * var(--ha-font-size-m) * var(--ha-line-height-normal) + 2 * var(--ha-space-3) + var(--ha-border-width-sm))"
+  # Clickable rows that a page leaves without side padding: the text keeps this distance from the edge of the hover
+  # and focus highlight, the 16 px that every other row and the text inside a field have (AD-028, D-D12).
+  themes-row-padding-inline: "var(--ha-space-4)"
   # Fields, applied by theme-fonts.js (D18): a filled box with 12 px corners and a full outline instead of the stock
   # underline (AD-012, AD-062, D-D11). The parts of a time field share the outline of their group.
   themes-field-border-radius: "var(--ha-border-radius-md)"
@@ -148,6 +153,20 @@ NTHome Liquid Glass:
   themes-calendar-header-background: "transparent"
   themes-calendar-header-color: "var(--secondary-text-color)"
   themes-calendar-header-transform: "none"
+  # Events are tinted with the colour of their calendar and keep the theme text colour, as in Apple Calendar, instead of
+  # a solid fill with black or white text. Day numbers use the body size, events and weekday names Footnote (D-D12).
+  themes-calendar-event-tint: "20%"
+  themes-calendar-event-bar-width: "3px"
+  themes-calendar-event-color: "var(--primary-text-color)"
+  themes-calendar-event-padding: "var(--ha-space-1)"
+  themes-calendar-event-size: "var(--ha-font-size-s)"
+  themes-calendar-past-opacity: "0.65"
+  themes-calendar-day-size: "var(--ha-font-size-m)"
+  themes-calendar-header-size: "var(--ha-font-size-s)"
+  themes-calendar-title-weight: "var(--ha-font-weight-bold)"
+  themes-calendar-popover-background: "var(--card-background-color)"
+  themes-calendar-popover-border-radius: "var(--ha-border-radius-lg)"
+  themes-calendar-popover-padding: "var(--ha-space-2)"
   # Chips, such as the filter, group and sort buttons above a table: Home Assistant fixes them at 12.25 px (D-D09).
   ha-chip-label-size: "var(--ha-font-size-s)"
   # D-D05: tile name in emphasised Subheadline (15 px Semibold), state in Footnote (13 px Regular); 17 px cut
@@ -382,6 +401,8 @@ NTHome Liquid Glass:
   state-icon-unavailable-color: "var(--disabled-text-color)"
   error-state-color: "var(--error-color)"
   state-icon-color: "var(--nth-blue)"
+  # Older name that cards such as mini-media-player still read; without it they draw a fixed blue-grey.
+  paper-item-icon-color: "var(--state-icon-color)"
   state-active-color: "var(--nth-blue)"
   state-inactive-color: "var(--secondary-text-color)"
   state-light-active-color: "var(--nth-lamp)"
@@ -1123,6 +1144,9 @@ NTHome Liquid Glass Contrast:
   # Least height of a table row: two lines of body text, 12 px above and below and the separator, which is how
   # Marketplace > Discover builds its rows (64 px). It grows with ha-font-size-scale (AD-028, AD-061, D-D10).
   themes-table-row-height: "calc(2 * var(--ha-font-size-m) * var(--ha-line-height-normal) + 2 * var(--ha-space-3) + var(--ha-border-width-sm))"
+  # Clickable rows that a page leaves without side padding: the text keeps this distance from the edge of the hover
+  # and focus highlight, the 16 px that every other row and the text inside a field have (AD-028, D-D12).
+  themes-row-padding-inline: "var(--ha-space-4)"
   # Fields, applied by theme-fonts.js (D18): a filled box with 12 px corners and a full outline instead of the stock
   # underline (AD-012, AD-062, D-D11). The parts of a time field share the outline of their group.
   themes-field-border-radius: "var(--ha-border-radius-md)"
@@ -1150,6 +1174,21 @@ NTHome Liquid Glass Contrast:
   themes-calendar-header-background: "transparent"
   themes-calendar-header-color: "var(--secondary-text-color)"
   themes-calendar-header-transform: "none"
+  # Events are tinted with the colour of their calendar and keep the theme text colour, as in Apple Calendar, instead of
+  # a solid fill with black or white text. Day numbers use the body size, events and weekday names Footnote (D-D12).
+  themes-calendar-event-tint: "20%"
+  themes-calendar-event-bar-width: "3px"
+  themes-calendar-event-color: "var(--primary-text-color)"
+  themes-calendar-event-padding: "var(--ha-space-1)"
+  themes-calendar-event-size: "var(--ha-font-size-s)"
+  # 0.85 is the lowest tested step that keeps past events at 7:1 on every calendar colour.
+  themes-calendar-past-opacity: "0.85"
+  themes-calendar-day-size: "var(--ha-font-size-m)"
+  themes-calendar-header-size: "var(--ha-font-size-s)"
+  themes-calendar-title-weight: "var(--ha-font-weight-bold)"
+  themes-calendar-popover-background: "var(--card-background-color)"
+  themes-calendar-popover-border-radius: "var(--ha-border-radius-lg)"
+  themes-calendar-popover-padding: "var(--ha-space-2)"
   # Chips, such as the filter, group and sort buttons above a table: Home Assistant fixes them at 12.25 px (D-D09).
   ha-chip-label-size: "var(--ha-font-size-s)"
   # D-D05: tile name in emphasised Subheadline (15 px Semibold), state in Footnote (13 px Regular); 17 px cut
@@ -1382,6 +1421,8 @@ NTHome Liquid Glass Contrast:
   state-icon-unavailable-color: "var(--disabled-text-color)"
   error-state-color: "var(--error-color)"
   state-icon-color: "var(--nth-blue)"
+  # Older name that cards such as mini-media-player still read; without it they draw a fixed blue-grey.
+  paper-item-icon-color: "var(--state-icon-color)"
   state-active-color: "var(--nth-blue)"
   state-inactive-color: "var(--nth-gray)"
   state-light-active-color: "var(--nth-lamp)"

@@ -35,7 +35,9 @@ class CSSStyleSheet {
 }
 class Panel { appendChild(node) { return node; } }
 // A component as Lit builds it: the last style holds the sheet that every instance shares.
-const component = (name) => {
+const built = {};
+const component = (name) => built[name] ??= build(name);
+const build = (name) => {
   const own = new CSSStyleSheet();
   extended[name] = own.cssRules;
   return class { static elementStyles = ["base", { styleSheet: own }]; };
@@ -51,6 +53,7 @@ Chart.prototype[method] = function (received) {
 Object.assign(globalThis, {
   CanvasRenderingContext2D,
   CSSStyleSheet,
+  window: styles === "no-queries" ? {} : { CSSContainerRule: class {} },
   getComputedStyle: () => style,
   HTMLElement: class {},
   MutationObserver: class { observe() {} },
@@ -235,6 +238,40 @@ def test_notifications_and_calendar_fall_back_to_stock() -> None:
     assert "margin: var(--calendar-inset, 0);" in extended["ha-full-calendar"]
 
 
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_clickable_rows_without_side_padding_get_the_padding_of_the_theme() -> None:
+    """Regression: the text of rows such as Voice assistants touched the edge of the hover highlight."""
+    rows = run("system-ui")["extended"]
+    assert isinstance(rows, dict)
+    assert rows["ha-list-item-base"] == (
+        "@container style(--ha-row-item-padding-inline: 0) and style(--themes-row-padding-inline) {"
+        " :host([interactive]) .base:has(.headline) { padding-inline: var(--themes-row-padding-inline); } }"
+    )
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_calendar_events_use_the_theme_only_while_it_declares_them() -> None:
+    """Regression: events were solid blocks with black or white text in the fixed sizes of the calendar library."""
+    extended = run("system-ui")["extended"]
+    assert isinstance(extended, dict)
+    calendar = extended["ha-full-calendar"]
+    stock, _, themed = calendar.partition("@container style(--themes-calendar-event-tint) {")
+    assert "var(--fc-event-color) var(--themes-calendar-event-tint), var(--fc-classic-background)" in themed
+    assert "color: var(--themes-calendar-event-color);" in themed
+    assert ".ha-fc-row-event:not(.tentative) { background-color:" in themed
+    for name in ("event", "past", "day", "header-size", "title", "popover"):
+        assert f"--themes-calendar-{name}" not in stock, name
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_a_browser_without_style_queries_keeps_the_stock_rows() -> None:
+    """An unknown at-rule makes insertRule throw, so the script must not try it."""
+    extended = run("system-ui", styles="no-queries")["extended"]
+    assert isinstance(extended, dict)
+    assert "ha-list-item-base" not in extended
+    assert "@container" not in "".join(extended.values())
+
+
 PANEL_HARNESS = """
 const [script, radius, colour, late] = process.argv.slice(1);
 const PAGE = "rgb(1, 1, 1)";
@@ -252,7 +289,7 @@ class Host extends HTMLElement { background = PAGE; appendChild(node) { return n
 const token = { value: radius };
 const root = {};
 Object.assign(globalThis, {
-  HTMLElement, CSSStyleSheet,
+  HTMLElement, CSSStyleSheet, window: {},
   CanvasRenderingContext2D: class { get font() { return ""; } set font(value) {} },
   MutationObserver: class {
     constructor(callback) { this.callback = callback; }

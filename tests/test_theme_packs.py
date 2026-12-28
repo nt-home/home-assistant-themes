@@ -659,3 +659,36 @@ def test_toast_actions_meet_aa(name: str, mode: str) -> None:
     for surface, state in AA_ON_TOAST:
         ratio = _ratio(_resolve(theme, mode, "themes-toast-action-color"), _resolve(theme, mode, surface))
         assert ratio >= TEXT_MINIMUM, f"{name} {mode} {state}: {ratio:.2f}"
+
+
+def _mix(colour: str, backdrop: str, share: float) -> str:
+    """Return the colour mixed over the backdrop, as color-mix() and opacity do in sRGB."""
+    channels = [int(colour[i : i + 2], 16) * share + int(backdrop[i : i + 2], 16) * (1 - share) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(c):02X}" for c in channels)
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("name", list(THEMES))
+def test_calendar_event_text_is_readable_on_every_calendar_colour(name: str, mode: str) -> None:
+    """D-D12: event text reaches 4.5:1 (7:1 in the Contrast theme) on its tint, also when a past event is dimmed."""
+    theme = THEMES[name]
+    scope = _scope(theme, mode)
+    minimum = HIGH_CONTRAST_TEXT_MINIMUM if name == HIGH_CONTRAST else TEXT_MINIMUM
+    text = _resolve(theme, mode, "themes-calendar-event-color")
+    tint = float(scope["themes-calendar-event-tint"].removesuffix("%")) / 100
+    past = float(scope["themes-calendar-past-opacity"])
+    for number in range(1, LAST_CHART_COLOUR + 1):
+        fill = _mix(_resolve(theme, mode, f"color-{number}"), _resolve(theme, mode, CARD), tint)
+        assert _ratio(text, fill) >= minimum, f"color-{number}"
+        assert _ratio(_mix(text, fill, past), fill) >= minimum, f"past color-{number}"
+
+
+@pytest.mark.parametrize("name", list(THEMES))
+def test_rows_and_calendar_use_the_spacing_and_type_scale(name: str) -> None:
+    """AD-022, AD-028: sizes point to the shared scale, so another theme or text size changes them too."""
+    scope = _scope(THEMES[name], "light")
+    assert scope["themes-row-padding-inline"] == "var(--ha-space-4)"
+    assert scope["themes-calendar-day-size"] == "var(--ha-font-size-m)"
+    for key in ("themes-calendar-event-size", "themes-calendar-header-size"):
+        assert scope[key] == "var(--ha-font-size-s)"
+    assert scope["paper-item-icon-color"] == "var(--state-icon-color)"
