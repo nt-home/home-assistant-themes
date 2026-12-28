@@ -608,9 +608,50 @@ def test_list_page_outlines_and_icons_meet_non_text_contrast(name: str, mode: st
 def test_every_script_token_is_declared_in_the_theme(name: str) -> None:
     """Design values live in the theme file: a script may only read a --themes-* token that every theme declares."""
     scripts = "".join(path.read_text(encoding="utf-8") for path in sorted(SCRIPTS.glob("[!.]*.js")))
-    read = set(re.findall(r"var\(--(themes-[a-z-]+)", scripts))
+    read = set(re.findall(r"--(themes-[a-z]+(?:-[a-z]+)+)", scripts))
     assert read
     assert read == {key for key in _scope(THEMES[name], "light") if key.startswith("themes-")}
+
+
+# Fonts that a script only looks for in what Home Assistant draws; it never sets them.
+SEARCHED_FONTS = ('"Roboto, Noto, sans-serif"', '"12px sans-serif"', '"sans-serif"')
+VISUAL_LITERAL = re.compile(
+    r"#[0-9a-f]{3,8}\b(?=[;,)\s])"  # hex colours
+    r"|\b(?:rgb|hsl|hwb|lab|lch|oklab|oklch)a?\("  # colour functions
+    r"|\b(?!0px)\d*\.?\d+(?:px|rem|em|pt|vh|vw)\b"  # lengths; 0px switches a part off
+    r"|(?::|var\([^()]*,)\s*(?:white|black|whitesmoke|gr[ae]y|red|blue|green|orange|yellow)\b"  # named colours
+    r"|\b(?:serif|monospace|system-ui|Roboto|Arial)\b|\b(?:upper|lower)case\b"  # fonts and letter case
+    r"|font-weight:\s*\d|font-size:\s*\d|opacity:\s*0?\.\d",
+    re.IGNORECASE,
+)
+
+
+def _script_code(path: Path) -> str:
+    """Return a script without its comments and the fonts that it only searches for."""
+    code = re.sub(r"/\*.*?\*/|(?<![:\"'])//[^\n]*", "", path.read_text(encoding="utf-8"), flags=re.DOTALL)
+    for font in SEARCHED_FONTS:
+        code = code.replace(font, "")
+    return code
+
+
+@pytest.mark.parametrize("path", sorted(SCRIPTS.glob("[!.]*.js")), ids=lambda path: path.name)
+def test_no_script_carries_a_visual_value_of_its_own(path: Path) -> None:
+    """D20: colours, sizes, fonts and shapes come from the theme file or from Home Assistant, never from a script."""
+    assert VISUAL_LITERAL.findall(_script_code(path)) == []
+
+
+@pytest.mark.parametrize(
+    "literal", ["color: #0000006b;", "1px solid", "0.875rem", "rgba(0, 0, 0)", "var(--x, whitesmoke)", "uppercase)"]
+)
+def test_the_check_for_visual_values_finds_them(literal: str) -> None:
+    assert VISUAL_LITERAL.search(literal)
+
+
+@pytest.mark.parametrize("name", list(THEMES))
+def test_field_outline_widths_come_from_the_theme(name: str) -> None:
+    """The outline of a field is one step thicker while it has the focus or an error."""
+    assert THEMES[name]["themes-field-border-width"] == "var(--ha-border-width-sm)"
+    assert THEMES[name]["themes-field-focus-width"] == "var(--ha-border-width-md)"
 
 
 @pytest.mark.parametrize("name", list(THEMES))

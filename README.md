@@ -31,6 +31,7 @@ A Home Assistant custom integration that installs pre-defined interface themes a
 - Themes the pages of apps (add-ons) and other same-origin iframe pages through a small bundled frontend script.
 - Gives every app that is built on the component library of Home Assistant also the fonts, text sizes, corners, status colours, bars, cards and light or dark mode of the active theme.
 - Uses the theme font for dialog titles, large values, the sidebar and chart text, where Home Assistant names its own font, through another small script. The same script gives the rows of settings tables the text size and spacing of their headers.
+- Takes every colour, size, font and shape from the theme file: the scripts hold no visual value of their own, and where a theme sets nothing the value of Home Assistant stays in force.
 - Offers an optional Security dashboard, off by default: one page in the sidebar with the latest camera alert images, the cameras, favourites, locks, alarms, sensors, active alerts and recent activity. It finds the devices by itself or by label, and uses the cards of Home Assistant.
 - Adds a theme by dropping one YAML file into `custom_components/home_assistant_themes/themes/`.
 
