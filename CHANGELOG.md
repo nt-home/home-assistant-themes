@@ -4,6 +4,27 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-28
+
+### Added
+
+- Added theme variables for the shape of fields, notifications, toasts, the calendar page and the buttons of custom panels (`themes-field-*`, `themes-notifications-*`, `themes-toast-*`, `themes-calendar-*`, `themes-panel-button-border-radius`)
+- Added the theme wallpaper, field corners and button shape to panels of other integrations, such as BTR TTLock and WebAuthn MFA; a panel with a background of its own keeps it
+- Added tests for field shape and outline contrast, toast actions, custom panels and the fallback to the Home Assistant look
+- Added deviation D-D11 and decision record D18 to the documentation
+
+### Changed
+
+- Changed input fields, text areas, selects, pickers and time fields to rounded boxes with a full outline instead of square lower corners and an underline; their size is unchanged
+- Changed the notification drawer to show the theme wallpaper and to use the headline style for titles
+- Changed the calendar page to show the month as a card on the theme wallpaper, with weekday names in title case
+- Updated the `README.md` and `SECURITY.md` documentation with the newly themed parts
+- Bumped version to 1.5.0
+
+### Fixed
+
+- Fixed the action label of toast notifications, which was hard to read in light mode
+
 ## [1.4.4] - 2026-12-25
 
 ### Added
@@ -375,7 +396,8 @@ First stable release. A full audit of the integration found no breaking issue an
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
-[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.4...HEAD
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.4...v1.5.0
 [1.4.4]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.3...v1.4.4
 [1.4.3]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.2...v1.4.3
 [1.4.2]: https://github.com/nt-home/home-assistant-themes/compare/v1.4.1...v1.4.2
