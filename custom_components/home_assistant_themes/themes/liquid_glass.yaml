@@ -1,5 +1,5 @@
 # =============================================================================
-# NTHome Liquid Glass v5.11  (2026-12-29)
+# NTHome Liquid Glass v5.12  (2026-12-29)
 # Home Assistant theme for phones and tablets, modelled on Apple Home and the
 # Apple Human Interface Guidelines (HIG), with matching light and dark modes.
 # Two themes in this file:
@@ -46,6 +46,8 @@
 #   - v5.10: the outline widths of fields are tokens too, so no visual value is left in the scripts (D20).
 #   - v5.11: toggle groups are segmented controls, bordered buttons are grey fills, destructive buttons are red text on
 #     a tint, and the Media page uses the theme for its icons, corners, list and player button (D-D14, D-D15).
+#   - v5.12: rows of lists are separated by lines that start at the text, fields have a light outline, and buttons in
+#     card titles keep a distance from the content below (D-D16).
 #   - Glass stays on the navigation and overlay layer (header, sidebar, dialogs, sheets, scrims).
 #     Cards are the content layer: solid, with no blur (HIG Materials).
 #   - Text sizes never fall below 11 px (HIG minimum for iOS); body is 17 px.
@@ -154,13 +156,20 @@ NTHome Liquid Glass:
   themes-media-list-background: "var(--card-background-color)"
   themes-media-list-border-radius: "var(--ha-card-border-radius)"
   themes-media-list-margin: "var(--ha-space-4)"
-  themes-media-list-separator-color: "var(--divider-color)"
-  themes-media-list-separator-inset: "var(--ha-space-4)"
+  themes-media-idle-controls-display: "none"
+  # Lists (script, D18, D-D16). Lines between rows start at the text and the last row has none, as in iOS.
+  themes-list-separator-color: "var(--divider-color)"
+  themes-list-separator-width: "var(--ha-border-width-sm)"
+  themes-list-chevron-color: "var(--secondary-text-color)"
+  # 12 px between a button in the title of a card and the content, which Home Assistant moves up by 8 px.
+  themes-card-header-gap: "calc(var(--ha-space-2) + var(--ha-space-3))"
   # Fields, applied by theme-fonts.js (D18): a filled box with 12 px corners and a full outline instead of the stock
   # underline (AD-012, AD-062, D-D11). The parts of a time field share the outline of their group.
   themes-field-border-radius: "var(--ha-border-radius-md)"
   themes-field-border-width: "var(--ha-border-width-sm)"
-  themes-field-border-color: "var(--nth-boundary)"
+  # A light line as in the text fields of iOS. The label, the fill and the accent outline on focus identify the field
+  # (D-D16); the Contrast theme keeps the control boundary.
+  themes-field-border-color: "var(--divider-color)"
   themes-field-focus-width: "var(--ha-border-width-md)"
   themes-field-focus-color: "var(--primary-color)"
   themes-field-invalid-color: "var(--error-color)"
@@ -1213,8 +1222,13 @@ NTHome Liquid Glass Contrast:
   themes-media-list-background: "var(--card-background-color)"
   themes-media-list-border-radius: "var(--ha-card-border-radius)"
   themes-media-list-margin: "var(--ha-space-4)"
-  themes-media-list-separator-color: "var(--divider-color)"
-  themes-media-list-separator-inset: "var(--ha-space-4)"
+  themes-media-idle-controls-display: "none"
+  # Lists (script, D18, D-D16). Lines between rows start at the text and the last row has none, as in iOS.
+  themes-list-separator-color: "var(--divider-color)"
+  themes-list-separator-width: "var(--ha-border-width-sm)"
+  themes-list-chevron-color: "var(--secondary-text-color)"
+  # 12 px between a button in the title of a card and the content, which Home Assistant moves up by 8 px.
+  themes-card-header-gap: "calc(var(--ha-space-2) + var(--ha-space-3))"
   # Fields, applied by theme-fonts.js (D18): a filled box with 12 px corners and a full outline instead of the stock
   # underline (AD-012, AD-062, D-D11). The parts of a time field share the outline of their group.
   themes-field-border-radius: "var(--ha-border-radius-md)"
