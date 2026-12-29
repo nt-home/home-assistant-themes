@@ -4,6 +4,31 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-29
+
+### Added
+
+- Added theme variables for secondary and destructive buttons (`themes-button-*`) and for the Media page (`themes-media-*`)
+- Added tests for toggle groups, button looks and their contrast, the Media page, its icons and the buttons of framed apps
+- Added decision record D21 and deviations D-D14 and D-D15 to the documentation
+
+### Changed
+
+- Changed toggle groups, such as UI mode and YAML mode in Tools and the views of the calendar, from joined blue buttons to the segmented control that tabs already use
+- Changed buttons with an outline to a grey fill without a line; the Contrast theme keeps a line
+- Changed destructive buttons from a solid red fill to red text on a red tint
+- Changed the player button of the Media page from the look of a main action to that of a secondary button
+- Changed the list view of the Media page to one rounded group with separators
+- Changed buttons that framed apps draw themselves to the capsule shape and secondary look of Home Assistant
+- Updated the `README.md` documentation with buttons and the Media page
+- Bumped version to 1.9.0
+
+### Fixed
+
+- Fixed the icons of the Media page, which kept a light blue of their own under every theme; logos of other products are unchanged
+- Fixed pictures on media cards, whose corners stood out of the rounder card, and long titles that touched the edge of the card
+- Fixed the labels of disabled buttons, which were nearly invisible on their fill
+
 ## [1.8.0] - 2026-12-28
 
 ### Added
@@ -474,7 +499,8 @@ First stable release. A full audit of the integration found no breaking issue an
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
-[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.5.1...v1.6.0
