@@ -13,7 +13,7 @@
  * Home Assistant also fixes the shape of its fields, notifications, toasts and calendar (D18). The module
  * adds rules to those components that read --themes-* tokens, and lets custom panels, which integrations
  * from the Marketplace bring along, show the wallpaper of the theme and its field and button shape.
- * It draws tabs and toggle groups as a segmented control, gives bordered and destructive buttons and the media browser
+ * It draws lines between the rows of lists and tabs and toggle groups as a segmented control, gives bordered and destructive buttons and the media browser
  * the look of the theme, gives clickable rows without side padding a margin around their text and draws
  * calendar events in the text colour and sizes of the theme.
  * With the standard theme every value is the stock one, so nothing changes. It reads nothing from
@@ -196,6 +196,46 @@
     ":host([interactive]) .base:has(.headline) { padding-inline: var(--themes-row-padding-inline); }",
   ]);
 
+  // Lines between rows: a list marks each of its rows except the last one, and a marked row draws the line. Options to
+  // choose from are menus and get none, nor do rows with a gap between them. The lists of the components below are left
+  // out as well: navigation, menus and rows that draw a line, a box or a highlight of their own.
+  const LINE = "--nth-list-line";
+  const ROW = "--nth-list-row";
+  const PLAIN = "--nth-list-plain";
+  const LISTS = `style(--themes-list-separator-color) and (not style(--ha-list-gap)) and (not style(${PLAIN}))`;
+  for (const tag of [
+    "ha-sidebar", "ha-config-integration-page", "modbus-config-dashboard", "serial-config-dashboard",
+    "ha-domain-integrations", "dialog-add-integration", "ha-automation-add-from-target", "ha-automation-add-groups",
+    "hui-map-overview", "ha-picker-combo-box", "dialog-areas-floors-order",
+  ]) extend(tag, [`ha-list-base, ha-list-nav { ${PLAIN}: 1; }`]);
+  extendWhen("ha-list-base", LISTS, [
+    `::slotted([ha-list-item]:not([role=option])) { ${ROW}: 1; }`,
+    `::slotted([ha-list-item]:not([role=option], :nth-last-child(1 of [ha-list-item]))) { ${LINE}: 1; }`,
+  ]);
+  // The line starts where the text starts, whatever stands before it. Without a start position it keeps its place in
+  // the flow, which is the start of the text; the row cuts off the part that is too long. It takes no room.
+  extendWhen("ha-list-item-base", `style(${LINE})`, [
+    ".base { overflow-x: clip; }",
+    `.content::after {
+      content: ""; position: absolute; inset-block-end: 0; inline-size: 100%; pointer-events: none;
+      border-block-end: var(--themes-list-separator-width) solid var(--themes-list-separator-color);
+    }`,
+  ]);
+  // Some pages draw the arrow at the end of a row in the text colour and others in grey.
+  extendWhen("ha-list-item-base", `style(${ROW}) and style(--themes-list-chevron-color)`, [
+    "::slotted(ha-icon-next) { color: var(--themes-list-chevron-color); }",
+  ]);
+
+  // Card titles with a button: these pages leave no room between the button and the first row below it.
+  for (const [tag, header] of [
+    ["bluetooth-config-dashboard", ".network-card .card-header"],
+    ["zwave_js-config-dashboard", ".network-card .card-header"],
+    ["matter-config-dashboard", ".nav-card .card-header"],
+    ["zha-config-dashboard", ".nav-card .card-header"],
+    ["ha-config-device-page", ".card-header"],
+    ["ha-scene-editor", ".card-header"],
+  ]) retheme(tag, { [header]: { "padding-bottom": token("--themes-card-header-gap") } });
+
   // Tabs: Home Assistant underlines the selected tab. The theme draws a segmented control instead, a track with a
   // raised segment, behind the tabs. Nothing takes room, so every page keeps the size and click area of its tabs.
   // The tabs touch each other, so each one draws its part of the track, and the first and the last round it off.
@@ -292,6 +332,8 @@
     `:host([appearance~=outlined]) .button:not(.disabled) {
       color: var(--wa-color-on-normal); background-color: var(--themes-button-secondary-background); ${secondaryEdge}
     }`,
+    // The library dims a disabled button a second time where a page sets the attribute instead of the property.
+    ":host([disabled]) { opacity: 1; }",
     `:host([appearance~=outlined]) .button.disabled {
       background-color: var(--ha-color-fill-disabled-normal-resting); ${secondaryEdge}
     }`,
@@ -342,7 +384,12 @@
   extend("ha-media-player-browse", [
     ".child ha-card .title { padding-inline-end: var(--themes-media-title-padding, 0px); }",
   ]);
-  // The list becomes one inset group, as in the settings: a card with round ends and lines that start at the content.
+  // The player bar keeps room for its buttons while nothing plays, which pushes the position slider off the middle.
+  extendWhen("ha-bar-media-player", "style(--themes-media-idle-controls-display)", [
+    ":host(:not([narrow])) .controls:not(:has(*)) { display: var(--themes-media-idle-controls-display); }",
+    ":host(:not([narrow])) .info:not(:has(+ .controls-progress .controls > *)) hui-marquee { margin-block: 0; }",
+  ]);
+  // The list becomes one inset group, as in the settings: a card with round ends and lines between the rows.
   // The first and last rows that exist carry the round ends, because only the rows in view exist.
   const MEDIA_LIST = "style(--themes-media-list-background)";
   const ROWS = "of ha-media-player-browse-list-item";
@@ -359,10 +406,7 @@
       border-end-start-radius: var(--themes-media-list-border-radius);
       border-end-end-radius: var(--themes-media-list-border-radius);
     }`,
-    `:host(:not(:nth-last-child(1 ${ROWS})))::after {
-      content: ""; position: absolute; inset: auto 0 0 var(--themes-media-list-separator-inset);
-      border-block-end: var(--ha-border-width-sm) solid var(--themes-media-list-separator-color); pointer-events: none;
-    }`,
+    `:host(:not(:nth-last-child(1 ${ROWS}))) { ${LINE}: 1; }`,
   ]);
 
   // The sources of Home Assistant itself, such as Camera, come as pictures in one flat colour, which no variable

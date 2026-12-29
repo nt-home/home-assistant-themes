@@ -13,7 +13,7 @@ All notable changes to this project will be documented in this file. The format 
 - Added the latest camera alert images, the security cameras, sirens, doorbells, and motion, occupancy, sound and vibration sensors to what the Security page of Home Assistant shows, including its favourites, active alerts and Activity card
 - Added a Security labels option, which shows everything that carries a chosen label or belongs to a device or an area with one
 - Added tests for the dashboard, its script and its options
-- Added decision record D22 to the documentation
+- Added decision record D23 to the documentation
 
 ### Changed
 
@@ -21,6 +21,33 @@ All notable changes to this project will be documented in this file. The format 
 - Changed diagnostics to redact the chosen label identifiers
 - Updated the `README.md` and `SECURITY.md` documentation with the Security dashboard
 - Bumped version to 2.0.0
+
+## [1.10.0] - 2026-12-29
+
+### Added
+
+- Added lines between the rows of lists, such as Settings, System, Profile, Bluetooth, repairs, updates and lists in dialogs; menus, the sidebar and lists with lines of their own are unchanged
+- Added theme variables for lists (`themes-list-separator-color`, `themes-list-separator-width`, `themes-list-chevron-color`), for the distance below card titles with a button (`themes-card-header-gap`) and for the idle player bar (`themes-media-idle-controls-display`)
+- Added tests for lists, card titles, the player bar, disabled buttons and field outlines
+- Added decision record D22 and deviation D-D16 to the documentation
+
+### Changed
+
+- Changed the lines of the Media list to start at the text, like those of every other list
+- Changed the outline of fields at rest from dark grey to the separator colour; focus, error and the Contrast theme keep their strong outline
+- Changed the arrow at the end of list rows to the same grey on every page
+- Updated the `README.md` documentation with lists and field outlines
+- Bumped version to 1.10.0
+
+### Removed
+
+- Removed the theme variables `themes-media-list-separator-color` and `themes-media-list-separator-inset`, which the variables for lists replace
+
+### Fixed
+
+- Fixed the position slider of the Media page, which sat below the middle of the bar while nothing plays
+- Fixed buttons in card titles, such as Show map on the Bluetooth page, that touched the highlight of the row below
+- Fixed disabled buttons, such as Submit in Change password, that were dimmed twice on some pages
 
 ## [1.9.0] - 2026-12-29
 
@@ -518,7 +545,8 @@ First stable release. A full audit of the integration found no breaking issue an
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
 [Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v2.0.0...HEAD
-[2.0.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.9.0...v2.0.0
+[2.0.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.10.0...v2.0.0
+[1.10.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.6.0...v1.7.0
