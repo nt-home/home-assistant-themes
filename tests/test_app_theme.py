@@ -64,6 +64,11 @@ const rules = {
   pane: makeRule(".side-card", { ...outline, "border-radius": "var(--side-radius, var(--wa-border-radius-l))" }),
   badge: makeRule(".menu-badge", { "box-shadow": "0 0 0 2px var(--shop-tint)" }),
   editor: makeRule(".cm-content", {}),
+  capsule: makeRule(".shop-btn", { "border-radius": "var(--wa-border-radius-m)" }),
+  ownShape: makeRule(".round-btn", { "border-radius": "50%" }),
+  ghost: makeRule(".shop-btn--ghost", { background: "transparent", "border-color": "var(--wa-color-surface-border)" }),
+  ghostHover: makeRule(".shop-btn--ghost:hover", { background: "pink", "border-color": "var(--shop-line)" }),
+  tinted: makeRule(".shop-btn--tint", { background: "pink", "border-color": "var(--wa-color-surface-border)" }),
 };
 const later = makeRule(".list-header", { "background-color": "var(--primary-color)" });
 const sheet = makeSheet(...Object.values(rules));
@@ -184,6 +189,25 @@ def test_cards_take_the_shape_of_the_theme_and_panes_do_not() -> None:
     assert rules["card"]["border-radius"] == "var(--ha-card-border-radius, var(--wa-border-radius-l))"
     assert rules["card"]["border-color"] == "var(--ha-card-border-color, var(--wa-color-surface-border))"
     assert "border-color" not in rules["pane"]
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_buttons_an_app_draws_itself_match_the_buttons_of_home_assistant() -> None:
+    """Regression: framed apps showed rounded rectangles and outlines beside the capsules of Home Assistant."""
+    rules = rules_of(run())
+    assert rules["capsule"]["border-radius"] == (
+        "var(--ha-button-border-radius, var(--ha-border-radius-pill, var(--wa-border-radius-m)))"
+    )
+    assert rules["ghost"] == {
+        "background": "var(--themes-button-secondary-background, transparent)",
+        "border-color": "var(--themes-button-secondary-border-color, var(--wa-color-surface-border))",
+    }
+    assert rules["ghostHover"] == {
+        "background": "var(--themes-button-secondary-hover-background, pink)",
+        "border-color": "var(--themes-button-secondary-border-color, var(--shop-line))",
+    }
+    assert rules["ownShape"] == {"border-radius": "50%"}
+    assert rules["tinted"] == {"background": "pink", "border-color": "var(--wa-color-surface-border)"}
 
 
 @pytest.mark.skipif(NODE is None, reason="Node.js is not installed")

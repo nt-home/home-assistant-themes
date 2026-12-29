@@ -757,3 +757,40 @@ def test_the_selected_tab_is_not_marked_by_colour_alone(name: str) -> None:
     assert theme["themes-tab-border-radius"] == "var(--ha-border-radius-pill)"
     ringed = "var(--nth-boundary)" in _scope(theme, "light")["themes-tab-active-shadow"]
     assert ringed is (name == HIGH_CONTRAST)
+
+
+BUTTON_PAIRS = (
+    ("themes-button-secondary-color", "secondary", "neutral"),
+    ("themes-button-destructive-color", "destructive", "danger"),
+)
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("name", list(THEMES))
+def test_secondary_and_destructive_buttons_are_readable(name: str, mode: str) -> None:
+    """AD-057, D-D14: labels reach 4.5:1 at rest and on hover, and a destructive button is never a solid red fill."""
+    theme = THEMES[name]
+    for colour, kind, palette in BUTTON_PAIRS:
+        for key, state in ((f"themes-button-{kind}-background", 0), (f"themes-button-{kind}-hover-background", 1)):
+            token = f"ha-color-fill-{palette}-normal-{('resting', 'hover')[state]}"
+            assert theme[key] == f"var(--{token})"
+            fill = _token(theme, mode, token, PALETTES[palette], STOCK_FILL_STEPS[mode]["normal"][state])
+            ratio = _ratio(_resolve(theme, mode, colour), fill)
+            assert ratio >= TEXT_MINIMUM, f"{name} {mode} {key}: {ratio:.2f}"
+
+
+@pytest.mark.parametrize("name", list(THEMES))
+def test_only_the_contrast_theme_draws_a_line_around_buttons(name: str) -> None:
+    expected = "var(--nth-boundary)" if name == HIGH_CONTRAST else "transparent"
+    assert THEMES[name]["themes-button-secondary-border-color"] == expected
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("name", list(THEMES))
+def test_media_icons_and_list_follow_the_theme(name: str, mode: str) -> None:
+    """D-D15: the icons of the Media page use the icon colour of every other page, and its list is a card."""
+    theme = THEMES[name]
+    assert theme["themes-media-icon-color"] == "var(--state-icon-color)"
+    assert _ratio(_resolve(theme, mode, "themes-media-icon-color"), _resolve(theme, mode, CARD)) >= GLYPH_MINIMUM
+    assert _resolve(theme, mode, "themes-media-list-background") == _resolve(theme, mode, CARD)
+    assert theme["themes-media-list-border-radius"] == "var(--ha-card-border-radius)"
