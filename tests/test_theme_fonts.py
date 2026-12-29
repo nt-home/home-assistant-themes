@@ -110,6 +110,12 @@ STOCK_RULES: dict[str, dict[str, dict[str, str]]] = {
         "lit-virtualizer.grouped": {"scroll-padding-top": ROW_HEIGHT},
     },
     "notification-item-template": {"ha-card .header": {"font-size": "var(--ha-font-size-2xl)", "font-weight": "400"}},
+    "ha-icon-button-group": {":host": {"background-color": "#8b91971a"}},
+    "ha-media-player-browse": {
+        ".child .icon": {"color": "rgb(0, 169, 247)"},
+        "ha-card .image": {"border-radius": "var(--ha-border-radius-sm)"},
+        ".header-content .img": {"border-radius": "2px"},
+    },
     "ha-toast": {".toast": {"border-radius": "var(--ha-border-radius-sm)"}},
     "ha-panel-calendar": {
         "ha-full-calendar": {"--calendar-border-radius": "0", "--calendar-border-width": "1px 0"},
@@ -410,6 +416,114 @@ def test_the_tab_bar_of_phones_stays_as_it_is() -> None:
     assert selectors
     assert all(":not([narrow])" in selector for selector in selectors)
     assert extended["hass-tabs-subpage"].count("#tabbar") == extended["hass-tabs-subpage"].count(":not(.bottom-bar)")
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_toggle_groups_are_the_same_segmented_control_as_tabs() -> None:
+    """Regression: UI and YAML mode were a solid and a tinted blue button joined together."""
+    extended = run("system-ui")["extended"]
+    assert isinstance(extended, dict)
+    group = extended["ha-button-toggle-group"]
+    assert group.startswith("@container style(--themes-tab-track-background) {")
+    assert "wa-button-group::part(base) { background: var(--themes-tab-track-background);" in group
+    assert "ha-button[appearance=accent]::before { background: var(--themes-tab-active-background);" in group
+    for name in ("padding", "height:", " width:", "flex", "pointer-events", "margin"):
+        assert name not in group, name
+    assert joined("ha-icon-button-group")[":host"] == {
+        "background-color": "var(--themes-tab-track-background, #8b91971a)"
+    }
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_bordered_and_destructive_buttons_use_the_theme_only_while_it_declares_them() -> None:
+    """Regression: buttons mixed outlines, tints and solid red, and the player picker looked like the main action."""
+    extended = run("system-ui")["extended"]
+    assert isinstance(extended, dict)
+    for tag in ("ha-button", "ha-outlined-icon-button", "ha-bar-media-player"):
+        assert extended[tag].startswith("@container style(--themes-button-secondary-background) {"), tag
+        assert "border-color: var(--themes-button-secondary-border-color);" in extended[tag], tag
+        for name in ("padding", "height:", " width:", "pointer-events", "display"):
+            assert name not in extended[tag], f"{tag} {name}"
+    destructive = extended["ha-button"].partition("@container style(--themes-button-destructive-background) {")[2]
+    assert ":host([variant=danger][appearance~=accent])" in destructive
+    assert "--wa-color-on-loud: var(--themes-button-destructive-color);" in destructive
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_the_media_browser_takes_its_look_from_the_theme_and_falls_back_to_stock() -> None:
+    """Regression: the Media page had its own light blue, square picture corners and rows without a surface."""
+    assert joined("ha-media-player-browse") == {
+        ".child .icon": {"color": "var(--themes-media-icon-color, rgb(0, 169, 247))"},
+        "ha-card .image": {"border-radius": "var(--themes-media-image-border-radius, var(--ha-border-radius-sm))"},
+        ".header-content .img": {"border-radius": "var(--themes-media-cover-border-radius, 2px)"},
+    }
+    extended = run("system-ui")["extended"]
+    assert isinstance(extended, dict)
+    rows = extended["ha-media-player-browse-list-item"]
+    assert rows.startswith("@container style(--themes-media-list-background) {")
+    assert "background: var(--themes-media-list-background);" in rows
+    for name in ("padding", "height:", " width:", "margin"):
+        assert name not in rows, name
+
+
+GLYPH_HARNESS = """
+const [script, kind] = process.argv.slice(1);
+const BLUE = [0, 169, 247, 255];
+const PICTURES = { glyph: [[2, 171, 248, 255], [0, 0, 0, 0]], logo: [[2, 171, 248, 255], [200, 30, 30, 255]],
+  empty: [[0, 0, 0, 0]], broken: [], remote: [[2, 171, 248, 255]] };
+const loaded = [];
+class CSSStyleSheet { cssRules = []; replaceSync() {} insertRule(rule) { this.cssRules.push(rule); } }
+class Image { async decode() { loaded.push(this.src); if (kind === "broken") throw new Error("broken"); } }
+const context = () => ({
+  data: [], fillRect(x, y, w, h) { for (let i = 0; i < w * h; i += 1) this.data.push(...BLUE); },
+  drawImage(picture, x, y, w, h) {
+    for (let i = 0; i < w * h; i += 1) this.data.push(...PICTURES[kind][i % PICTURES[kind].length]);
+  },
+  getImageData() { return { data: this.data }; },
+});
+class Thumbnail { updated() { this.native = true; } }
+const icon = { selectorText: ".child .icon", style: { getPropertyValue: () => "rgb(0, 169, 247)", setProperty() {} } };
+const Browse = class { static elementStyles = [{ styleSheet: { cssRules: [icon], insertRule() {} } }]; };
+const parts = { "ha-media-browser-thumbnail": Thumbnail, "ha-media-player-browse": Browse };
+Object.assign(globalThis, {
+  CSSStyleSheet, Image, window: {}, location: { href: "http://home.invalid/media", origin: "http://home.invalid" },
+  CanvasRenderingContext2D: class { get font() { return ""; } set font(value) {} },
+  MutationObserver: class { observe() {} },
+  getComputedStyle: () => ({ backgroundSize: "40%", getPropertyValue: () => "" }),
+  customElements: { whenDefined: (name) => (parts[name] ? Promise.resolve(parts[name]) : new Promise(() => {})) },
+  document: { documentElement: {}, head: { appendChild() {} }, createElement: () => ({ getContext: context }) },
+});
+(0, eval)(require("node:fs").readFileSync(script, "utf8"));
+setTimeout(() => {
+  const host = kind === "remote" ? "http://brands.invalid" : "";
+  const props = {};
+  const image = { style: {
+    backgroundImage: `url("${host}/icon.png")`, setProperty: (name, value) => { props[name] = value; },
+  } };
+  const thumbnail = Object.assign(new Thumbnail(), { renderRoot: { querySelector: () => image } });
+  thumbnail.updated(new Map());
+  thumbnail.updated(new Map());
+  const bare = Object.assign(new Thumbnail(), { renderRoot: { querySelector: () => null } });
+  bare.updated(new Map());
+  const report = () => ({ native: thumbnail.native && bare.native, props, loads: loaded.length });
+  setTimeout(() => console.log(JSON.stringify(report())), 20);
+});
+"""
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+@pytest.mark.parametrize(
+    ("kind", "themed", "loads"),
+    [("glyph", True, 1), ("logo", False, 1), ("empty", False, 1), ("broken", False, 1), ("remote", False, 0)],
+)
+def test_only_the_media_icons_of_home_assistant_take_the_theme_colour(kind: str, themed: bool, loads: int) -> None:
+    """Logos of other products keep their colours, and no picture is read from another server or read twice."""
+    assert NODE is not None
+    result = subprocess.run(  # noqa: S603 - fixed local script, no shell and no user input
+        [NODE, "-e", GLYPH_HARNESS, str(SCRIPT), kind], capture_output=True, check=True, text=True, timeout=30
+    )
+    expected = {"--nth-glyph-size": "40%", "--nth-glyph": 'url("/icon.png")'} if themed else {}
+    assert json.loads(result.stdout) == {"native": True, "props": expected, "loads": loads}
 
 
 PANEL_HARNESS = """

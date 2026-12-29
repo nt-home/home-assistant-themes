@@ -1,5 +1,5 @@
 # =============================================================================
-# NTHome Liquid Glass v5.10  (2026-12-28)
+# NTHome Liquid Glass v5.11  (2026-12-29)
 # Home Assistant theme for phones and tablets, modelled on Apple Home and the
 # Apple Human Interface Guidelines (HIG), with matching light and dark modes.
 # Two themes in this file:
@@ -44,6 +44,8 @@
 #     colour of their calendar and use the text colour and sizes of the theme (D18, D-D12).
 #   - v5.9: tabs are a segmented control with a raised capsule instead of an underline (D18, D-D13).
 #   - v5.10: the outline widths of fields are tokens too, so no visual value is left in the scripts (D20).
+#   - v5.11: toggle groups are segmented controls, bordered buttons are grey fills, destructive buttons are red text on
+#     a tint, and the Media page uses the theme for its icons, corners, list and player button (D-D14, D-D15).
 #   - Glass stays on the navigation and overlay layer (header, sidebar, dialogs, sheets, scrims).
 #     Cards are the content layer: solid, with no blur (HIG Materials).
 #   - Text sizes never fall below 11 px (HIG minimum for iOS); body is 17 px.
@@ -136,6 +138,24 @@ NTHome Liquid Glass:
   themes-tab-border-radius: "var(--ha-border-radius-pill)"
   themes-tab-active-color: "var(--primary-text-color)"
   themes-tab-active-weight: "var(--ha-font-weight-bold)"
+  # Buttons (script, D18, D-D14). Secondary: every bordered button is a grey fill. Destructive: red text on a tint.
+  themes-button-secondary-background: "var(--ha-color-fill-neutral-normal-resting)"
+  themes-button-secondary-hover-background: "var(--ha-color-fill-neutral-normal-hover)"
+  themes-button-secondary-color: "var(--primary-text-color)"
+  themes-button-secondary-border-color: "transparent"
+  themes-button-destructive-background: "var(--ha-color-fill-danger-normal-resting)"
+  themes-button-destructive-hover-background: "var(--ha-color-fill-danger-normal-hover)"
+  themes-button-destructive-color: "var(--ha-color-on-danger-normal)"
+  # Media page (script, D18, D-D15).
+  themes-media-icon-color: "var(--state-icon-color)"
+  themes-media-image-border-radius: "var(--ha-card-border-radius) var(--ha-card-border-radius) 0 0"
+  themes-media-cover-border-radius: "var(--ha-border-radius-md)"
+  themes-media-title-padding: "var(--ha-space-4)"
+  themes-media-list-background: "var(--card-background-color)"
+  themes-media-list-border-radius: "var(--ha-card-border-radius)"
+  themes-media-list-margin: "var(--ha-space-4)"
+  themes-media-list-separator-color: "var(--divider-color)"
+  themes-media-list-separator-inset: "var(--ha-space-4)"
   # Fields, applied by theme-fonts.js (D18): a filled box with 12 px corners and a full outline instead of the stock
   # underline (AD-012, AD-062, D-D11). The parts of a time field share the outline of their group.
   themes-field-border-radius: "var(--ha-border-radius-md)"
@@ -530,6 +550,10 @@ NTHome Liquid Glass:
   ha-color-border-neutral-normal: "var(--nth-boundary)"
   ha-color-border-danger-normal: "var(--error-color)"
   ha-color-on-error-normal: "var(--ha-color-on-danger-normal)"
+  ha-color-on-disabled-quiet: "var(--disabled-text-color)"
+  ha-color-on-disabled-normal: "var(--disabled-text-color)"
+  ha-color-on-disabled-loud: "var(--disabled-text-color)"
+  ha-color-fill-disabled-loud-resting: "var(--ha-color-fill-disabled-normal-resting)"
   # White labels reach 4.5:1 on this grey, and it reaches 3:1 on cards, in both modes.
   history-unknown-color: "#6C6C70"
   outline-hover-color: "var(--nth-boundary)"
@@ -1173,6 +1197,24 @@ NTHome Liquid Glass Contrast:
   themes-tab-border-radius: "var(--ha-border-radius-pill)"
   themes-tab-active-color: "var(--primary-text-color)"
   themes-tab-active-weight: "var(--ha-font-weight-bold)"
+  # Buttons (script, D18, D-D14). Secondary: every bordered button is a grey fill. Destructive: red text on a tint.
+  themes-button-secondary-background: "var(--ha-color-fill-neutral-normal-resting)"
+  themes-button-secondary-hover-background: "var(--ha-color-fill-neutral-normal-hover)"
+  themes-button-secondary-color: "var(--primary-text-color)"
+  themes-button-secondary-border-color: "var(--nth-boundary)"
+  themes-button-destructive-background: "var(--ha-color-fill-danger-normal-resting)"
+  themes-button-destructive-hover-background: "var(--ha-color-fill-danger-normal-hover)"
+  themes-button-destructive-color: "var(--ha-color-on-danger-normal)"
+  # Media page (script, D18, D-D15).
+  themes-media-icon-color: "var(--state-icon-color)"
+  themes-media-image-border-radius: "var(--ha-card-border-radius) var(--ha-card-border-radius) 0 0"
+  themes-media-cover-border-radius: "var(--ha-border-radius-md)"
+  themes-media-title-padding: "var(--ha-space-4)"
+  themes-media-list-background: "var(--card-background-color)"
+  themes-media-list-border-radius: "var(--ha-card-border-radius)"
+  themes-media-list-margin: "var(--ha-space-4)"
+  themes-media-list-separator-color: "var(--divider-color)"
+  themes-media-list-separator-inset: "var(--ha-space-4)"
   # Fields, applied by theme-fonts.js (D18): a filled box with 12 px corners and a full outline instead of the stock
   # underline (AD-012, AD-062, D-D11). The parts of a time field share the outline of their group.
   themes-field-border-radius: "var(--ha-border-radius-md)"
@@ -1566,6 +1608,10 @@ NTHome Liquid Glass Contrast:
   ha-color-border-neutral-normal: "var(--nth-boundary)"
   ha-color-border-danger-normal: "var(--error-color)"
   ha-color-on-error-normal: "var(--ha-color-on-danger-normal)"
+  ha-color-on-disabled-quiet: "var(--disabled-text-color)"
+  ha-color-on-disabled-normal: "var(--disabled-text-color)"
+  ha-color-on-disabled-loud: "var(--disabled-text-color)"
+  ha-color-fill-disabled-loud-resting: "var(--ha-color-fill-disabled-normal-resting)"
   # White labels reach 4.5:1 on this grey, and it reaches 3:1 on cards, in both modes.
   history-unknown-color: "#6C6C70"
   outline-hover-color: "var(--nth-boundary)"

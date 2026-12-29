@@ -34,7 +34,9 @@
   };
   const SAME_NAME = [
     "--app-header-background-color", "--app-header-text-color", "--app-header-border-bottom",
-    "--ha-card-border-radius", "--ha-card-border-color",
+    "--ha-card-border-radius", "--ha-card-border-color", "--ha-button-border-radius", "--ha-border-radius-pill",
+    "--themes-button-secondary-background", "--themes-button-secondary-hover-background",
+    "--themes-button-secondary-border-color",
   ];
   for (const role of ["brand", "neutral", "success", "warning", "danger"]) {
     for (const part of ["fill", "border", "on"]) {
@@ -49,6 +51,7 @@
   const CARD = /^\.([\w-]+-)?card$/;
   const CARD_BORDER = "--wa-color-surface-border";
   const BADGE = /badge$/;
+  const BUTTON = /^\.[\w-]*(btn|button)(--?[\w-]+)?(:hover)?$/;
   const MODE_PROPERTY = /^_?(is)?dark(mode)?$/i;
   const EDITOR_RULE =
     ".cm-editor :is(.cm-scroller, .cm-content, .cm-gutters) { font-family: var(--wa-font-family-code) !important; }";
@@ -113,11 +116,30 @@
     style.setProperty("border-color", `var(--ha-card-border-color, var(${CARD_BORDER}))`);
   };
 
+  // A button that an app draws itself takes the capsule of the buttons of Home Assistant if it has the corners of the
+  // library. If it is only an outline in the line colour of the library, it becomes the secondary button of the theme.
+  const themeButton = ({ style, selectorText }, outlined) => {
+    const radius = style.getPropertyValue("border-radius");
+    if (radius.startsWith("var(--wa-border-radius-")) {
+      style.setProperty("border-radius", `var(--ha-button-border-radius, var(--ha-border-radius-pill, ${radius}))`);
+    }
+    const [name, hover] = selectorText.split(":");
+    const line = style.getPropertyValue("border-color");
+    if (!hover && line === `var(${CARD_BORDER})` && style.getPropertyValue("background") === "transparent") {
+      outlined.add(name);
+    }
+    if (!outlined.has(name) || !line) return;
+    style.setProperty("border-color", `var(--themes-button-secondary-border-color, ${line})`);
+    const fill = hover ? "--themes-button-secondary-hover-background" : "--themes-button-secondary-background";
+    style.setProperty("background", `var(${fill}, ${style.getPropertyValue("background")})`);
+  };
+
   const restyle = (state, component) => {
     for (const { styleSheet: sheet } of component.elementStyles ?? []) {
       if (!sheet || state.sheets.has(sheet)) continue;
       state.sheets.add(sheet);
       const logos = [];
+      const outlined = new Set();
       let editor = false;
       for (const rule of sheet.cssRules) {
         if (!rule.selectorText) continue;
@@ -135,6 +157,7 @@
           const ring = rule.style.getPropertyValue("box-shadow");
           if (state.accent.some((name) => ring.includes(`var(${name})`))) rule.style.setProperty("box-shadow", "none");
         }
+        if (selectors.length === 1 && BUTTON.test(selectors[0])) themeButton(rule, outlined);
         editor ||= rule.selectorText.includes(".cm-");
       }
       if (logos.length) {

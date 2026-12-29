@@ -26,10 +26,12 @@ A Home Assistant custom integration that installs pre-defined interface themes a
 - Shows the theme wallpaper behind the notification drawer, the calendar page (Local Calendar, Holiday and every other calendar) and the panels that other integrations add, such as BTR TTLock and WebAuthn MFA.
 - Tints calendar events with the colour of their calendar and writes them in the text colour and sizes of the theme, on the calendar page and in the calendar card.
 - Shows the tabs of settings pages, dashboards, Tools and dialogs as a segmented control with a raised capsule instead of an underline; phones keep the tab bar at the bottom.
+- Gives buttons four consistent looks: a solid accent capsule for the main action, a grey fill instead of an outline for secondary actions, red text on a red tint for destructive actions, and a segmented control for toggle groups such as UI mode and YAML mode in Tools. The Contrast theme adds an outline to secondary buttons.
+- Styles the Media page like every other page: the icons of Home Assistant take the icon colour of the theme, the list becomes one rounded group with separators, and logos of other products keep their own colours.
 - Keeps the text of clickable rows, such as Voice assistants in the entity settings, away from the edge of their highlight.
 - Validates every theme file before use: no remote URLs, CSS escapes or comments, remote image functions, scripts, YAML aliases, duplicate keys or oversized files.
 - Themes the pages of apps (add-ons) and other same-origin iframe pages through a small bundled frontend script.
-- Gives every app that is built on the component library of Home Assistant also the fonts, text sizes, corners, status colours, bars, cards and light or dark mode of the active theme.
+- Gives every app that is built on the component library of Home Assistant also the fonts, text sizes, corners, status colours, bars, cards, buttons and light or dark mode of the active theme.
 - Uses the theme font for dialog titles, large values, the sidebar and chart text, where Home Assistant names its own font, through another small script. The same script gives the rows of settings tables the text size and spacing of their headers.
 - Takes every colour, size, font and shape from the theme file: the scripts hold no visual value of their own, and where a theme sets nothing the value of Home Assistant stays in force.
 - Offers an optional Security dashboard, off by default: one page in the sidebar with the latest camera alert images, the cameras, favourites, locks, alarms, sensors, active alerts and recent activity. It finds the devices by itself or by label, and uses the cards of Home Assistant.

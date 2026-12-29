@@ -13,7 +13,8 @@
  * Home Assistant also fixes the shape of its fields, notifications, toasts and calendar (D18). The module
  * adds rules to those components that read --themes-* tokens, and lets custom panels, which integrations
  * from the Marketplace bring along, show the wallpaper of the theme and its field and button shape.
- * It draws tabs as a segmented control, gives clickable rows without side padding a margin around their text and draws
+ * It draws tabs and toggle groups as a segmented control, gives bordered and destructive buttons and the media browser
+ * the look of the theme, gives clickable rows without side padding a margin around their text and draws
  * calendar events in the text colour and sizes of the theme.
  * With the standard theme every value is the stock one, so nothing changes. It reads nothing from
  * the network and touches no colour or behaviour.
@@ -253,6 +254,174 @@
     }`,
     ":host(:focus-visible) .tab { border-radius: var(--themes-tab-border-radius); }",
   ]);
+
+  // Toggle groups, such as UI and YAML mode, are the same segmented control as the tabs. Home Assistant joins solid and
+  // tinted buttons instead. The buttons keep their size and turn transparent, so the track and the segment show through.
+  extendWhen("ha-button-toggle-group", TABS, [
+    `wa-button-group::part(base) {
+      background: var(--themes-tab-track-background); border-radius: var(--themes-tab-border-radius);
+    }`,
+    `ha-button {
+      position: relative; isolation: isolate;
+      --wa-color-fill-normal: transparent; --wa-color-on-normal: var(--primary-text-color);
+      --wa-color-fill-loud: transparent; --wa-color-on-loud: var(--themes-tab-active-color);
+      --button-color-fill-normal-hover: transparent; --button-color-fill-normal-active: transparent;
+      --button-color-fill-loud-hover: transparent; --button-color-fill-loud-active: transparent;
+      --ha-color-fill-disabled-normal-resting: transparent; --ha-color-fill-disabled-loud-resting: transparent;
+      --ha-color-on-disabled-normal: var(--disabled-text-color); --ha-color-on-disabled-loud: var(--secondary-text-color);
+    }`,
+    "ha-button[appearance=accent] { --wa-font-weight-action: var(--themes-tab-active-weight); }",
+    `ha-button::before {
+      content: ""; position: absolute; z-index: -1; inset: var(--themes-tab-gap);
+      border-radius: var(--themes-tab-border-radius);
+    }`,
+    `ha-button[appearance=accent]::before {
+      background: var(--themes-tab-active-background); box-shadow: var(--themes-tab-active-shadow);
+    }`,
+    `@media (hover: hover) {
+      ha-button[appearance=filled]:hover::before { background: var(--themes-tab-track-background); }
+    }`,
+  ]);
+  // The icon groups of the light, cover and climate dialogs have the same track in a fixed grey.
+  retheme("ha-icon-button-group", { ":host": { "background-color": token("--themes-tab-track-background") } });
+
+  // Bordered buttons: Apple fills them in grey and draws no line. The Contrast theme declares a line.
+  const SECONDARY = "style(--themes-button-secondary-background)";
+  const secondaryEdge = "border-color: var(--themes-button-secondary-border-color);";
+  extendWhen("ha-button", SECONDARY, [
+    `:host([appearance~=outlined]) .button:not(.disabled) {
+      color: var(--wa-color-on-normal); background-color: var(--themes-button-secondary-background); ${secondaryEdge}
+    }`,
+    `:host([appearance~=outlined]) .button.disabled {
+      background-color: var(--ha-color-fill-disabled-normal-resting); ${secondaryEdge}
+    }`,
+    `@media (hover: hover) {
+      :host([appearance~=outlined]) .button:not(.disabled):not(.loading):hover {
+        color: var(--wa-color-on-normal); background-color: var(--themes-button-secondary-hover-background);
+      }
+    }`,
+  ]);
+  extendWhen("ha-outlined-icon-button", SECONDARY, [
+    `:host ha-button::part(base) { background-color: var(--themes-button-secondary-background); ${secondaryEdge} }`,
+    `:host([disabled]) ha-button::part(base) { ${secondaryEdge} }`,
+    `@media (hover: hover) {
+      :host(:not([disabled])) ha-button:hover::part(base) {
+        background-color: var(--themes-button-secondary-hover-background);
+      }
+    }`,
+  ]);
+  // A destructive button is never the prominent one of a view, so it loses its solid red fill but stays red.
+  extendWhen("ha-button", "style(--themes-button-destructive-background)", [
+    `:host([variant=danger][appearance~=accent]) {
+      --wa-color-fill-loud: var(--themes-button-destructive-background);
+      --wa-color-on-loud: var(--themes-button-destructive-color);
+      --button-color-fill-loud-hover: var(--themes-button-destructive-hover-background);
+      --button-color-fill-loud-active: var(--themes-button-destructive-background);
+    }`,
+  ]);
+
+  // Media: the player picker opens a menu, so it is a secondary button and not the prominent action of the page.
+  extendWhen("ha-bar-media-player", SECONDARY, [
+    `.choose-player ha-button[slot=field] {
+      --wa-color-fill-loud: var(--themes-button-secondary-background);
+      --wa-color-on-loud: var(--themes-button-secondary-color);
+      --button-color-fill-loud-hover: var(--themes-button-secondary-hover-background);
+      --button-color-fill-loud-active: var(--themes-button-secondary-background);
+    }`,
+    `.choose-player ha-button[slot=field]::part(base) { ${secondaryEdge} }`,
+  ]);
+  // Home Assistant names the colour of its own media icons in this rule. It is kept to recognise the same icons where
+  // they are pictures.
+  let glyphColour = "";
+  const MEDIA_ICON = "--themes-media-icon-color";
+  retheme("ha-media-player-browse", {
+    ".child .icon": { color: (stock) => token(MEDIA_ICON)(glyphColour = stock) },
+    "ha-card .image": { "border-radius": token("--themes-media-image-border-radius") },
+    ".header-content .img": { "border-radius": token("--themes-media-cover-border-radius") },
+  });
+  extend("ha-media-player-browse", [
+    ".child ha-card .title { padding-inline-end: var(--themes-media-title-padding, 0px); }",
+  ]);
+  // The list becomes one inset group, as in the settings: a card with round ends and lines that start at the content.
+  // The first and last rows that exist carry the round ends, because only the rows in view exist.
+  const MEDIA_LIST = "style(--themes-media-list-background)";
+  const ROWS = "of ha-media-player-browse-list-item";
+  extendWhen("ha-media-player-browse", MEDIA_LIST, [
+    "ha-list-virtualized { margin-inline: var(--themes-media-list-margin); }",
+  ]);
+  extendWhen("ha-media-player-browse-list-item", MEDIA_LIST, [
+    ":host { background: var(--themes-media-list-background); }",
+    `:host(:nth-child(1 ${ROWS})) {
+      border-start-start-radius: var(--themes-media-list-border-radius);
+      border-start-end-radius: var(--themes-media-list-border-radius);
+    }`,
+    `:host(:nth-last-child(1 ${ROWS})) {
+      border-end-start-radius: var(--themes-media-list-border-radius);
+      border-end-end-radius: var(--themes-media-list-border-radius);
+    }`,
+    `:host(:not(:nth-last-child(1 ${ROWS})))::after {
+      content: ""; position: absolute; inset: auto 0 0 var(--themes-media-list-separator-inset);
+      border-block-end: var(--ha-border-width-sm) solid var(--themes-media-list-separator-color); pointer-events: none;
+    }`,
+  ]);
+
+  // The sources of Home Assistant itself, such as Camera, come as pictures in one flat colour, which no variable
+  // reaches. Such a picture becomes the mask of the theme colour. Logos of other products keep their own colours: a
+  // picture counts only if every solid pixel has the colour that Home Assistant names above. Nothing is loaded from
+  // another server, and a picture that cannot be read stays as it is.
+  const SAMPLE = 32;
+  const TOLERANCE = 12;
+  const glyphs = new Map();
+  const pixels = (draw) => {
+    const context = Object.assign(document.createElement("canvas"), { width: SAMPLE, height: SAMPLE }).getContext("2d");
+    draw(context);
+    return context.getImageData(0, 0, SAMPLE, SAMPLE).data;
+  };
+  const isGlyph = async (url) => {
+    if (!glyphColour || new URL(url, location.href).origin !== location.origin) return false;
+    try {
+      const picture = Object.assign(new Image(), { src: url });
+      await picture.decode();
+      const wanted = pixels((context) => {
+        context.fillStyle = glyphColour;
+        context.fillRect(0, 0, SAMPLE, SAMPLE);
+      });
+      const found = pixels((context) => context.drawImage(picture, 0, 0, SAMPLE, SAMPLE));
+      let solid = 0;
+      for (let at = 0; at < found.length; at += 4) {
+        if (found[at + 3] < 255) continue;
+        solid += 1;
+        for (let part = at; part < at + 3; part += 1) {
+          if (Math.abs(found[part] - wanted[part]) > TOLERANCE) return false;
+        }
+      }
+      return solid > 0;
+    } catch {
+      return false;
+    }
+  };
+  extendWhen("ha-media-browser-thumbnail", `style(${MEDIA_ICON})`, [
+    `.image.brand[style*="--nth-glyph"] {
+      background-color: var(${MEDIA_ICON}); background-image: none !important;
+      mask: var(--nth-glyph) center / var(--nth-glyph-size) no-repeat;
+    }`,
+  ]);
+  customElements.whenDefined("ha-media-browser-thumbnail").then(({ prototype }) => {
+    const nativeUpdated = prototype.updated;
+    prototype.updated = function updated(changes) {
+      nativeUpdated?.call(this, changes);
+      const image = this.renderRoot?.querySelector?.(".image.brand");
+      const source = image?.style.backgroundImage;
+      const url = /^url\("(.+)"\)$/.exec(source ?? "")?.[1];
+      if (!url) return;
+      if (!glyphs.has(url)) glyphs.set(url, isGlyph(url));
+      glyphs.get(url).then((glyph) => {
+        if (!glyph || image.style.backgroundImage !== source) return;
+        image.style.setProperty("--nth-glyph-size", getComputedStyle(image).backgroundSize);
+        image.style.setProperty("--nth-glyph", source);
+      });
+    };
+  });
 
   // Notifications: the drawer shows the wallpaper of the theme, and titles use its headline style.
   extend("notification-drawer", [
