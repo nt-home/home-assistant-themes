@@ -110,6 +110,8 @@ STOCK_RULES: dict[str, dict[str, dict[str, str]]] = {
         "lit-virtualizer.grouped": {"scroll-padding-top": ROW_HEIGHT},
     },
     "notification-item-template": {"ha-card .header": {"font-size": "var(--ha-font-size-2xl)", "font-weight": "400"}},
+    "bluetooth-config-dashboard": {".network-card .card-header": {"padding-bottom": "var(--ha-space-2)"}},
+    "ha-config-device-page": {".card-header": {"padding-bottom": "var(--ha-space-3)"}},
     "ha-icon-button-group": {":host": {"background-color": "#8b91971a"}},
     "ha-media-player-browse": {
         ".child .icon": {"color": "rgb(0, 169, 247)"},
@@ -349,7 +351,7 @@ def test_clickable_rows_without_side_padding_get_the_padding_of_the_theme() -> N
     """Regression: the text of rows such as Voice assistants touched the edge of the hover highlight."""
     rows = run("system-ui")["extended"]
     assert isinstance(rows, dict)
-    assert rows["ha-list-item-base"] == (
+    assert rows["ha-list-item-base"].startswith(
         "@container style(--ha-row-item-padding-inline: 0) and style(--themes-row-padding-inline) {"
         " :host([interactive]) .base:has(.headline) { padding-inline: var(--themes-row-padding-inline); } }"
     )
@@ -442,8 +444,9 @@ def test_bordered_and_destructive_buttons_use_the_theme_only_while_it_declares_t
     for tag in ("ha-button", "ha-outlined-icon-button", "ha-bar-media-player"):
         assert extended[tag].startswith("@container style(--themes-button-secondary-background) {"), tag
         assert "border-color: var(--themes-button-secondary-border-color);" in extended[tag], tag
+        buttons = extended[tag].partition("@container style(--themes-media-idle-controls-display)")[0]
         for name in ("padding", "height:", " width:", "pointer-events", "display"):
-            assert name not in extended[tag], f"{tag} {name}"
+            assert name not in buttons, f"{tag} {name}"
     destructive = extended["ha-button"].partition("@container style(--themes-button-destructive-background) {")[2]
     assert ":host([variant=danger][appearance~=accent])" in destructive
     assert "--wa-color-on-loud: var(--themes-button-destructive-color);" in destructive
@@ -464,6 +467,60 @@ def test_the_media_browser_takes_its_look_from_the_theme_and_falls_back_to_stock
     assert "background: var(--themes-media-list-background);" in rows
     for name in ("padding", "height:", " width:", "margin"):
         assert name not in rows, name
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_lists_draw_lines_between_rows_only_while_the_theme_asks_for_it() -> None:
+    """Regression: the lists of Settings and Profile had no lines, unlike the list of the Media page."""
+    extended = run("system-ui")["extended"]
+    assert isinstance(extended, dict)
+    lists = extended["ha-list-base"]
+    assert lists.startswith("@container style(--themes-list-separator-color) and (not style(--ha-list-gap))")
+    assert ":nth-last-child(1 of [ha-list-item])" in lists
+    assert "[role=option]" in lists
+    rows = extended["ha-list-item-base"]
+    assert "solid var(--themes-list-separator-color);" in rows
+    assert "::slotted(ha-icon-next) { color: var(--themes-list-chevron-color); }" in rows
+    drawn = rows.partition("@container style(--nth-list-line) {")[2].partition("@container")[0]
+    for name in ("padding", "height:", "margin", "display"):
+        assert name not in drawn, name
+    assert "--nth-list-line: 1;" in extended["ha-media-player-browse-list-item"]
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+@pytest.mark.parametrize("tag", ["ha-sidebar", "ha-config-integration-page", "ha-picker-combo-box", "hui-map-overview"])
+def test_navigation_menus_and_lists_with_lines_of_their_own_get_no_second_line(tag: str) -> None:
+    extended = run("system-ui")["extended"]
+    assert isinstance(extended, dict)
+    assert extended[tag] == "ha-list-base, ha-list-nav { --nth-list-plain: 1; }"
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_a_button_in_a_card_title_keeps_a_distance_from_the_first_row() -> None:
+    """Regression: Show map on the Bluetooth page touched the highlight of the row below it."""
+    assert joined("bluetooth-config-dashboard")[".network-card .card-header"] == {
+        "padding-bottom": "var(--themes-card-header-gap, var(--ha-space-2))"
+    }
+    assert joined("ha-config-device-page")[".card-header"] == {
+        "padding-bottom": "var(--themes-card-header-gap, var(--ha-space-3))"
+    }
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_the_position_slider_is_centred_while_nothing_plays() -> None:
+    """Regression: an empty row of buttons pushed the slider below the label and the player button."""
+    extended = run("system-ui")["extended"]
+    assert isinstance(extended, dict)
+    bar = extended["ha-bar-media-player"].partition("style(--themes-media-idle-controls-display) {")[2]
+    assert ".controls:not(:has(*)) { display: var(--themes-media-idle-controls-display); }" in bar
+    assert bar.count(":host(:not([narrow]))") == 2
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_a_disabled_button_is_not_dimmed_twice() -> None:
+    extended = run("system-ui")["extended"]
+    assert isinstance(extended, dict)
+    assert ":host([disabled]) { opacity: 1; }" in extended["ha-button"]
 
 
 GLYPH_HARNESS = """

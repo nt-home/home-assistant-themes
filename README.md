@@ -1,5 +1,5 @@
 # Home Assistant Themes
-![Language](https://img.shields.io/badge/language-Python-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Version](https://img.shields.io/badge/version-1.9.0-informational) ![Build](https://img.shields.io/github/actions/workflow/status/nt-home/home-assistant-themes/ci.yml)
+![Language](https://img.shields.io/badge/language-Python-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Version](https://img.shields.io/badge/version-1.10.0-informational) ![Build](https://img.shields.io/github/actions/workflow/status/nt-home/home-assistant-themes/ci.yml)
 
 A Home Assistant custom integration that installs pre-defined interface themes and lets you choose which one the whole interface uses. It ships the Liquid Glass theme pack, modelled on the Apple Human Interface Guidelines, in light, dark and increased-contrast variants.
 
@@ -22,11 +22,12 @@ A Home Assistant custom integration that installs pre-defined interface themes a
 - Offers `NTHome Liquid Glass Contrast` with solid surfaces, stronger edges and 7:1 text for reduced transparency and increased contrast.
 - Colours the whole interface, including the sidebar, dashboards, dialogs, menus, notifications, form fields, code editors, charts, settings pages and list pages such as Dashboards, Automations, Devices and Marketplace, and custom cards that read Home Assistant theme variables, such as Mushroom, Bubble Card, button-card and mini-graph-card.
 - Lets you choose the theme during setup, in the integration options, or with a `select` entity.
-- Gives input fields, text areas, selects, pickers, time fields and fields that hold labels or other chips rounded corners and a full outline instead of the Home Assistant underline, with an accent outline on focus and a red outline when a value is invalid.
+- Gives input fields, text areas, selects, pickers, time fields and fields that hold labels or other chips rounded corners and a light outline in the separator colour instead of the Home Assistant underline (a strong outline in the Contrast theme), with an accent outline on focus and a red outline when a value is invalid.
 - Shows the theme wallpaper behind the notification drawer, the calendar page (Local Calendar, Holiday and every other calendar) and the panels that other integrations add, such as BTR TTLock and WebAuthn MFA.
 - Tints calendar events with the colour of their calendar and writes them in the text colour and sizes of the theme, on the calendar page and in the calendar card.
 - Shows the tabs of settings pages, dashboards, Tools and dialogs as a segmented control with a raised capsule instead of an underline; phones keep the tab bar at the bottom.
 - Gives buttons four consistent looks: a solid accent capsule for the main action, a grey fill instead of an outline for secondary actions, red text on a red tint for destructive actions, and a segmented control for toggle groups such as UI mode and YAML mode in Tools. The Contrast theme adds an outline to secondary buttons.
+- Separates the rows of lists, such as Settings, Profile and the hardware pages, with lines that start at the text, as in the grouped lists of iOS.
 - Styles the Media page like every other page: the icons of Home Assistant take the icon colour of the theme, the list becomes one rounded group with separators, and logos of other products keep their own colours.
 - Keeps the text of clickable rows, such as Voice assistants in the entity settings, away from the edge of their highlight.
 - Validates every theme file before use: no remote URLs, CSS escapes or comments, remote image functions, scripts, YAML aliases, duplicate keys or oversized files.

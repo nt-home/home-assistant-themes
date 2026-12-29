@@ -676,9 +676,9 @@ AA_ON_TOAST = ((TOAST_BACKGROUND, "rest"), ("themes-toast-action-hover-color", "
 @pytest.mark.parametrize("mode", ["light", "dark"])
 @pytest.mark.parametrize("name", list(THEMES))
 def test_field_outlines_meet_non_text_contrast(name: str, mode: str) -> None:
-    """AD-012, D-D11: the outline that replaces the underline reaches 3:1 on cards and on the field itself."""
+    """D-D11, D-D16: focus and error reach 3:1 on cards and on the field, at rest only in the Contrast theme."""
     theme = THEMES[name]
-    for key in FIELD_OUTLINES:
+    for key in FIELD_OUTLINES if name == HIGH_CONTRAST else FIELD_OUTLINES[1:]:
         for surface in (CARD, FORM_BACKGROUNDS[0]):
             ratio = _ratio(_resolve(theme, mode, key), _resolve(theme, mode, surface))
             assert ratio >= GLYPH_MINIMUM, f"{name} {mode} {key} on {surface}: {ratio:.2f}"
@@ -794,3 +794,24 @@ def test_media_icons_and_list_follow_the_theme(name: str, mode: str) -> None:
     assert _ratio(_resolve(theme, mode, "themes-media-icon-color"), _resolve(theme, mode, CARD)) >= GLYPH_MINIMUM
     assert _resolve(theme, mode, "themes-media-list-background") == _resolve(theme, mode, CARD)
     assert theme["themes-media-list-border-radius"] == "var(--ha-card-border-radius)"
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("name", list(THEMES))
+def test_lines_of_lists_and_fields_share_the_separator_colour(name: str, mode: str) -> None:
+    """D-D16: one separator colour for lists and fields; the Contrast theme keeps the control boundary."""
+    theme = THEMES[name]
+    assert theme["themes-list-separator-color"] == "var(--divider-color)"
+    assert theme["themes-list-separator-width"] == "var(--ha-border-width-sm)"
+    assert _resolve(theme, mode, "themes-field-border-color") == _resolve(theme, mode, "divider-color")
+    chevron = _resolve(theme, mode, "themes-list-chevron-color")
+    assert _ratio(chevron, _resolve(theme, mode, CARD)) >= GLYPH_MINIMUM
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("name", list(THEMES))
+def test_the_label_identifies_a_field_with_a_light_outline(name: str, mode: str) -> None:
+    """D-D16, WCAG 1.4.11: the outline may be light only because the label inside the field is readable."""
+    theme = THEMES[name]
+    label = _resolve(theme, mode, SECONDARY_TEXT)
+    assert _ratio(label, _resolve(theme, mode, FORM_BACKGROUNDS[0])) >= TEXT_MINIMUM
