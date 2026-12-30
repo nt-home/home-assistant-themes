@@ -1,0 +1,22 @@
+theme_changed:
+  fields:
+    theme:
+      required: false
+      example: NTHome Liquid Glass
+      selector:
+        text:
+          multiple: true
+
+.dashboard_fields: &dashboard_fields
+  dashboard:
+    required: false
+    example: energy_overview
+    selector:
+      text:
+        multiple: true
+
+dashboard_enabled:
+  fields: *dashboard_fields
+
+dashboard_disabled:
+  fields: *dashboard_fields

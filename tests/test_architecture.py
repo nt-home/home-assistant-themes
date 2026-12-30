@@ -8,16 +8,16 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent / "custom_components" / "home_assistant_themes"
-PRESENTATION = {"config_flow", "select", "diagnostics"}
+PRESENTATION = {"config_flow", "select", "switch", "diagnostics", "logbook", "trigger"}
 FORBIDDEN_THIRD_PARTY = {
     "domain": {"homeassistant", "yaml", "probatio", "voluptuous"},
     "infrastructure": {"probatio", "voluptuous"},
     "application": {"yaml"},
 }
 FORBIDDEN_SIBLINGS = {
-    "domain": {"application", "infrastructure", "const", "config_flow", "select", "diagnostics"},
-    "infrastructure": {"application", "config_flow", "select", "diagnostics"},
-    "application": {"config_flow", "select", "diagnostics"},
+    "domain": {"application", "infrastructure", "const", *PRESENTATION},
+    "infrastructure": {"application", *PRESENTATION},
+    "application": PRESENTATION,
 }
 
 
@@ -54,7 +54,7 @@ def test_layer_imports_point_inward(layer: str, path: Path) -> None:
 
 
 def test_domain_imports_only_stdlib_and_domain() -> None:
-    allowed_siblings = {"errors", "limits", "models", "ports", "validation", "__init__"}
+    allowed_siblings = {"dashboard_validation", "errors", "limits", "models", "ports", "validation", "__init__"}
     for path in _sources(ROOT / "domain"):
         for target in _imports(path):
             if target.startswith("sibling:"):
@@ -78,6 +78,8 @@ def test_only_the_factory_builds_adapters() -> None:
         assert "FrontendAdapter(" not in text
         assert "DirectoryThemeStore(" not in text
         assert "PackagedThemeCatalog(" not in text
+        assert "PackagedDashboardCatalog(" not in text
+        assert "LovelaceDashboardPublisher(" not in text
 
 
 def test_presentation_does_not_import_infrastructure() -> None:

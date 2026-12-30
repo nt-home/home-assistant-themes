@@ -2,22 +2,21 @@
 
 from __future__ import annotations
 
-import logging
-
 from homeassistant.components.select import SelectEntity
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import ThemesConfigEntry
+from .application.activity import async_record_changes
 from .application.authorization import async_require_admin
 from .application.manager import ThemeManager
 from .const import CONF_THEME, DOMAIN, THEME_DEFAULT
 from .domain.errors import ThemeError
 
 PARALLEL_UPDATES = 1
-_LOGGER = logging.getLogger(__name__)
 
 
 async def async_setup_entry(
@@ -46,7 +45,8 @@ class ThemeSelect(SelectEntity):
             entry: The config entry that owns the entity.
         """
         self._entry = entry
-        self._manager: ThemeManager = entry.runtime_data
+        self._manager: ThemeManager = entry.runtime_data.themes
+        self._dashboards = entry.runtime_data.dashboards
         self._attr_unique_id = f"{entry.entry_id}_{CONF_THEME}"
         self._attr_options = list(self._manager.choices)
         self._attr_device_info = DeviceInfo(
@@ -68,17 +68,13 @@ class ThemeSelect(SelectEntity):
         Raises:
             HomeAssistantError: The theme cannot be applied.
         """
-        await async_require_admin(self.hass, self._context)
+        await async_require_admin(self.hass, self._context, CONF_THEME)
         try:
             await self._manager.async_select(option)
         except ThemeError as err:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="select_failed") from err
         self.hass.config_entries.async_update_entry(self._entry, options={**self._entry.options, CONF_THEME: option})
-        _LOGGER.info(
-            "Audit: theme changed to %s (source: %s)", option, "user" if self._context_has_user() else "system"
-        )
+        # The entry may have been unloaded meanwhile; the next setup then records the stored theme.
+        if self._entry.state is ConfigEntryState.LOADED:
+            async_record_changes(self.hass, self._entry.entry_id, option, self._dashboards, self._context)
         self.async_write_ha_state()
-
-    def _context_has_user(self) -> bool:
-        """Return whether the current call was made by a signed-in user."""
-        return self._context is not None and self._context.user_id is not None

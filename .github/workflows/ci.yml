@@ -40,7 +40,7 @@ jobs:
       - name: Pylint
         run: pylint custom_components
       - name: Theme YAML lint
-        run: yamllint -c .yamllint.yaml custom_components/home_assistant_themes/themes custom_components/home_assistant_themes/quality_scale.yaml
+        run: yamllint -c .yamllint.yaml custom_components/home_assistant_themes/themes custom_components/home_assistant_themes/dashboards custom_components/home_assistant_themes/triggers.yaml custom_components/home_assistant_themes/quality_scale.yaml
       - name: Translations match strings
         run: cmp custom_components/home_assistant_themes/strings.json custom_components/home_assistant_themes/translations/en.json
       - name: Tests and coverage

@@ -17,6 +17,7 @@ from homeassistant.components.frontend import (
     UrlManager,
 )
 from homeassistant.components.frontend.helpers import THEME_SCHEMA
+from homeassistant.components.lovelace import LOVELACE_DATA, LovelaceData
 from homeassistant.core import HomeAssistant, ServiceCall
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -68,10 +69,38 @@ def frontend(hass: HomeAssistant) -> Generator[FakeFrontend]:
     hass.data[DATA_EXTRA_MODULE_URL] = UrlManager(lambda *_: None, [])
     hass.http = fake.http
     hass.config.components.add("frontend")
+    hass.config.components.add("lovelace")
+    hass.data[LOVELACE_DATA] = LovelaceData("storage", {}, MagicMock(), {})
     hass.services.async_register("frontend", "reload_themes", fake._reload)
     hass.services.async_register("frontend", "set_theme", fake._set_theme)
     with patch("homeassistant.components.frontend.async_setup", return_value=True):
         yield fake
+
+
+DASHBOARDS_DIR = "custom_components.home_assistant_themes.application.factory.PACKAGED_DASHBOARDS_DIR_NAME"
+SAMPLE_DASHBOARD = """title: {title}
+icon: mdi:sofa
+config:
+  views:
+    - title: Rooms
+      type: sections
+      sections:
+        - type: grid
+          cards:
+            - type: heading
+              heading: Rooms
+"""
+
+
+@pytest.fixture
+def dashboard_dir(tmp_path: Path) -> Generator[Path]:
+    """Offer the dashboards ``rooms`` and ``energy_overview`` from a folder that a test may change."""
+    folder = tmp_path / "packaged_dashboards"
+    folder.mkdir()
+    (folder / "rooms.yaml").write_text(SAMPLE_DASHBOARD.format(title="Rooms"), encoding="utf-8")
+    (folder / "energy_overview.yaml").write_text(SAMPLE_DASHBOARD.format(title="Energy"), encoding="utf-8")
+    with patch(DASHBOARDS_DIR, str(folder)):
+        yield folder
 
 
 @pytest.fixture

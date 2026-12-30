@@ -2,7 +2,7 @@ rules:
   # Bronze
   action-setup:
     status: exempt
-    comment: The integration registers no actions of its own; it calls the frontend actions.
+    comment: No own actions; the select and switch actions change the theme and the dashboards.
   appropriate-polling:
     status: exempt
     comment: Nothing is polled; state changes only on user action.
@@ -14,9 +14,7 @@ rules:
   docs-conditions:
     status: exempt
     comment: The integration provides no conditions.
-  docs-triggers:
-    status: exempt
-    comment: The integration provides no triggers.
+  docs-triggers: done
   docs-actions:
     status: exempt
     comment: No actions are provided.
@@ -25,7 +23,7 @@ rules:
   docs-removal-instructions: done
   entity-event-setup:
     status: exempt
-    comment: The select entity subscribes to no events.
+    comment: The entities subscribe to no events.
   entity-unique-id: done
   has-entity-name: done
   runtime-data: done
@@ -39,11 +37,11 @@ rules:
   docs-installation-parameters: done
   entity-unavailable:
     status: exempt
-    comment: The entity is always available.
+    comment: The entities are always available.
   integration-owner: done
   log-when-unavailable:
     status: exempt
-    comment: The entity is always available.
+    comment: The entities are always available.
   parallel-updates: done
   reauthentication-flow:
     status: exempt
@@ -60,27 +58,25 @@ rules:
     comment: Nothing can be discovered.
   docs-data-update:
     status: exempt
-    comment: Nothing is fetched; theme files are written at setup.
+    comment: Nothing is fetched; theme files are written and dashboard files are read at setup.
   docs-examples: done
   docs-known-limitations: done
   docs-supported-devices:
     status: exempt
-    comment: No devices are supported; the integration ships themes.
+    comment: No devices are supported; the integration ships themes and dashboards.
   docs-supported-functions: done
   docs-troubleshooting: done
   docs-use-cases: done
   dynamic-devices:
     status: exempt
     comment: One fixed service device.
-  entity-category:
-    status: exempt
-    comment: The select is the primary control.
+  entity-category: done
   entity-device-class:
     status: exempt
-    comment: No fitting device class exists for a theme chooser.
+    comment: No fitting device class exists for a theme chooser or a dashboard switch.
   entity-disabled-by-default:
     status: exempt
-    comment: The only entity is primary.
+    comment: The theme select is primary, and the dashboard switches must be visible to be switched on.
   entity-translations: done
   exception-translations: done
   icon-translations: done

@@ -8,7 +8,7 @@ class ThemeError(Exception):
 
 
 class ThemeValidationError(ThemeError):
-    """A theme file broke an authoring or security rule.
+    """A packaged theme or dashboard file broke an authoring or security rule.
 
     The message names the rule, the file or theme and the key, never an absolute path.
     """
@@ -18,7 +18,7 @@ class ThemeValidationError(ThemeError):
 
         Args:
             rule_id: Identifier of the broken rule, for example ``TH-002``.
-            location: Pack or theme name (and key) the rule applies to.
+            location: Pack, theme or dashboard (and key) the rule applies to.
             detail: Short description of the fix.
         """
         super().__init__(f"{rule_id} {location}: {detail}")
@@ -37,3 +37,7 @@ class ThemeActivationError(ThemeError):
 
 class ThemeSelectionError(ThemeError):
     """The requested theme is not provided by this integration."""
+
+
+class DashboardPublishError(ThemeError):
+    """The dashboard is not provided by this integration or its address is already used."""

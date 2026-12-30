@@ -1,0 +1,38 @@
+# Sample dashboard definition for Home Assistant Themes.
+#
+# To offer a dashboard, save a file like this one as
+#   custom_components/home_assistant_themes/dashboards/<identifier>.yaml
+# Nothing else has to change. The identifier is lowercase snake case, 32 characters at most, and gives the address:
+# rooms_overview.yaml becomes /nthome-rooms-overview. The rules DSH-R01 to DSH-R07 are listed in
+# docs/requirements/dashboard.feature.requirements.instructions.md.
+
+# Name in the sidebar, the options form, the switch and Activity (required).
+title: Rooms overview
+# Material Design icon (required).
+icon: mdi:floor-plan
+# Hide the dashboard from users who are not administrators (optional, default false). This is not an access control.
+require_admin: false
+# List the dashboard in the sidebar (optional, default true).
+show_in_sidebar: true
+# A Home Assistant dashboard configuration with either views or strategy (required). Native cards only.
+config:
+  views:
+    - title: Overview
+      path: overview
+      type: sections
+      max_columns: 3
+      sections:
+        - type: grid
+          cards:
+            - type: heading
+              heading: Sun
+              icon: mdi:weather-sunny
+            - type: tile
+              entity: sun.sun
+        - type: grid
+          cards:
+            - type: heading
+              heading: Calendar
+              icon: mdi:calendar
+            - type: markdown
+              content: "Today is {{ now().strftime('%A') }}."

@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.home_assistant_themes.const import CONF_THEME, DOMAIN
+from custom_components.home_assistant_themes.const import CONF_DASHBOARDS, CONF_THEME, DOMAIN
 from custom_components.home_assistant_themes.domain.errors import ThemeValidationError
 
 from .conftest import FakeFrontend, setup_entry
@@ -25,7 +25,7 @@ async def test_user_flow_creates_the_entry(hass: HomeAssistant, frontend: FakeFr
     assert result["step_id"] == "user"
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_THEME: LIQUID})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["options"] == {CONF_THEME: LIQUID}
+    assert result["options"] == {CONF_THEME: LIQUID, CONF_DASHBOARDS: []}
     await hass.async_block_till_done()
     assert frontend.set_theme_calls[-1] == {"name": LIQUID, "name_dark": "none"}
 
@@ -76,7 +76,9 @@ async def test_options_flow_changes_the_theme_and_reloads(
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "init"
-    result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_THEME: f"{LIQUID} Contrast"})
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_THEME: f"{LIQUID} Contrast", CONF_DASHBOARDS: {}}
+    )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert entry.options[CONF_THEME] == f"{LIQUID} Contrast"
@@ -104,4 +106,5 @@ async def test_form_preselects_a_valid_choice_when_the_stored_theme_vanished(
         result = await hass.config_entries.options.async_init(entry.entry_id)
     else:
         result = await entry.start_reconfigure_flow(hass)
-    assert result["data_schema"]({}) == {CONF_THEME: "default"}
+    submitted = {CONF_DASHBOARDS: {}} if flow == "options" else {}
+    assert result["data_schema"](submitted) == {CONF_THEME: "default", **submitted}

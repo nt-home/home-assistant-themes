@@ -4032,7 +4032,7 @@ This section describes how the running integration is monitored and supported. T
 | Connection neither verified nor pinned | While verification is off and no pin is stored                      | Repair issue                                | RUN-06  |
 | Certificate changed                    | Any refresh that meets another certificate than the pinned one      | Repair issue and audit record               | RUN-12  |
 
-**Dashboards.** Use the platform Repairs panel, the device page and the logbook, and add no custom dashboard.
+**Dashboards.** Use the platform Repairs panel, the device page and the logbook, and add no custom dashboard for monitoring the integration. Dashboards that are content of an integration and that the user switches on are not covered by this rule.
 
 **Runbook entries.** Each entry states the first diagnostic action.
 

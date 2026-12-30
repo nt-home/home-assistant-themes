@@ -1,7 +1,7 @@
 # Home Assistant Themes
-![Language](https://img.shields.io/badge/language-Python-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Version](https://img.shields.io/badge/version-1.10.0-informational) ![Build](https://img.shields.io/github/actions/workflow/status/nt-home/home-assistant-themes/ci.yml)
+![Language](https://img.shields.io/badge/language-Python-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Version](https://img.shields.io/badge/version-2.0.0-informational) ![Build](https://img.shields.io/github/actions/workflow/status/nt-home/home-assistant-themes/ci.yml)
 
-A Home Assistant custom integration that installs pre-defined interface themes and lets you choose which one the whole interface uses. It ships the Liquid Glass theme pack, modelled on the Apple Human Interface Guidelines, in light, dark and increased-contrast variants.
+A Home Assistant custom integration that installs pre-defined interface themes and lets you choose which one the whole interface uses. It also offers optional dashboards that you switch on or off. It ships the Liquid Glass theme pack, modelled on the Apple Human Interface Guidelines, in light, dark and increased-contrast variants.
 
 ## Table of Contents
 
@@ -36,6 +36,9 @@ A Home Assistant custom integration that installs pre-defined interface themes a
 - Uses the theme font for dialog titles, large values, the sidebar and chart text, where Home Assistant names its own font, through another small script. The same script gives the rows of settings tables the text size and spacing of their headers.
 - Takes every colour, size, font and shape from the theme file: the scripts hold no visual value of their own, and where a theme sets nothing the value of Home Assistant stays in force.
 - Adds a theme by dropping one YAML file into `custom_components/home_assistant_themes/themes/`.
+- Offers optional, read-only dashboards built only from native Home Assistant cards. Every dashboard is off until an administrator switches it on. Version 2.0.0 contains the framework and no dashboard yet.
+- Records every theme and dashboard change in Activity and provides the automation triggers Theme changed, Dashboard enabled and Dashboard disabled.
+- Adds a dashboard by dropping one YAML file into `custom_components/home_assistant_themes/dashboards/`, without a change to the code.
 
 ## Prerequisites
 
@@ -64,9 +67,47 @@ The integration writes its theme files to `<config>/themes/home_assistant_themes
 
 Add-on panels and `panel_iframe` pages load in an iframe, and CSS variables do not cross an iframe border. The integration therefore serves a script, `/home_assistant_themes/iframe-theme.js`, and registers it with the frontend. The script copies the active theme colour variables into every same-origin iframe, maps them onto the variable names that Material, Bootstrap 5 and daisyUI pages read, and updates them when you change the theme or the light and dark mode. It skips cross-origin and sandboxed frames, so pages on another host are not themed, and an add-on that ignores these variables keeps part of its own styling. For apps that are built on Web Awesome, the component library of Home Assistant, a further script, `/home_assistant_themes/app-theme.js`, also passes on the fonts, text sizes, corners, status colours, bars and cards of the theme. It recognises the library, not single apps, so new apps are covered too. Inside Home Assistant such an app follows the light or dark mode of Home Assistant; a display setting saved in the app is kept, but has no visible effect there. The login and onboarding pages load before any user theme, and a custom card with fixed colours keeps them. Another script, `/home_assistant_themes/theme-fonts.js`, applies the font of the active theme to page text and charts that Home Assistant fixes to Roboto; a theme without a font of its own keeps Roboto. It also makes page text and the rows of every settings table, including Marketplace, follow the body text size of the active theme, `ha-font-size-m`; a theme can set its own size, letter spacing and least row height for tables with the `themes-table-*` variables in its YAML file. The packaged themes make table rows as high as the rows of the Discover tab in Marketplace; pages with three-line rows on phones keep their greater height. The script also gives fields, notifications, toasts and the calendar page the shape and background that a theme sets with its `themes-field-*`, `themes-notifications-*`, `themes-toast-*` and `themes-calendar-*` variables; a theme without them keeps the Home Assistant look, and no field changes its size. A theme can also set the side padding of clickable rows that Home Assistant leaves without one, with `themes-row-padding-inline`, and the look of tabs with `themes-tab-*`. The tabs, this padding and the colours and text sizes of calendar events need a browser with CSS style queries (Chrome or Edge 111, Safari 18, or later); other browsers show the Home Assistant look for these parts. A panel of another integration shows the wallpaper only when it uses the plain page colour, and its own plain fields and buttons get the corner radius of the theme; everything else that the panel draws, such as a card outline, stays as its author made it. The full-width lines stay as Home Assistant draws them, as do a few texts with a fixed size, such as those of the Labs page. The search field and completion details of the code editor stay in Roboto, and the map keeps the Home Assistant land and water colours. Reload the browser page after installing or updating the integration. The scripts stay registered while the integration is loaded and are removed once the integration has unloaded, or when its setup fails.
 
-The integration makes no network requests, stores no credentials and collects no telemetry. It polls nothing, so state changes only when you act. Theme changes and refused changes are recorded in the Home Assistant log without personal data.
+The integration makes no network requests, stores no credentials and collects no telemetry. It polls nothing, so state changes only when you act. Theme and dashboard changes and refused changes are recorded in the Home Assistant log without personal data.
 
 Only the latest version receives fixes, including security fixes. Support for a version ends when the next version is published.
+
+**Dashboards.** Switch dashboards on or off in two places: the **Dashboards** section of the integration options, or the switches under **Configuration** on the page of the Home Assistant Themes service. Only administrators can change them. An enabled dashboard appears in the sidebar at once at the address `/nthome-<identifier>`, where every user can hide or move it. Dashboards are read-only, and removing the integration removes them. If another dashboard already uses the address, that dashboard stays unchanged and a message or a Repairs issue explains the conflict.
+
+**Activity and automations.** Each change made through this integration adds one entry to Activity and fires the event `home_assistant_themes_event`. A theme that a user picks in their profile, or that another automation sets with `frontend.set_theme`, is not reported. Starting or reloading Home Assistant reports nothing. Saving the options reloads the integration, so Activity also shows its entities as unavailable for a moment.
+
+| Trigger | Option (optional) | Trigger variables |
+| ------- | ----------------- | ----------------- |
+| `home_assistant_themes.theme_changed` | `theme`: list of theme names | `theme`, `previous_theme`, `device_id` |
+| `home_assistant_themes.dashboard_enabled` | `dashboard`: list of identifiers | `dashboard`, `title`, `url_path`, `device_id` |
+| `home_assistant_themes.dashboard_disabled` | `dashboard`: list of identifiers | `dashboard`, `title`, `url_path`, `device_id` |
+
+Automations change the theme with `select.select_option` and the dashboards with `switch.turn_on`, `switch.turn_off` and `switch.toggle`. The first automation of this example assumes a dashboard with the title Energy:
+
+```yaml
+automation:
+  - alias: Show the energy dashboard in the evening
+    triggers:
+      - trigger: sun
+        event: sunset
+    actions:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.home_assistant_themes_energy_dashboard
+      - action: select.select_option
+        target:
+          entity_id: select.home_assistant_themes_theme
+        data:
+          option: NTHome Liquid Glass
+  - alias: Tell me when a dashboard is enabled
+    triggers:
+      - trigger: home_assistant_themes.dashboard_enabled
+    actions:
+      - action: persistent_notification.create
+        data:
+          message: "{{ trigger.title }} is available at /{{ trigger.url_path }}"
+```
+
+**Adding a dashboard (developers).** Copy `docs/samples/dashboard.yaml` to `custom_components/home_assistant_themes/dashboards/<identifier>.yaml` and edit it. The file needs `title`, `icon` and `config`; `require_admin` and `show_in_sidebar` are optional. `config` is a normal Home Assistant dashboard configuration with native cards only: custom cards, additional resources and remote addresses are refused. An invalid file is not offered, and the log names the file and the rule. `require_admin` hides a dashboard but does not protect its content, so keep confidential data out of the file. The rules are listed in `docs/requirements/dashboard.feature.requirements.instructions.md`.
 
 Significant configuration files:
 

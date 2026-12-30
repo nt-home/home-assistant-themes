@@ -5,5 +5,16 @@
         "default": "mdi:palette-outline"
       }
     }
+  },
+  "triggers": {
+    "theme_changed": {
+      "trigger": "mdi:palette-outline"
+    },
+    "dashboard_enabled": {
+      "trigger": "mdi:view-dashboard"
+    },
+    "dashboard_disabled": {
+      "trigger": "mdi:view-dashboard-outline"
+    }
   }
 }

@@ -20,11 +20,16 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ThemesC
         entry: The config entry.
 
     Returns:
-        The entry data with identifiers removed, plus pack and theme counts (none while the entry is not loaded).
+        The entry data with identifiers removed, plus theme counts and dashboards (none while the entry is not loaded).
     """
-    manager = getattr(entry, "runtime_data", None)
-    packs = manager.packs if manager is not None else ()
+    runtime = getattr(entry, "runtime_data", None)
+    packs = runtime.themes.packs if runtime is not None else ()
+    published = runtime.dashboards.published if runtime is not None else ()
+    offered = runtime.dashboards.dashboards if runtime is not None else ()
     return {
         "entry": async_redact_data(entry.as_dict(), TO_REDACT),
         "packs": [{"pack_id": pack.pack_id, "themes": len(pack.theme_names)} for pack in packs],
+        "dashboards": [
+            {"dashboard_id": dashboard.dashboard_id, "published": dashboard in published} for dashboard in offered
+        ],
     }

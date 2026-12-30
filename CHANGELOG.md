@@ -4,6 +4,32 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-30
+
+### Added
+
+- Added a framework for optional dashboards: each YAML file in `custom_components/home_assistant_themes/dashboards/` is checked and offered without a change to the code; this version ships no dashboard yet
+- Added a Dashboards section to the integration options and one switch for each dashboard under Configuration on the service page; every dashboard is off until an administrator switches it on
+- Added an Activity entry and the event `home_assistant_themes_event` for every theme and dashboard change
+- Added the automation triggers Theme changed, Dashboard enabled and Dashboard disabled
+- Added a Repairs issue for enabled dashboards whose address is already used
+- Added the dashboards to the diagnostics
+- Added the feature requirements document, a sample dashboard file and decision record D23 to the documentation
+- Added tests for dashboard files, switches, options, Activity, triggers and the migration
+
+### Changed
+
+- Changed the integration options, which now hold the theme and the dashboards
+- Changed the config entry to version 1.1, which stores the enabled dashboards; version 1.10.0 can still load it
+- Changed the audit log, which now also covers theme changes made in the options and reconfigure forms
+- Changed the manifest, which now names `lovelace` as a dependency
+- Updated the `README.md` documentation with dashboards, triggers and actions
+- Bumped version to 2.0.0
+
+### Security
+
+- Added checks that refuse custom cards, additional resources, and remote, script or data addresses in dashboard files
+
 ## [1.10.0] - 2026-12-29
 
 ### Added
@@ -526,7 +552,8 @@ First stable release. A full audit of the integration found no breaking issue an
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
-[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.10.0...HEAD
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.10.0...v2.0.0
 [1.10.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.7.0...v1.8.0

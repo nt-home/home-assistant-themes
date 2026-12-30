@@ -14,6 +14,7 @@ The documents in `docs/` define the product. Follow them strictly. Read the rele
 | Security requirements SR-001..SR-026, trust boundaries               | `docs/requirements/security.architecture.requirements.instructions.md` |
 | Stack, modules, APIs, performance, compliance                        | `docs/requirements/technical.requirements.instructions.md`             |
 | Product scope (when present)                                         | `docs/requirements/product.requirements.instructions.md`               |
+| Optional dashboards: definition files, rules DSH-xxx, events         | `docs/requirements/dashboard.feature.requirements.instructions.md`     |
 
 Precedence: security requirements win on security matters; otherwise the more specific document wins. If a document is silent or contradictory, stop, state the gap, and ask; never invent a requirement. Record deviations as a decision and update the document in the same change. Also read `docs/discovery/` if present.
 

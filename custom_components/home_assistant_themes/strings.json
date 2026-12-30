@@ -32,13 +32,25 @@
   "options": {
     "step": {
       "init": {
-        "title": "Choose a theme",
-        "description": "Pick the theme to use for the whole Home Assistant interface.",
+        "title": "Theme and dashboards",
+        "description": "Pick the theme for the whole Home Assistant interface and the dashboards to show.",
         "data": {
           "theme": "Theme"
         },
         "data_description": {
           "theme": "The theme shown to every user. Saving a different theme also sets it as the theme in each user's profile."
+        },
+        "sections": {
+          "dashboards": {
+            "name": "Dashboards",
+            "description": "Optional dashboards that come with this integration. All of them are off until you turn them on.",
+            "data": {
+              "enabled": "Show these dashboards"
+            },
+            "data_description": {
+              "enabled": "Each selected dashboard appears in the sidebar. The list is empty while the installed version includes no dashboards."
+            }
+          }
         }
       }
     },
@@ -59,6 +71,11 @@
           "default": "Home Assistant default"
         }
       }
+    },
+    "switch": {
+      "dashboard": {
+        "name": "{title} dashboard"
+      }
     }
   },
   "selector": {
@@ -77,12 +94,51 @@
     },
     "select_failed": {
       "message": "The theme could not be applied. Check that the themes folder is included in the frontend configuration."
+    },
+    "dashboard_not_shown": {
+      "message": "The dashboard cannot be shown because its address is already used by another dashboard."
     }
   },
   "issues": {
     "themes_not_loaded": {
       "title": "Themes are not loaded",
       "description": "The theme files were installed but Home Assistant did not load them. Add `frontend:` with `themes: !include_dir_merge_named {folder}` to `configuration.yaml`, then reload this integration or restart Home Assistant."
+    },
+    "dashboards_not_shown": {
+      "title": "Dashboards are not shown",
+      "description": "These dashboards are turned on but cannot be shown, because another dashboard already uses their address: {dashboards}. Change the address of the other dashboard, then reload this integration."
+    }
+  },
+  "triggers": {
+    "theme_changed": {
+      "name": "Theme changed",
+      "description": "Triggers when the theme is changed through Home Assistant Themes.",
+      "fields": {
+        "theme": {
+          "name": "Theme",
+          "description": "Only trigger for these themes. Leave empty to trigger for every theme."
+        }
+      }
+    },
+    "dashboard_enabled": {
+      "name": "Dashboard enabled",
+      "description": "Triggers when a dashboard of Home Assistant Themes is turned on.",
+      "fields": {
+        "dashboard": {
+          "name": "Dashboard",
+          "description": "Only trigger for these dashboard identifiers. Leave empty to trigger for every dashboard."
+        }
+      }
+    },
+    "dashboard_disabled": {
+      "name": "Dashboard disabled",
+      "description": "Triggers when a dashboard of Home Assistant Themes is turned off.",
+      "fields": {
+        "dashboard": {
+          "name": "Dashboard",
+          "description": "Only trigger for these dashboard identifiers. Leave empty to trigger for every dashboard."
+        }
+      }
     }
   }
 }

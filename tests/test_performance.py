@@ -11,6 +11,9 @@ from custom_components.home_assistant_themes.domain.errors import ThemeValidatio
 from custom_components.home_assistant_themes.domain.limits import MAX_FILE_BYTES
 from custom_components.home_assistant_themes.domain.validation import validate_themes
 from custom_components.home_assistant_themes.infrastructure.catalog import PackagedThemeCatalog
+from custom_components.home_assistant_themes.infrastructure.dashboard_catalog import PackagedDashboardCatalog
+
+from .conftest import SAMPLE_DASHBOARD
 
 pytestmark = pytest.mark.perf
 
@@ -27,6 +30,15 @@ def test_every_packaged_file_is_within_the_size_budget() -> None:
 def test_catalog_loads_within_the_time_budget() -> None:
     started = time.perf_counter()
     PackagedThemeCatalog(PACKAGED).list_packs()
+    assert time.perf_counter() - started < LOAD_BUDGET_SECONDS
+
+
+def test_fifty_dashboards_load_within_the_time_budget(tmp_path: Path) -> None:
+    """DSH-NF-01."""
+    for number in range(50):
+        (tmp_path / f"board_{number}.yaml").write_text(SAMPLE_DASHBOARD.format(title=f"Board {number}"))
+    started = time.perf_counter()
+    assert len(PackagedDashboardCatalog(tmp_path).list_dashboards()) == 50
     assert time.perf_counter() - started < LOAD_BUDGET_SECONDS
 
 
