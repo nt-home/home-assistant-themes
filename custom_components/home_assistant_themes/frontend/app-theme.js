@@ -84,9 +84,11 @@
   const MODE_QUERY = /\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)/;
 
   // The parts of an app with a palette that its variables do not reach. Each row names a part, and for its properties
-  // the variable of the theme; of several variables, the first one that the theme sets is used. OFF removes a look.
+  // the variable of the theme; of several variables, the first one that the theme sets is used. OFF and AUTO
+  // lift a fixed look or height.
   const SHEET_ID = "nth-app-theme";
   const OFF = "none";
+  const AUTO = "auto";
   const FILL = ["--ha-color-fill-primary-loud-resting", "--primary-color"];
   const CAPSULE = ["--ha-button-border-radius", "--ha-border-radius-pill"];
   const ENABLED = ":not(.disabled, [disabled])";
@@ -122,6 +124,10 @@
     [".switch :checked + .lever::after", { "background-color": ["--primary-color"] }],
     [".progress > *", { "background-color": ["--primary-color"] }],
     [".spinner-layer", { "border-color": ["--primary-color"] }],
+  ];
+  // Rows with a fixed height would cut off text that has grown to the size of a caption.
+  const ROW_PARTS = [
+    [":is(.side-nav, .sidenav) li > a", { height: [AUTO], "padding-bottom": ["--ha-space-2"] }],
   ];
   // Ace adds its palette while it runs. Its parts and code colours follow the code editor of Home Assistant, but only
   // as a whole: a theme without code colours leaves the editor its own palette.
@@ -167,6 +173,12 @@
       "background-color": ["--themes-button-secondary-hover-background", "--secondary-background-color"],
     }],
   ];
+
+  // The least sizes of small text and of code. A theme without them leaves every size to the app.
+  const CAPTION_SIZE = "--themes-app-caption-size";
+  const CODE_SIZE = "--themes-app-code-size";
+  const CAPTION_WEIGHT = "--ha-font-weight-normal";
+  const FONT_SIZE = /^([\d.]+)(px|rem|em|%)$/;
 
   const windows = new WeakMap();
 
@@ -439,11 +451,11 @@
     const read = (source) => computed.getPropertyValue(source).trim();
     const { Materialize, M } = view;
     const parts = [...BASE_PARTS, ...EDITOR_CONTROLS];
-    if (Materialize || M?.Sidenav) parts.push(...TOOLKIT_PARTS);
+    if (Materialize || M?.Sidenav) parts.push(...TOOLKIT_PARTS, ...(read(CAPTION_SIZE) ? ROW_PARTS : []));
     if (read(EDITOR_VARIABLE)) parts.push(...EDITOR_PARTS);
     return parts.map(([selector, properties]) => {
       const declarations = Object.entries(properties).flatMap(([property, sources]) => {
-        const value = sources.map((source) => (source === OFF ? OFF : read(source))).find(Boolean);
+        const value = sources.map((source) => ([OFF, AUTO].includes(source) ? source : read(source))).find(Boolean);
         return value ? [`${property}: ${value} !important;`] : [];
       });
       // Apps mark their own rules as important too, so an unused id lifts these above them.
@@ -469,6 +481,75 @@
     root.setAttribute(attribute, wanted);
   };
 
+  const atLeast = (name, size) => `max(${size}, var(${name}, ${size}))`;
+
+  // Text that an app makes smaller than a caption grows to one. The rule itself changes, so larger text keeps its size
+  // and later rules stay in force. Such text is a detail, so it takes the weight and colour of secondary text too.
+  const raiseText = (view, state, rules) => {
+    for (const rule of rules) {
+      if (rule.cssRules?.length) raiseText(view, state, rulesOf(rule));
+      const { style } = rule;
+      const size = style?.getPropertyValue("font-size") ?? "";
+      const [, amount, unit] = FONT_SIZE.exec(size) ?? [];
+      if (!Number(amount)) continue;
+      style.setProperty("font-size", atLeast(CAPTION_SIZE, size), style.getPropertyPriority("font-size"));
+      const ink = /^var\((--[\w-]+)\)$/.exec(style.getPropertyValue("color"))?.[1];
+      const base = unit === "px" ? 1 : parseFloat(view.getComputedStyle(view.document.body).fontSize);
+      const pixels = Number(amount) * base / (unit === "%" ? 100 : 1);
+      if (pixels >= state.caption) continue;
+      style.setProperty("font-weight", `var(${CAPTION_WEIGHT})`, style.getPropertyPriority("font-weight"));
+      if (state.palette.names.get(ink) !== "--primary-text-color") continue;
+      style.setProperty("color", "var(--secondary-text-color)", style.getPropertyPriority("color"));
+    }
+  };
+
+  // The editor writes a size that the user picks to its own style attribute, and has a fixed one before. It measures
+  // its characters when it writes a size, so it has to measure them again to place the cursor.
+  const raiseCode = (view, state) => {
+    for (const editor of view.document.querySelectorAll(".ace_editor")) {
+      if (state.editors.has(editor)) continue;
+      state.editors.add(editor);
+      const raise = () => {
+        const size = editor.style.fontSize || view.getComputedStyle(editor).fontSize;
+        if (!FONT_SIZE.test(size)) return;
+        editor.style.fontSize = atLeast(CODE_SIZE, size);
+        editor.env?.editor?.renderer?.updateFontSize?.();
+      };
+      raise();
+      new MutationObserver(raise).observe(editor, { attributes: true, attributeFilter: ["style"] });
+    }
+  };
+
+  // The size of a token in pixels, because the token is a calculation in the theme file.
+  const pixelsOf = (computed, name) => {
+    if (!computed.getPropertyValue(name).trim()) return 0;
+    const probe = document.createElement("span");
+    probe.style.display = "none";
+    probe.style.fontSize = `var(${name})`;
+    document.body.append(probe);
+    const size = parseFloat(getComputedStyle(probe).fontSize);
+    probe.remove();
+    return size;
+  };
+
+  const themeSizes = (view, state, computed) => {
+    const { documentElement: { style }, styleSheets, readyState } = view.document;
+    const [caption, code] = [CAPTION_SIZE, CODE_SIZE].map((name) => {
+      const size = pixelsOf(computed, name);
+      if (size) style.setProperty(name, `${size}px`);
+      else style.removeProperty(name);
+      return size;
+    });
+    if (caption) style.setProperty(CAPTION_WEIGHT, computed.getPropertyValue(CAPTION_WEIGHT).trim());
+    // The parts and the style sheets of the page are complete only now.
+    if (readyState !== "complete") return;
+    if (code) raiseCode(view, state);
+    if (!caption || state.raised) return;
+    state.raised = true;
+    state.caption = caption;
+    for (const sheet of styleSheets) if (sheet.ownerNode?.id !== SHEET_ID) raiseText(view, state, rulesOf(sheet));
+  };
+
   const themePalette = (view, state) => {
     const { documentElement: root, head } = view.document;
     const computed = getComputedStyle(document.documentElement);
@@ -484,6 +565,7 @@
       (head ?? root).append(sheet);
     }
     sheet.textContent = paletteSheet(view, computed);
+    themeSizes(view, state, computed);
     if (state.active) return;
     state.active = true;
     if (!state.palette.attribute) return;
@@ -524,7 +606,7 @@
     const nativeMatchMedia = view.matchMedia;
     const state = {
       active: false, sheets: new WeakSet(), lists: new Set(), dark: isDark(), palette: null,
-      searched: null, scheme: null,
+      searched: null, scheme: null, raised: false, editors: new WeakSet(),
       // Asked anew each time, because a list made in the empty frame does not follow the page that loads into it.
       prefersDark: () => nativeMatchMedia.call(view, "(prefers-color-scheme: dark)"),
     };

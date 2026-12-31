@@ -670,6 +670,13 @@ def test_field_outline_widths_come_from_the_theme(name: str) -> None:
 
 
 @pytest.mark.parametrize("name", list(THEMES))
+def test_text_sizes_of_framed_apps_follow_the_type_scale(name: str) -> None:
+    """Timestamps use Caption 1 and nothing is below 11 px (AD-020); code uses the body size of the theme."""
+    assert THEMES[name]["themes-app-caption-size"] == "calc(12px * var(--ha-font-size-scale))"
+    assert THEMES[name]["themes-app-code-size"] == "var(--ha-font-size-m)"
+
+
+@pytest.mark.parametrize("name", list(THEMES))
 def test_table_rows_use_the_body_text_size(name: str) -> None:
     """Regression: table rows were set to the Footnote size, so they looked smaller than the lists on other pages."""
     scope = _scope(THEMES[name], "light")

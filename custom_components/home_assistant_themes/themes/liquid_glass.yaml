@@ -1,5 +1,5 @@
 # =============================================================================
-# NTHome Liquid Glass v5.12  (2026-12-29)
+# NTHome Liquid Glass v5.13  (2026-12-31)
 # Home Assistant theme for phones and tablets, modelled on Apple Home and the
 # Apple Human Interface Guidelines (HIG), with matching light and dark modes.
 # Two themes in this file:
@@ -48,6 +48,7 @@
 #     a tint, and the Media page uses the theme for its icons, corners, list and player button (D-D14, D-D15).
 #   - v5.12: rows of lists are separated by lines that start at the text, fields have a light outline, and buttons in
 #     card titles keep a distance from the content below (D-D16).
+#   - v5.13: small text in framed apps is at least 12 px (Caption 1) and code at least 15 px (D25, AD-020).
 #   - Glass stays on the navigation and overlay layer (header, sidebar, dialogs, sheets, scrims).
 #     Cards are the content layer: solid, with no blur (HIG Materials).
 #   - Text sizes never fall below 11 px (HIG minimum for iOS); body is 17 px.
@@ -122,6 +123,9 @@ NTHome Liquid Glass:
   ha-font-weight-action: "600"
   ha-line-height-condensed: "1.2"
   ha-line-height-normal: "1.3"
+  # Least sizes of small text (Caption 1) and of code in framed apps, applied by app-theme.js (AD-020, D25).
+  themes-app-caption-size: "calc(12px * var(--ha-font-size-scale))"
+  themes-app-code-size: "var(--ha-font-size-m)"
   # Rows of every settings table, applied by theme-fonts.js: Home Assistant fixes them at 12.25 px and widens the
   # letters for Roboto. They use the body size, like the lists on other pages (AD-022, AD-023, D-D09).
   themes-table-font-size: "var(--ha-font-size-m)"
@@ -1188,6 +1192,9 @@ NTHome Liquid Glass Contrast:
   ha-font-weight-action: "600"
   ha-line-height-condensed: "1.2"
   ha-line-height-normal: "1.3"
+  # Least sizes of small text (Caption 1) and of code in framed apps, applied by app-theme.js (AD-020, D25).
+  themes-app-caption-size: "calc(12px * var(--ha-font-size-scale))"
+  themes-app-code-size: "var(--ha-font-size-m)"
   # Rows of every settings table, applied by theme-fonts.js: Home Assistant fixes them at 12.25 px and widens the
   # letters for Roboto. They use the body size, like the lists on other pages (AD-022, AD-023, D-D09).
   themes-table-font-size: "var(--ha-font-size-m)"

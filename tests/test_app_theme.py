@@ -134,7 +134,7 @@ console.log(JSON.stringify({
 
 # An invented app with a light and a dark palette of its own. The kinds change one thing each: "single" has one palette
 # only, "opaque" a style sheet that cannot be read, "media" no mode attribute, "toolkit" fixed toolkit colours,
-# "saved" a stored dark mode and "plain" a theme without code colours.
+# "saved" a stored dark mode and "plain" a theme without code colours, "sizes" least sizes of text.
 PALETTE_HARNESS = """
 const [script, kind] = process.argv.slice(1);
 const theme = new Map(Object.entries({
@@ -149,6 +149,10 @@ const theme = new Map(Object.entries({
   "--codemirror-keyword": "rgb(9, 9, 9)", "--codemirror-string": "rgb(8, 8, 8)",
 }));
 if (kind === "plain") theme.delete("--codemirror-keyword");
+if (["sizes", "toolkit"].includes(kind)) {
+  theme.set("--themes-app-caption-size", "12px").set("--themes-app-code-size", "15px");
+  theme.set("--ha-font-weight-normal", "400").set("--ha-space-2", "8px");
+}
 const mode = { content: "light" };
 const listeners = {};
 const watched = [];
@@ -168,26 +172,42 @@ Object.assign(globalThis, {
   CustomEvent: class { constructor(type) { this.type = type; } },
   MutationObserver: class {
     constructor(callback) { this.callback = callback; }
-    observe(target, options) { watched.push(options.attributeFilter); changed = this.callback; }
+    observe(target, options) {
+      if (target === editor) { resized = this.callback; return; }
+      watched.push(options.attributeFilter); changed = this.callback;
+    }
   },
   addEventListener: (type, listener) => { listeners[type] = listener; },
   dispatchEvent() {},
   matchMedia: () => ({ matches: false }),
   getComputedStyle: (element) => ({
-    color: element.style ? resolve(element.style.color) : "", getPropertyValue: (name) => theme.get(name) ?? "",
+    color: element.style ? resolve(element.style.color) : "",
+    fontSize: theme.get(/var\\((.+)\\)/.exec(element.style?.fontSize)?.[1]) ?? "16px",
+    getPropertyValue: (name) => theme.get(name) ?? "",
   }),
   document: {
     documentElement: {}, body: { append() {} }, querySelector: () => ({ content: mode.content }), createElement: probe,
   },
 });
 let changed;
+let resized;
+let measured = 0;
+const editor = { style: { fontSize: "" }, env: { editor: { renderer: { updateFontSize: () => { measured += 1; } } } } };
 (0, eval)(require("node:fs").readFileSync(script, "utf8"));
 
 const makeRule = (selectorText, values) => {
   const map = new Map(Object.entries(values));
-  return { selectorText, style: {
+  return { selectorText, map, style: {
     [Symbol.iterator]: () => map.keys(), getPropertyValue: (name) => map.get(name) ?? "",
+    getPropertyPriority: () => "", setProperty: (name, value) => map.set(name, value),
   } };
+};
+const texts = {
+  tiny: makeRule(".stamp", { "font-size": "0.5em", color: "var(--text)" }),
+  tinted: makeRule(".tag", { "font-size": "70%", color: "var(--accent)" }),
+  large: makeRule(".title", { "font-size": "20px", color: "var(--text)" }),
+  hidden: makeRule(".gap", { "font-size": "0px" }),
+  keyword: makeRule(".same", { "font-size": "inherit" }),
 };
 const light = {
   "--bg": "#fafafa", "--surface": "#ffffff", "--surface-alt": "#eeeeee", "--text": "#616161", "--text-muted": "#757575",
@@ -220,6 +240,8 @@ else if (kind !== "single") rules.push(second);
 if (["both", "sunset"].includes(kind)) {
   rules.push({ media: { mediaText: "(prefers-color-scheme: dark)" }, cssRules: [makeRule(":root", dark)] });
 }
+rules.push(texts.tiny, { media: { mediaText: "print" }, cssRules: [texts.tinted] });
+rules.push(texts.large, texts.hidden, texts.keyword);
 const styleSheets = [{ cssRules: rules }];
 if (kind === "opaque") styleSheets.unshift({ get cssRules() { throw new Error("SecurityError"); } });
 
@@ -235,9 +257,10 @@ class MediaQueryList extends EventTarget {
 class MediaQueryListEvent extends Event { constructor(type, init) { super(type); this.matches = init.matches; } }
 const view = {
   MediaQueryList, MediaQueryListEvent, matchMedia: () => new MediaQueryList(),
-  getComputedStyle: () => ({ getPropertyValue: () => "" }),
+  getComputedStyle: (element) => ({ fontSize: element === editor ? "12px" : "16px", getPropertyValue: () => "" }),
   document: {
-    styleSheets, body: { style: {} }, head: { append: (element) => added.push(element) },
+    readyState: "complete", querySelectorAll: () => [editor], styleSheets,
+    body: { style: {} }, head: { append: (element) => added.push(element) },
     getElementById: () => added[0] ?? null, createElement: () => ({}),
     documentElement: {
       style: { setProperty: (name, value) => values.set(name, value), removeProperty: (name) => values.delete(name) },
@@ -265,11 +288,16 @@ const sunset = look();
 attributes.set("data-look", "dark"); changed?.();
 const enforced = look();
 if (kind !== "saved") { attributes.delete("data-look"); changed?.(); }
+const code = [editor.style.fontSize];
+editor.style.fontSize = "20px"; resized?.();
+code.push(editor.style.fontSize);
 mode.content = "dark"; theme.set("--primary-text-color", "rgb(2, 2, 2)");
 const before = Object.fromEntries(values);
 announce();
 console.log(JSON.stringify({
   values: before, first, sunset, enforced, heard, second: [look(), query.matches], text: values.get("--text") ?? null,
+  texts: Object.fromEntries(Object.entries(texts).map(([name, { map }]) => [name, Object.fromEntries(map)])),
+  code, measured,
   sheets: added.length, sheet: added[0]?.textContent ?? "", watched,
 }));
 """
@@ -511,6 +539,57 @@ def test_a_code_editor_takes_the_code_colours_as_a_whole() -> None:
     assert ".ace_editor { background-color" not in plain
     for sheet in (themed, plain):
         assert ".ace_editor { font-family: Theme Mono !important; }" in sheet
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_small_text_grows_to_a_caption() -> None:
+    """Regression: a framed app wrote its timestamps at half the text size, about 7 px (AD-020)."""
+    result = run("sizes", PALETTE_HARNESS)
+    raised = "max({0}, var(--themes-app-caption-size, {0}))"
+    assert result["texts"] == {
+        "tiny": {
+            "font-size": raised.format("0.5em"),
+            "font-weight": "var(--ha-font-weight-normal)",
+            "color": "var(--secondary-text-color)",
+        },
+        "tinted": {
+            "font-size": raised.format("70%"),
+            "font-weight": "var(--ha-font-weight-normal)",
+            "color": "var(--accent)",
+        },
+        "large": {"font-size": raised.format("20px"), "color": "var(--text)"},
+        "hidden": {"font-size": "0px"},
+        "keyword": {"font-size": "inherit"},
+    }
+    values = result["values"]
+    assert isinstance(values, dict)
+    assert values["--themes-app-caption-size"] == "12px"
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_code_has_a_least_size_and_a_larger_choice_is_kept() -> None:
+    result = run("sizes", PALETTE_HARNESS)
+    raised = "max({0}, var(--themes-app-code-size, {0}))"
+    assert result["code"] == [raised.format("12px"), raised.format("20px")]
+    # The editor places its cursor by the measured width of a character, so it measures after each change.
+    assert result["measured"] == 2
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_a_theme_without_sizes_leaves_the_text_of_an_app_alone() -> None:
+    result = run("palette", PALETTE_HARNESS)
+    texts = result["texts"]
+    assert isinstance(texts, dict)
+    assert texts["tiny"] == {"font-size": "0.5em", "color": "var(--text)"}
+    assert result["code"] == ["", "20px"]
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_rows_of_the_toolkit_grow_with_their_text() -> None:
+    """Regression: a fixed row height cut off the second line of a larger timestamp."""
+    assert "li > a { height: auto !important; padding-bottom: 8px !important; }" in str(
+        run("toolkit", PALETTE_HARNESS)["sheet"]
+    )
 
 
 @pytest.mark.skipif(NODE is None, reason="Node.js is not installed")

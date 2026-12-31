@@ -2,12 +2,12 @@
 
 | Field            | Value                                                                    |
 | ---------------- | ------------------------------------------------------------------------ |
-| Document version | 1.0                                                                      |
+| Document version | 1.1                                                                      |
 | Date             | 2026-12-31                                                               |
 | Owner            | Project owner of the home-assistant-themes repository                    |
-| Status           | Built in release 1.11.0                                                  |
+| Status           | Built in release 1.11.0, extended in release 1.12.0                      |
 | Requirement      | PR-26 in `docs/requirements/product.requirements.instructions.md`        |
-| Decision record  | D24 in `docs/requirements/theme.technical.requirements.instructions.md`  |
+| Decision records | D24 and D25 in `docs/requirements/theme.technical.requirements.instructions.md` |
 
 ## Overview
 
@@ -42,12 +42,12 @@ These limits apply to the form, the interface and the experience of a themed app
 #### Brand and Visual Constraints
 
 - **Brand Guidelines**: Every colour, shape and font comes from the active theme or from Home Assistant, and a script holds no visual value of its own (D20).
-- **Design System Compatibility**: The app uses the same tokens as Home Assistant 2026.11.0 and later, such as `app-header-*`, `ha-card-*`, `ha-button-*`, `themes-button-*` and `codemirror-*`, and no new token is needed.
+- **Design System Compatibility**: The app uses the same tokens as Home Assistant 2026.11.0 and later, such as `app-header-*`, `ha-card-*`, `ha-button-*`, `themes-button-*` and `codemirror-*`, and only the two text sizes have tokens of their own, `themes-app-caption-size` and `themes-app-code-size`.
 
 #### User Interface Constraints
 
-- **Platform Limitations**: The Feature works at every width from 390 px and with touch, mouse and keyboard, because it changes no size, position or behaviour of a control.
-- **Accessibility Requirements**: Text reaches 4.5:1 (WCAG 2.2, 1.4.3) and state indicators reach 3:1 (WCAG 2.2, 1.4.11) at level AA, and the visible focus of the app is kept (WCAG 2.2, 2.4.7) (E04).
+- **Platform Limitations**: The Feature works at every width from 390 px and with touch, mouse and keyboard, because it changes no position or behaviour of a control and only raises text that is too small.
+- **Accessibility Requirements**: No text of a readable style rule is smaller than 12 px in the packaged themes (AD-020), text reaches 4.5:1 (WCAG 2.2, 1.4.3) and state indicators reach 3:1 (WCAG 2.2, 1.4.11) at level AA, and the visible focus of the app is kept (WCAG 2.2, 2.4.7) (E04).
 
 #### User Experience Constraints
 
@@ -168,6 +168,44 @@ The scenarios are written in Gherkin.
 - When the font is themed
 - Then only the fixed-width code font of the theme reaches the text of the editor
 
+### Small Text Is Readable
+
+As a home administrator, I want small text and code in an app to have a readable size, so that I can read timestamps and files without zooming.
+
+#### Acceptance Criteria
+
+The scenarios are written in Gherkin.
+
+##### Scenario: Small text grows to a caption
+
+- Given a style rule of the app makes text smaller than the caption size of the theme
+- When the app is themed
+- Then the text has the caption size, the regular weight and the colour of secondary text
+
+##### Scenario: Larger text keeps its size
+
+- Given a style rule of the app makes text larger than the caption size
+- When the app is themed
+- Then the size of that text does not change
+
+##### Scenario: The user picks a size for code
+
+- Given the code editor has the least code size of the theme
+- When the user picks a larger size in the app
+- Then the editor uses the picked size and places its cursor correctly
+
+##### Scenario: Larger text needs a second line
+
+- Given a list row of the toolkit has a fixed height
+- When its text grows and wraps
+- Then the row grows and no line is cut off
+
+##### Scenario: A theme without text sizes
+
+- Given the active theme declares no least text size
+- When the app is themed
+- Then every text of the app keeps its size
+
 ## Non-Functional Requirements
 
 The quality attributes below follow the terms of the ISO/IEC 25010:2023 product quality model (E14). They govern the Feature in addition to the existing requirements of the product.
@@ -198,7 +236,7 @@ The elements below are positive design requirements. They state what a themed ap
 
 ### User Interface Design
 
-The interface keeps the layout of the app and replaces its look.
+The interface keeps the layout of the app, replaces its look and raises text that is too small.
 
 #### Information Architecture
 
@@ -247,11 +285,12 @@ The user moves between pages in the sidebar of Home Assistant, and opens and clo
 | Sidebar                    | `sidebar-background-color`, `sidebar-text-color`            |
 | Dialog                     | `ha-dialog-surface-background`, `ha-dialog-border-radius`   |
 | Status                     | `error-color`, `warning-color`, `success-color`, `info-color` |
-| Code                       | `code-editor-background-color`, `codemirror-*`              |
+| Code                       | `code-editor-background-color`, `codemirror-*`, `themes-app-code-size` |
+| Small text                 | `themes-app-caption-size`                                   |
 
 ##### Responsive Design Requirements
 
-The Feature changes no size or breakpoint, so the app keeps its own behaviour at every width. It is checked at 390 px and 1300 px.
+The Feature changes no breakpoint, so the app keeps its own behaviour at every width, and list rows grow with their text. It is checked at 390 px and 1300 px.
 
 ##### Animation and Transition Standards
 
@@ -423,6 +462,7 @@ All pages were accessed on 2026-12-31.
 - E07 Ace virtual renderer and font metrics, release 1.9.6. Ajax.org, 2022. https://github.com/ajaxorg/ace/blob/v1.9.6/src/virtual_renderer.js
 - E08 Long Tasks API. W3C, 2026. https://w3c.github.io/longtasks/
 - E09 CSS Object Model. W3C CSS Working Group, 2026. https://drafts.csswg.org/cssom/
+- E10 Human Interface Guidelines, Typography. Apple, 2026. https://developer.apple.com/design/human-interface-guidelines/typography
 - E14 ISO/IEC 25010:2023, Product quality model. ISO and IEC, 2023. https://www.iso.org/standard/78176.html
 
 ## Conclusion
