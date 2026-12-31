@@ -1,7 +1,7 @@
 # The bluetooth extra pins the habluetooth release that the fixtures of the plugin need.
 pytest-homeassistant[bluetooth]==2026.12.3
 pytest-cov==7.1.0
-ruff==0.17.7
+ruff==0.17.8
 mypy==2.4.1
 pylint==4.2.0
 pip-audit==2.10.1
