@@ -1,7 +1,6 @@
 ---
 paths:
-  - "themes/**/*.yaml"
-  - "tokens/**/*.yaml"
+  - "custom_components/*/themes/**/*.yaml"
   - "docs/samples/**/*.yaml"
 ---
 
@@ -21,7 +20,7 @@ The keywords MUST, MUST NOT, SHOULD and MAY follow BCP 14 (RFC 2119 and RFC 8174
 - Every theme MUST define both modes.light and modes.dark, and dark mode MUST define every colour that light mode defines.
 - Mode-independent values MUST sit at the top level and mode values under modes.
 - A theme name MUST be unique, ASCII and at most 32 characters.
-- Every design value MUST be defined once in a token file and referenced elsewhere by role.
+- Every design value MUST be defined once per theme and mode and referenced elsewhere by role.
 
 ## Variables
 
@@ -39,7 +38,7 @@ The keywords MUST, MUST NOT, SHOULD and MAY follow BCP 14 (RFC 2119 and RFC 8174
 
 - A theme value MUST NOT contain a remote url, a remote font, a script, an @import, expression(, javascript:, a semicolon, a brace or a newline.
 - Inline images MUST be percent-encoded data:image/svg+xml values of at most 16 KiB.
-- A theme MUST NOT depend on extra_module_url, card-mod or other custom frontend code. The integration's own iframe bridge (D13) is the single exception and is not part of a theme.
+- A theme MUST NOT depend on extra_module_url, card-mod or other custom frontend code. The integration's own scripts (D13, D17 and D19) are the only exception and are not part of a theme.
 - The theme file MUST be at most 256 KiB and one theme definition MUST be at most 64 KiB.
 - Hand-written YAML MUST use 2-space indentation, lowercase true and false and no unquoted yes, no, on, off, y, n, null or tilde.
 

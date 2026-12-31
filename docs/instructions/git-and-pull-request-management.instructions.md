@@ -6,6 +6,8 @@ Clear, consistent Git workflows and communication practices form the foundation 
 
 The guidance presented here aligns with [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/), [Microsoft's Engineering Playbook](https://github.com/microsoft/code-with-engineering-playbook/blob/main/docs/code-reviews/pull-requests.md), and consensus industry standards established across leading open-source projects and enterprise development organizations. Adherence to these conventions enables automated tooling for changelog generation, semantic versioning, and continuous integration workflows.
 
+**State in this repository.** Pull requests are merged by squash, so the pull request title becomes the commit subject and GitHub adds the number. The scopes in use are `theme`, `themes`, `frontend`, `select`, `release` and `deps`. Branches use the type names of the commit types as well, such as `feat/` and `fix/`. The repository has no `CONTRIBUTING.md`, pull request template or commit message check, so the parts below that describe them are recommendations.
+
 ## Commit Message Standards
 
 Commit messages serve as the permanent record of why changes were made. A well-written commit message enables future team members—including future versions of yourself—to understand the rationale, scope, and impact of a change without requiring contextual investigation or code archaeology.

@@ -9,13 +9,14 @@ The keywords MUST, MUST NOT, SHOULD and MAY follow BCP 14 (RFC 2119 and RFC 8174
 
 ## Scope
 
+- Rules about a device, host, credential, key, certificate, coordinator, poll or action apply only when the product has such a part, which it does not have today (decision D23).
 - These rules apply to every Python file of the integration package.
 
 ## Catching and Classifying
 
 - Code MUST catch only expected exceptions in small try blocks.
 - A broad final exception handler MUST appear only in the last step of a config flow.
-- Domain errors MUST derive from one DeviceError base class defined in domain/errors.py.
+- Domain errors MUST derive from the one ThemeError base class defined in domain/errors.py.
 - The adapter MUST translate every library exception into one domain error and chain it with from exc.
 - Errors MUST be classified once in infrastructure and translated once in the application layer.
 

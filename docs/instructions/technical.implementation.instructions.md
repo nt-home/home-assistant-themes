@@ -2,11 +2,31 @@
 
 This document provides low-level, step-by-step implementation instructions that let a developer build, verify and release a custom Home Assistant integration without further design decisions. It is written for the developers who implement the integration, the reviewers who accept each change, the release managers who publish it and the maintainers who operate it after release. The project it describes is a Python integration that runs inside the Home Assistant single-process event loop, talks to one kind of device or service through an external device library, stores its connection details and credentials encrypted, pins the self-signed certificate of a local device on first use, and is published through the Home Assistant Marketplace, which reads the same catalogue as HACS (Home Assistant, "Get into the catalog", 2026, https://contributors.home-assistant.io/marketplace/guides/catalog/).
 
-The instructions implement the [layer architecture requirements](../requirements/layer.architecture.requirements.instructions.md), the [security architecture requirements](../requirements/security.architecture.requirements.instructions.md) and the [technical requirements](../requirements/technical.requirements.instructions.md.md), and they apply the standards of the [coding instructions](./coding.instructions.md) without restating them. A conflict between documents is resolved in favour of the security requirements for security matters and of the more specific requirement otherwise. Each procedure that follows names the requirement it satisfies, so a reviewer can trace every step back to its source.
+The instructions implement the [layer architecture requirements](../requirements/layer.architecture.requirements.instructions.md), the [security architecture requirements](../requirements/security.architecture.requirements.instructions.md) and the [technical requirements](../requirements/technical.requirements.instructions.md), and they apply the standards of the [coding instructions](./coding.instructions.md) without restating them. A conflict between documents is resolved in favour of the security requirements for security matters and of the more specific requirement otherwise. Each procedure that follows names the requirement it satisfies, so a reviewer can trace every step back to its source.
 
 The document is generic: it applies to any integration that follows the four-layer architecture, and it uses placeholders for project-specific values. The placeholder {DOMAIN} is the integration domain, {REPO} is the repository, {DEVICE-LIB} is the external device library, and {OWNER} is the repository owner. Code samples use the example domain `example_device`, the example host `device.example.invalid` and the example secret `example-secret`, and every one of them is an example value that never refers to a real system.
 
 **How to use the procedures.** Work through the procedures in the order of the implementation units IU-01 to IU-15 in the Component Implementation Map, because each unit depends only on earlier units. Every procedure states a goal, preconditions, numbered actions, a verification check, an expected outcome and a failure path, and a unit is complete only when its check shows the expected outcome. Controls are numbered SEC-01 onwards, rollback points RB-01 onwards, risks RISK-01 onwards, and runbook entries RUN-01 onwards. Regulatory content in this document is engineering guidance and is not legal advice.
+
+**Applicability to this repository.** The product is a theme integration without a device, a coordinator, polling, network access or credentials (D8 and D23 of the [theme technical requirements](../requirements/theme.technical.requirements.instructions.md)). The table states what was built from each unit in release 1.10.0. The device parts stay in this document as the baseline for an integration that has a device.
+
+| Unit         | State in this repository                                                                                                                                                             |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| IU-01        | Built. The line length is 120, `yamllint` is an extra test tool, and `cyclonedx-bom` is installed only by the release workflow.                                                      |
+| IU-02        | Built for themes. `domain/` holds `errors.py`, `limits.py`, `models.py`, `ports.py` and `validation.py`, and validates theme files instead of hosts and ports.                       |
+| IU-03        | Not applicable, because no secret is stored.                                                                                                                                         |
+| IU-04        | Built for themes. `infrastructure/` holds `catalog.py`, `store.py` and `frontend.py` instead of the adapter, mapper, cipher and TLS files.                                          |
+| IU-05        | Built in part. `application/` holds `manager.py`, `factory.py`, `issues.py` and `authorization.py`. Audit records are log lines, and no onboarding probe is needed.                  |
+| IU-06, IU-07 | Not applicable. Nothing is polled, and the integration calls the frontend actions instead of registering its own.                                                                   |
+| IU-08, IU-09 | Built. The flow has the user, reconfigure and options steps and no reauthentication.                                                                                                 |
+| IU-10        | Built. The entry holds only the theme name, so no migration step exists yet.                                                                                                         |
+| IU-11        | Built as one `select` entity in `select.py` without `entity.py`.                                                                                                                     |
+| IU-12        | Built.                                                                                                                                                                               |
+| IU-13        | Built. The test files follow the modules of this repository, and there are no payload fixtures or pinning tests.                                                                     |
+| IU-14        | Built as `ci.yml`, `validate.yml` and `release.yml`. The dependency audit skips the exceptions that `SECURITY.md` lists.                                                             |
+| IU-15        | Built in part. The 7 days of REL-02 were not kept for release 1.10.0, and no rehearsal record of a rollback, restore or incident exercise is kept in the repository.                 |
+
+In SEC-CHECK all six commands print nothing in this repository, because `infrastructure/tls.py` does not exist.
 
 ## Scope and Prerequisites
 
@@ -67,7 +87,7 @@ This section defines what is implemented and what must exist before implementati
 - Access to a test device, or a device emulator that speaks the device protocol, because tests never use real devices or production data.
 - A Home Assistant 2026.12 instance for release smoke checks and a second instance at the minimum release declared in `hacs.json`, both disposable test instances and never production instances.
 
-**Tools and versions.** Versions were confirmed on 2026-12-03 against the publisher pages listed in References and Sources.
+**Tools and versions.** Versions were confirmed on 2026-12-03 against the publisher pages listed in References and Sources, and the Ruff and Pylint versions follow `requirements_test.txt` since 2026-12-31.
 
 | Tool                 | Version                                               | Verify command                                                      | Expected output                                   |
 | -------------------- | ----------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------- |
@@ -76,9 +96,9 @@ This section defines what is implemented and what must exist before implementati
 | Home Assistant Core  | 2026.12.3 pulled in by the test plugin                | `python -c "import homeassistant.const as c; print(c.__version__)"` | `2026.12.3`                                       |
 | pytest-homeassistant | 2026.12.3, always equal to the Home Assistant version | `pip show pytest-homeassistant`                                     | `Version: 2026.12.3`                              |
 | pytest               | 9.2.0 as pinned by pytest-homeassistant               | `pytest --version`                                                  | `pytest 9.2.0`                                    |
-| Ruff                 | 0.17.6                                                | `ruff --version`                                                    | `ruff 0.17.6`                                     |
+| Ruff                 | 0.17.7                                                | `ruff --version`                                                    | `ruff 0.17.7`                                     |
 | mypy                 | 2.4.1                                                 | `mypy --version`                                                    | `mypy 2.4.1` followed by a build note             |
-| Pylint               | 4.1.5                                                 | `pylint --version`                                                  | `pylint 4.1.5`                                    |
+| Pylint               | 4.2.0                                                 | `pylint --version`                                                  | `pylint 4.2.0`                                    |
 | pytest-cov           | 7.1.0                                                 | `pip show pytest-cov`                                               | `Version: 7.1.0`                                  |
 | pip-audit            | 2.10.1                                                | `pip-audit --version`                                               | `pip-audit 2.10.1`                                |
 | cyclonedx-bom        | 9.0.2                                                 | `cyclonedx-py --version`                                            | `9.0.2`                                           |
@@ -107,9 +127,9 @@ uv venv --python 3.14 .venv
 cat > requirements_test.txt <<'EOF'
 pytest-homeassistant[bluetooth]==2026.12.3
 pytest-cov==7.1.0
-ruff==0.17.6
+ruff==0.17.7
 mypy==2.4.1
-pylint==4.1.5
+pylint==4.2.0
 pip-audit==2.10.1
 cyclonedx-bom==9.0.2
 EOF
@@ -125,7 +145,7 @@ uv pip install --python .venv/bin/python -r requirements_test.txt
 
 **Verification check.** Run `python --version && ruff --version && mypy --version && pytest --version` and compare the output with the table above.
 
-**Expected outcome.** Python reports 3.14.x, Ruff reports 0.17.6, mypy reports 2.4.1 and pytest reports 9.0.3, and the directory `.venv` exists and is ignored by git.
+**Expected outcome.** Python reports 3.14.x, Ruff reports 0.17.7, mypy reports 2.4.1 and pytest reports 9.2.0, and the directory `.venv` exists and is ignored by git.
 
 **On failure.** If the plugin version cannot be resolved, confirm the matching Home Assistant release exists on PyPI, because upload problems have delayed a release before (home-assistant/core issue 190470, 2026), and pin the newest published plugin version instead.
 
@@ -383,7 +403,7 @@ Commands run from the repository root with the environment of ENV-1 activated. F
 
 ```toml
 [tool.ruff]
-line-length = 88
+line-length = 120
 target-version = "py314"
 extend-exclude = ["docs", ".sbom-venv", "dist"]
 
@@ -3536,12 +3556,12 @@ This section defines how the implementation is proven correct. Every test activi
 
 | Level       | Scope                                                                                                           | Tool                                       | Requirement              |
 | ----------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------ |
-| Unit        | Domain rules, mapper, cipher with no platform and no device                                                     | pytest 9.0.3                               | TST-01, CI-006           |
+| Unit        | Domain rules, mapper, cipher with no platform and no device                                                     | pytest 9.2.0                               | TST-01, CI-006           |
 | Integration | Setup, coordinator, config flow, actions and diagnostics through the `hass` fixture and a mocked device library | pytest with pytest-homeassistant 2026.12.3 | TST-02, FR-01 to FR-08   |
 | End to end  | Setup from the flow, first refresh, an action, unload                                                           | Same                                       | TST-03                   |
 | Security    | Controls SEC-01 to SEC-30 and the hostile payload corpus                                                        | pytest marker `security`                   | TST-04                   |
 | Performance | Refresh timing, load, stress, soak and spike                                                                    | pytest markers `perf` and `soak`           | TST-05, PERF-02, PERF-05 |
-| Static      | Lint, format, types, docstrings and import direction                                                            | Ruff 0.17.6, Pylint 4.1.5, mypy 2.4.1      | CI-048 to CI-054         |
+| Static      | Lint, format, types, docstrings and import direction                                                            | Ruff 0.17.7, Pylint 4.2.0, mypy 2.4.1      | CI-048 to CI-054         |
 
 **Test data and environments.** Apply these rules to all tests.
 
@@ -4124,16 +4144,16 @@ Each row has an identifier, an owner and a mitigation or a resolution step. Owne
 
 | ID      | Open item                                                                                                                                                  | Resolution step                                                                                                    | Owner              |
 | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------ |
-| OPEN-01 | The coding instructions state pytest 9.2.0 while the test plugin pins pytest 9.0.3                                                                         | Update the coding instructions to the plugin pin and re-check at each plugin release                               | Maintainer         |
+| OPEN-01 | The coding instructions state pytest 9.2.0 while the test plugin pins pytest 9.0.3                                                                         | Closed on 2026-12-14: the plugin pins pytest 9.2.0. Re-check at each plugin release                               | Maintainer         |
 | OPEN-02 | The data mapper is placed in the infrastructure layer here and in the application layer in the layer architecture requirements                             | Decide the location with the architecture owner and update one of the documents                                    | Architecture owner |
 | OPEN-03 | The protection that the storage registry gives the private key store file is not verified                                                                  | Inspect the file permissions and backup handling on a test instance and record any gap as a finding against SR-001 | Security reviewer  |
 | OPEN-04 | The effect of the manifest key `quality_scale` on hassfest in a custom repository is not verified                                                          | Run hassfest on a branch with the key and record the result                                                        | Maintainer         |
 | OPEN-05 | SSDF practice-level and ASVS requirement-level identifiers beyond the sections cited were not opened                                                       | Read the published tables and add exact identifiers to the control table                                           | Security reviewer  |
-| OPEN-06 | The recovery objectives need confirmation                                                                                                                  | Confirm them against the formal product requirements                                                               | Product owner      |
+| OPEN-06 | The recovery objectives need confirmation                                                                                                                  | The product requirements set no recovery target, so the owner confirms them                                                               | Product owner      |
 | OPEN-07 | The availability of `UpdateFailedUnreachable` differs between documentation and release                                                                    | Re-test at each Home Assistant release and adopt it when installed releases include it                             | Maintainer         |
 | OPEN-08 | Persisted versus logged audit events differ between this document and the technical requirements                                                           | Align the data model of the technical requirements with the implemented behaviour                                  | Architecture owner |
-| OPEN-09 | No product requirements document exists for this platform folder, so the PERF, TST, REL, OPS, PRIV and QS labels are assigned by this document             | Approve the labels or replace them with product requirement identifiers                                            | Product owner      |
-| OPEN-10 | Home Assistant 2026.12 was released on 2026-12-02 and the matching test plugin was not yet published on the research date                                  | Run the pipeline against the 2026.12 release and its plugin before raising the minimum version                     | Maintainer         |
+| OPEN-09 | No product requirements document existed when this document was written, so the PERF, TST, REL, OPS, PRIV and QS labels are assigned by this document             | The product requirements exist since 2026-12-31 with PR-01 to PR-25; the owner decides whether they replace the labels                                            | Product owner      |
+| OPEN-10 | Home Assistant 2026.12 was released on 2026-12-02 and the matching test plugin was not yet published on the research date                                  | Closed on 2026-12-14: the tests run on 2026.12.3                     | Maintainer         |
 | OPEN-11 | The hassfest and HACS jobs, the repository secret scanning setting, and the commands `gh` and `git tag -s` were not run in this research                   | Run them in the target repository and record the results in the release record                                     | Release manager    |
 | OPEN-12 | The standards cited from the project requirements, such as GDPR, the Cyber Resilience Act, ISO standards, NIST SP 800-53 and SP 800-57, were not re-opened | Confirm each edition on the publisher page before relying on it                                                    | Security reviewer  |
 | OPEN-13 | The device library is assumed to accept a port and an `ssl` value of `True`, `False` or `aiohttp.Fingerprint`, and to let a fingerprint mismatch through   | Read the pinned library release, record the result and add a library-level test if a wrapper must be written       | Maintainer         |
@@ -4209,8 +4229,8 @@ The sources below were opened and read between 2026-12-01 and 2026-12-03 unless 
 - pytest-homeassistant-custom-component package page. Matthew Flamm, 2026. https://pypi.org/project/pytest-homeassistant-custom-component/
 - pytest-homeassistant and Home Assistant 2026.11.0 missing from PyPI. Home Assistant Core issue 190470, 2026. https://github.com/home-assistant/core/issues/190470
 - Hello from Home Assistant, announcement of the replacement test package. pytest-homeassistant-custom-component issue 260, 2026. https://github.com/MatthewFlamm/pytest-homeassistant-custom-component/issues/260
-- Ruff 0.17.6. Astral, 2026. https://pypi.org/project/ruff/
-- Pylint 4.1.5. Pylint contributors, 2026. https://pypi.org/project/pylint/
+- Ruff 0.17.7. Astral, 2026. https://pypi.org/project/ruff/
+- Pylint 4.2.0. Pylint contributors, 2026. https://pypi.org/project/pylint/
 - Advanced client usage, including the `ssl` argument and `Fingerprint`. aiohttp, 2026. https://docs.aiohttp.org/en/stable/client_advanced.html
 - ssl, TLS/SSL wrapper for socket objects. Python Software Foundation, 2026. https://docs.python.org/3/library/ssl.html
 - mypy 2.4.1. mypy community, 2026. https://pypi.org/project/mypy/

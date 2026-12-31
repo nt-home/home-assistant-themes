@@ -1,7 +1,6 @@
 ---
 paths:
-  - "themes/**/*.yaml"
-  - "tokens/**/*.yaml"
+  - "custom_components/*/themes/**/*.yaml"
   - "docs/samples/**/*.yaml"
   - "docs/instructions/apple-design.instructions.md"
 ---

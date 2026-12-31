@@ -15,7 +15,7 @@ The keywords MUST, MUST NOT, SHOULD and MAY follow BCP 14 (RFC 2119 and RFC 8174
 ## Language and Tooling
 
 - Code MUST target Python 3.14 or newer, carry full type annotations and pass mypy in strict mode.
-- Ruff MUST format all code with line length 88, double quotes and sorted imports, and code MUST NOT be hand-formatted.
+- Ruff MUST format all code with line length 120, double quotes and sorted imports, and code MUST NOT be hand-formatted.
 - Ruff MUST select the rule families E, F, I, UP, B, ASYNC, S, SIM and D and MUST ignore only D203 and D213.
 - A lint finding MUST be suppressed only inline with a specific rule code and a reason, never by a blanket disable.
 

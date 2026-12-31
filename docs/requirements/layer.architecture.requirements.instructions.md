@@ -14,6 +14,32 @@ This document defines the layer architecture requirements for a custom Home Assi
 
 > Assumption: The integration is small to medium in scope — one device family or service, tens of entities at most — so a lightweight layered structure is sufficient; the structure is revisited if the codebase grows beyond a few modules per layer.
 
+**Applicability to this product.** The layers and the dependency rule apply in full and are enforced by `tests/test_architecture.py`. The product has no device library, coordinator or polling (D23 of the [theme technical requirements](./theme.technical.requirements.instructions.md)), so the device terms in this document map to the modules below.
+
+| Term in this document       | Realisation in `custom_components/home_assistant_themes/`                                                                                             |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Presentation layer          | `config_flow.py`, `select.py` and `diagnostics.py`                                                                                                    |
+| Entry lifecycle handler     | `__init__.py` with `async_setup_entry`, `async_unload_entry` and `async_remove_entry`                                                                 |
+| Application service         | `ThemeManager` in `application/manager.py`, with `factory.py`, `authorization.py` and `issues.py` beside it                                           |
+| Shared state                | The `ThemeManager` in `entry.runtime_data`, which holds immutable `ThemePack` models                                                                  |
+| Domain layer                | `domain/` with models, errors, limits, validation and the ports `ThemeCatalog`, `ThemeStore` and `FrontendPort`                                       |
+| Infrastructure layer        | `infrastructure/` with `PackagedThemeCatalog`, `DirectoryThemeStore` and `FrontendAdapter`                                                            |
+| Device library              | Not present. The adapters use the frontend integration, the themes folder and PyYAML, which Home Assistant provides                                   |
+| Data update coordinator     | Not present, because state changes only when a person or an automation selects a theme                                                                 |
+| Data mapper, action handler | Not present, because there is no transport payload and the product registers no action                                                                 |
+
+```mermaid
+flowchart LR
+    CF["config_flow, select, diagnostics"] --> MAN["application<br/>ThemeManager and factory"]
+    INI["__init__"] --> MAN
+    MAN --> DOM["domain<br/>models, ports, validation"]
+    MAN --> INF["infrastructure<br/>catalog, store, frontend"]
+    INF --> DOM
+    INF --> HA["Home Assistant frontend<br/>and themes folder"]
+```
+
+The diagram shows the modules of this product and their allowed dependency direction.
+
 ## Architecture Layer Overview
 
 The Application layer is the centre of gravity of the integration. It receives inbound calls from Home Assistant Core (config entry setup, scheduled refreshes, service and action invocations), validates and processes them with the help of the domain layer, obtains device data through the infrastructure layer, and publishes shared results that the presentation layer (entity classes and config flow forms) turns into states and dialogs. It is the only layer allowed to depend on both the domain and the infrastructure, which keeps the platform surface thin and the device protocol code out of Home Assistant (Home Assistant, "Architecture principles", 2026, https://contributors.home-assistant.io/architecture/principles/).

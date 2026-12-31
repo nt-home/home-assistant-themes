@@ -1,7 +1,6 @@
 ---
 paths:
-  - "themes/**/*.yaml"
-  - "tokens/**/*.yaml"
+  - "custom_components/*/themes/**/*.yaml"
   - "docs/samples/**/*.yaml"
 ---
 
@@ -11,12 +10,14 @@ The keywords MUST, MUST NOT, SHOULD and MAY follow BCP 14 (RFC 2119 and RFC 8174
 
 ## Scope
 
+- A recorded deviation D-D01 to D-D16 of the Apple Design instructions overrides the rule it names.
 - These rules apply to contrast, target size, focus, zoom and state signalling in the Apple Design theme and in its high-contrast theme.
 
 ## Contrast
 
 - Every declared text and background pair MUST reach 4.5:1, and 3:1 for large text, in light, dark and high-contrast modes.
-- Every glyph, control boundary, focus indicator, slider track and chart series MUST reach 3:1 against adjacent colours.
+- The resting outline of fields in the everyday theme MAY stay below 3:1 as deviation D-D16 states.
+- Every other glyph, control boundary, focus indicator, slider track and chart series MUST reach 3:1 against adjacent colours.
 - A glyph that carries meaning alone MUST use its state ink and reach 3:1 against its surface.
 - The contrast checker MUST list every pair it tests.
 

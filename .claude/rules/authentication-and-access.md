@@ -3,7 +3,8 @@ paths:
   - "custom_components/*/services.py"
   - "custom_components/*/config_flow.py"
   - "custom_components/*/entity.py"
-  - "custom_components/*/button.py"
+  - "custom_components/*/select.py"
+  - "custom_components/*/application/authorization.py"
 ---
 
 # Authentication and Access Rules
@@ -12,6 +13,7 @@ The keywords MUST, MUST NOT, SHOULD and MAY follow BCP 14 (RFC 2119 and RFC 8174
 
 ## Scope
 
+- Rules about a device, host, credential, key, certificate, coordinator, poll or action apply only when the product has such a part, which it does not have today (decision D23).
 - These rules apply to actions, the config flow and entities that change state.
 
 ## Authentication and Authorisation
@@ -27,7 +29,7 @@ The keywords MUST, MUST NOT, SHOULD and MAY follow BCP 14 (RFC 2119 and RFC 8174
 ## Least Privilege
 
 - Each component MUST receive only the privileges and capabilities its function requires.
-- File access MUST be confined to the platform Store helper and code MUST NOT call open().
+- File access MUST be confined to infrastructure/catalog.py and infrastructure/store.py and code MUST NOT call open().
 - Network egress MUST be limited to the configured device and update sources with no relay, proxy or forwarding option.
 - Repeated action calls MUST be coalesced with a cooldown and state-changing actions MUST be idempotent.
 

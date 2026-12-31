@@ -12,6 +12,21 @@
 
 This document states the technical requirements that form the foundation of the custom Home Assistant integration, connecting each technical choice to the business goal of publishing a trustworthy, maintainable product in the Home Assistant Marketplace. It is derived from the layer architecture requirements (lightweight layered architecture) and the security architecture requirements (26 security requirements) already agreed for this project.
 
+**Applicability to this product.** This document is the platform baseline for custom integrations that talk to a device or service. Home Assistant Themes has neither, so the [theme technical requirements](./theme.technical.requirements.instructions.md) are the specific technical document and win where the two differ (D23). The functional requirements apply as follows.
+
+| Requirement | State in release 1.10.0                                                                                                      |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| FR-01       | Built with exactly one entry per Home Assistant instance (`single_config_entry`)                                             |
+| FR-02       | Not applicable, because no data is acquired                                                                                  |
+| FR-03       | Not applicable, because the only entity shows the stored theme and no refreshed snapshot                                     |
+| FR-04       | Built through the select entity; the integration registers no action of its own                                              |
+| FR-05       | Not applicable, because no credentials exist                                                                                 |
+| FR-06       | Built                                                                                                                        |
+| FR-07       | Built                                                                                                                        |
+| FR-08       | Not applicable, because the entity is always available                                                                       |
+
+The module, API, storage, cryptography and refresh sections describe the baseline and not this product. The manifest uses `integration_type: service` and `iot_class: calculated` (D8). The testing, supply chain, compliance and release sections apply, with the state recorded in the implementation instructions.
+
 ### Purpose and Alignment
 
 Each technical choice family serves a named business objective: publishing a Marketplace product users trust, keeping maintenance costs low over a multi-year lifetime, and meeting international standards so that acceptance review and any future core submission succeed.
@@ -317,7 +332,7 @@ The diagram shows the data flow across trust boundaries with numbered threat ref
 
 | Use                      | Specification                                                                                                                                                                                                                                                                                                                                           |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Encryption in transit    | TLS 1.3 per RFC 9846 (IETF, July 2026, https://www.rfc-editor.org/rfc/rfc9846.html); older versions only as documented, time-boxed exceptions with restricted data; for HiSource switches the floor is TLS 1.2 because device support for 1.3 is unknown and the S21-5G reference unit serves plain HTTP only (decision A5 of the product requirements) |
+| Encryption in transit    | TLS 1.3 per RFC 9846 (IETF, July 2026, https://www.rfc-editor.org/rfc/rfc9846.html); older versions only as documented, time-boxed exceptions with restricted data |
 | Encryption at rest       | Approved authenticated encryption for all restricted fields in storage; keys held apart from data (SR-001, SR-004)                                                                                                                                                                                                                                      |
 | Algorithm policy         | Algorithms and key sizes per current NIST guidance (SP 800-131A successors and FIPS-validated modules where applicable); reviewed annually                                                                                                                                                                                                              |
 | Key lifecycle            | Generation with a cryptographically secure random generator, protected storage, scheduled rotation plus immediate rotation on suspected compromise, backup under equivalent controls, destruction at retirement (NIST SP 800-57 Part 1 Revision 5, https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final)                                                   |

@@ -1,7 +1,6 @@
 ---
 paths:
-  - "themes/**/*.yaml"
-  - "tokens/**/*.yaml"
+  - "custom_components/*/themes/**/*.yaml"
   - "docs/samples/**/*.yaml"
 ---
 
@@ -11,14 +10,15 @@ The keywords MUST, MUST NOT, SHOULD and MAY follow BCP 14 (RFC 2119 and RFC 8174
 
 ## Scope
 
+- A recorded deviation D-D01 to D-D16 of the Apple Design instructions overrides the rule it names.
 - These rules apply to every blur, translucency and glass approximation in the Apple Design theme.
 
 ## Where Glass Is Allowed
 
-- Glass approximations MUST be used only on the header, the sidebar, toasts and the dialog scrim.
+- Glass approximations MUST be used only on the header, the sidebar, toasts, dialogs, bottom sheets and their scrims.
 - Glass MUST NOT be used on cards, tiles, tables or charts, because Apple reserves Liquid Glass for the navigation and control layer above content.
 - Card and tile surfaces MUST be solid and ha-card-backdrop-filter MUST NOT be set.
-- The dialog surface MUST be solid and only the dialog scrim MAY blur, through ha-dialog-scrim-backdrop-filter.
+- Dialog and bottom sheet surfaces MUST use the opacity of deviation D-D04 and a blur of at most 24 px as deviation D-D03 states.
 - Content MUST extend under the translucent header, and the header MUST NOT add a solid background.
 
 ## Values
