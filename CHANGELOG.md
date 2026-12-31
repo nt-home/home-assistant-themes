@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-31
+
+### Added
+
+- Added theming of framed apps that bring a light and a dark palette of their own: page, surface, text, line, bar, sidebar, dialog and accent colours come from the active theme, and the app is recognised by its palettes, never by its name
+- Added theme colours, shapes and button looks for the fixed parts of the Materialize toolkit and theme colours for the Ace code editor inside such apps
+- Added `framed.app.palettes.feature.requirements.instructions.md` documentation with the requirements of this feature, requirement PR-26 and decision record D24
+- Added tests for apps with and without palettes of their own, their mode, their toolkit and their code editor, and for the contrast of code on marked lines
+
+### Changed
+
+- Changed framed apps with their own palettes to follow the light or dark mode of Home Assistant while they are shown there; their saved setting is kept
+- Updated the `README.md`, `SECURITY.md` and `AGENTS.md` documentation with framed apps that have their own palettes
+- Bumped version to 1.11.0
+
+### Fixed
+
+- Fixed the theming of framed apps stopping when an app loads a style sheet from another host, whose rules the browser does not reveal
+
 ## [1.10.1] - 2026-12-31
 
 ### Added
@@ -550,7 +569,8 @@ First stable release. A full audit of the integration found no breaking issue an
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
-[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.10.1...HEAD
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.10.1...v1.11.0
 [1.10.1]: https://github.com/nt-home/home-assistant-themes/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.8.0...v1.9.0

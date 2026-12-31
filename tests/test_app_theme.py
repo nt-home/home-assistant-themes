@@ -132,12 +132,154 @@ console.log(JSON.stringify({
 }));
 """
 
+# An invented app with a light and a dark palette of its own. The kinds change one thing each: "single" has one palette
+# only, "opaque" a style sheet that cannot be read, "media" no mode attribute, "toolkit" fixed toolkit colours,
+# "saved" a stored dark mode and "plain" a theme without code colours.
+PALETTE_HARNESS = """
+const [script, kind] = process.argv.slice(1);
+const theme = new Map(Object.entries({
+  "--primary-background-color": "rgb(200, 200, 200)", "--card-background-color": "rgb(255, 255, 255)",
+  "--secondary-background-color": "rgb(220, 220, 220)", "--divider-color": "rgb(120, 120, 120)",
+  "--primary-text-color": "rgb(1, 1, 1)", "--secondary-text-color": "rgb(90, 90, 90)",
+  "--primary-color": "rgb(0, 0, 250)", "--text-primary-color": "rgb(254, 254, 254)",
+  "--app-header-background-color": "rgba(100, 100, 100, 0.5)", "--app-header-text-color": "rgb(3, 3, 3)",
+  "--sidebar-background-color": "rgb(240, 240, 240)", "--sidebar-text-color": "rgb(4, 4, 4)",
+  "--ha-dialog-surface-background": "rgb(250, 250, 250)", "--error-color": "rgb(200, 0, 0)",
+  "--ha-font-family-body": "Theme Sans", "--ha-font-family-code": "Theme Mono", "--ha-border-radius-pill": "99px",
+  "--codemirror-keyword": "rgb(9, 9, 9)", "--codemirror-string": "rgb(8, 8, 8)",
+}));
+if (kind === "plain") theme.delete("--codemirror-keyword");
+const mode = { content: "light" };
+const listeners = {};
+const watched = [];
+const resolve = (value) => {
+  const [, name] = /^var\\((.+)\\)$/.exec(value) ?? [];
+  const colour = name ? theme.get(name) ?? "rgb(0, 0, 0)" : value;
+  const hex = /^#(..)(..)(..)$/.exec(colour);
+  return hex ? `rgb(${hex.slice(1).map((part) => parseInt(part, 16)).join(", ")})` : colour;
+};
+const probe = () => ({
+  style: { set color(value) { if (/^(#|rgb|var|oklch)/.test(value)) this.value = value; }, get color() {
+    return this.value ?? "";
+  } },
+  remove() {},
+});
+Object.assign(globalThis, {
+  CustomEvent: class { constructor(type) { this.type = type; } },
+  MutationObserver: class {
+    constructor(callback) { this.callback = callback; }
+    observe(target, options) { watched.push(options.attributeFilter); changed = this.callback; }
+  },
+  addEventListener: (type, listener) => { listeners[type] = listener; },
+  dispatchEvent() {},
+  matchMedia: () => ({ matches: false }),
+  getComputedStyle: (element) => ({
+    color: element.style ? resolve(element.style.color) : "", getPropertyValue: (name) => theme.get(name) ?? "",
+  }),
+  document: {
+    documentElement: {}, body: { append() {} }, querySelector: () => ({ content: mode.content }), createElement: probe,
+  },
+});
+let changed;
+(0, eval)(require("node:fs").readFileSync(script, "utf8"));
 
-def run(kind: str = "library") -> dict[str, object]:
+const makeRule = (selectorText, values) => {
+  const map = new Map(Object.entries(values));
+  return { selectorText, style: {
+    [Symbol.iterator]: () => map.keys(), getPropertyValue: (name) => map.get(name) ?? "",
+  } };
+};
+const light = {
+  "--bg": "#fafafa", "--surface": "#ffffff", "--surface-alt": "#eeeeee", "--text": "#616161", "--text-muted": "#757575",
+  "--border": "#eeeeee", "--accent": "#03a9f4", "--accent-text": "#ffffff", "--text-primary": "#111111",
+  "--nav-bg": "#03a9f4", "--nav-text": "#ffffff", "--sidebar-header": "#424242", "--sidebar-hover": "#e0e0e0",
+  "--dialog-bg": "#ffffff", "--danger": "#ff0000", "--shadow-color": "#000000", "--gray-1": "#eeeeee",
+  "--primary-text-emphasis": "#052c65", "--primary-bg-subtle": "#cfe2ff", "--danger-bg": "#ffdddd",
+  "--mapped-text": "#111111", "--modern-text": "oklch(0.5 0 0)", "--text-size": "14px",
+  "--link-text-alias": "var(--accent)",
+};
+const dark = { ...light,
+  "--bg": "#1e1e1e", "--surface": "#2d2d2d", "--surface-alt": "#333333", "--text": "#b0b0b0",
+  "--text-primary": "#eeeeee", "--sidebar-header": "#cccccc", "--sidebar-hover": "#383838", "--gray-1": "#222222",
+};
+if (kind === "names") {
+  Object.assign(light, { "--primary-text-color": "#111111", "--text-primary-color": "#ffffff" });
+  Object.assign(dark, { "--primary-text-color": "#eeeeee", "--text-primary-color": "#ffffff" });
+  Object.assign(light, { "--primary-text": "#222222" });
+  Object.assign(dark, { "--primary-text": "#dddddd" });
+}
+if (kind === "gradient") {
+  theme.set("--app-header-background-color", "linear-gradient(red, blue)");
+  theme.delete("--ha-dialog-surface-background");
+}
+const selector = kind === "media" ? ":root:not(.print)" : 'html[data-look="dark"]';
+const second = makeRule(selector, dark);
+const rules = [makeRule(":root", light), makeRule(":root", { "--mapped-text": "var(--primary-text-color)" })];
+if (kind === "media") rules.push({ media: { mediaText: "(prefers-color-scheme: dark)" }, cssRules: [second] });
+else if (kind !== "single") rules.push(second);
+if (["both", "sunset"].includes(kind)) {
+  rules.push({ media: { mediaText: "(prefers-color-scheme: dark)" }, cssRules: [makeRule(":root", dark)] });
+}
+const styleSheets = [{ cssRules: rules }];
+if (kind === "opaque") styleSheets.unshift({ get cssRules() { throw new Error("SecurityError"); } });
+
+const values = new Map();
+const attributes = new Map(kind === "saved" ? [["data-look", "dark"]] : []);
+const added = [];
+let browserDark = kind !== "sunset";
+const lists = [];
+class MediaQueryList extends EventTarget {
+  constructor() { super(); lists.push(this); this.page = view.document; }
+  get matches() { return this.page === view.document && browserDark; }
+}
+class MediaQueryListEvent extends Event { constructor(type, init) { super(type); this.matches = init.matches; } }
+const view = {
+  MediaQueryList, MediaQueryListEvent, matchMedia: () => new MediaQueryList(),
+  getComputedStyle: () => ({ getPropertyValue: () => "" }),
+  document: {
+    styleSheets, body: { style: {} }, head: { append: (element) => added.push(element) },
+    getElementById: () => added[0] ?? null, createElement: () => ({}),
+    documentElement: {
+      style: { setProperty: (name, value) => values.set(name, value), removeProperty: (name) => values.delete(name) },
+      getAttribute: (name) => attributes.get(name) ?? null, setAttribute: (name, value) => attributes.set(name, value),
+      removeAttribute: (name) => attributes.delete(name),
+    },
+  },
+};
+if (kind === "toolkit") view.M = { Sidenav: {} };
+const look = () => attributes.get("data-look") ?? null;
+const announce = () => listeners["nth-iframe-themed"]({ detail: { frame: { contentWindow: view } } });
+// The frame is empty at first and keeps its window when the page loads; a media query made before then goes stale.
+const page = view.document;
+view.document = undefined;
+announce();
+view.document = page;
+announce();
+const query = view.matchMedia("(prefers-color-scheme: dark)");
+const heard = [];
+query.addEventListener("change", (event) => heard.push([event.matches, look()]));
+const first = [look(), query.matches];
+browserDark = true;
+for (const list of lists) list.dispatchEvent(new MediaQueryListEvent("change", { matches: true }));
+const sunset = look();
+attributes.set("data-look", "dark"); changed?.();
+const enforced = look();
+if (kind !== "saved") { attributes.delete("data-look"); changed?.(); }
+mode.content = "dark"; theme.set("--primary-text-color", "rgb(2, 2, 2)");
+const before = Object.fromEntries(values);
+announce();
+console.log(JSON.stringify({
+  values: before, first, sunset, enforced, heard, second: [look(), query.matches], text: values.get("--text") ?? null,
+  sheets: added.length, sheet: added[0]?.textContent ?? "", watched,
+}));
+"""
+
+
+def run(kind: str = "library", harness: str = HARNESS) -> dict[str, object]:
     """Announce a themed frame to the script and return what it changed in the framed app."""
     assert NODE is not None
     result = subprocess.run(  # noqa: S603 - fixed local script, no shell and no user input
-        [NODE, "-e", HARNESS, str(SCRIPT), kind], capture_output=True, check=True, text=True, timeout=30
+        [NODE, "-e", harness, str(SCRIPT), kind], capture_output=True, check=True, text=True, timeout=30
     )
     parsed: dict[str, object] = json.loads(result.stdout)
     return parsed
@@ -246,6 +388,138 @@ def test_a_bar_never_traps_its_menu() -> None:
     """Regression: a filter or transform on a bar would hold a fixed menu inside it and cut it off."""
     bar = rules_of(run())["bar"]
     assert not {"backdrop-filter", "filter", "transform", "contain", "will-change"} & set(bar)
+
+
+THEMED_PALETTE = {
+    "--bg": "rgb(200, 200, 200)",
+    "--surface": "rgb(255, 255, 255)",
+    "--surface-alt": "rgb(220, 220, 220)",
+    "--text": "rgb(1, 1, 1)",
+    "--text-muted": "rgb(90, 90, 90)",
+    "--border": "rgb(120, 120, 120)",
+    "--accent": "rgb(0, 0, 250)",
+    "--accent-text": "rgb(254, 254, 254)",
+    "--text-primary": "rgb(1, 1, 1)",
+    "--nav-bg": "rgb(150, 150, 150)",
+    "--nav-text": "rgb(3, 3, 3)",
+    "--sidebar-header": "rgb(4, 4, 4)",
+    "--sidebar-hover": "rgb(220, 220, 220)",
+    "--dialog-bg": "rgb(250, 250, 250)",
+    "--danger": "rgb(200, 0, 0)",
+}
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+@pytest.mark.parametrize("kind", ["palette", "opaque", "media"])
+def test_an_app_with_its_own_palettes_takes_the_colours_of_the_theme(kind: str) -> None:
+    """Regression: such apps kept a bar, an accent and surfaces of their own.
+
+    The translucent bar is mixed with the page colour. Shadows, scales without a purpose, lengths, aliases, tinted pairs
+    of a surface and its text and colours that cannot be compared keep the value of the app. An unreadable style sheet
+    stops nothing.
+    """
+    assert run(kind, PALETTE_HARNESS)["values"] == THEMED_PALETTE
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_an_app_with_one_palette_is_left_alone() -> None:
+    result = run("single", PALETTE_HARNESS)
+    assert result["values"] == {}
+    assert result["sheets"] == 0
+    assert result["watched"] == []
+    # The mode of the browser still reaches this app, and its own attribute stays.
+    assert result["first"] == [None, True]
+    assert result["enforced"] == "dark"
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_an_app_with_its_own_palettes_follows_the_mode_of_home_assistant() -> None:
+    """The browser prefers dark, Home Assistant starts light and then changes to dark."""
+    result = run("palette", PALETTE_HARNESS)
+    assert result["watched"] == [["data-look"]]
+    assert result["first"] == [None, False]
+    assert result["enforced"] == "light"
+    # The app hears of the change with its own automatic setting in place, so it applies the new mode itself.
+    assert result["heard"] == [[True, None]]
+    # Without a rule for the preference of the browser, the app would show its light base palette.
+    assert result["second"] == ["dark", True]
+    assert result["text"] == "rgb(2, 2, 2)"
+    assert result["sheets"] == 1
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_an_app_that_asks_the_browser_keeps_its_attribute_while_both_agree() -> None:
+    result = run("both", PALETTE_HARNESS)
+    assert result["first"] == ["light", False]
+    assert result["second"] == [None, True]
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_a_change_of_the_browser_alone_does_not_reach_the_app() -> None:
+    """The browser turns dark in the evening while Home Assistant stays light."""
+    result = run("sunset", PALETTE_HARNESS)
+    assert result["sunset"] == "light"
+    heard = result["heard"]
+    assert isinstance(heard, list)
+    # The app hears only of the later change of Home Assistant.
+    assert heard == [[True, None]]
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_names_of_home_assistant_keep_their_meaning() -> None:
+    """Regression: the main text and the text on the accent colour were swapped, which gave white text on white."""
+    values = run("names", PALETTE_HARNESS)["values"]
+    assert isinstance(values, dict)
+    assert values["--primary-text-color"] == "rgb(1, 1, 1)"
+    assert values["--text-primary-color"] == "rgb(254, 254, 254)"
+    assert values["--primary-text"] == "rgb(1, 1, 1)"
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_a_missing_surface_or_a_gradient_falls_back_to_the_card() -> None:
+    values = run("gradient", PALETTE_HARNESS)["values"]
+    assert isinstance(values, dict)
+    assert values["--nav-bg"] == "rgb(255, 255, 255)"
+    assert values["--dialog-bg"] == "rgb(255, 255, 255)"
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_the_saved_mode_of_an_app_returns_when_home_assistant_matches_it() -> None:
+    result = run("saved", PALETTE_HARNESS)
+    assert result["first"] == ["light", False]
+    assert result["heard"] == [[True, "dark"]]
+    assert result["second"] == ["dark", True]
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_toolkit_rules_reach_only_apps_with_the_toolkit() -> None:
+    """The class names are common, so another toolkit would get wrong buttons and dialogs."""
+    toolkit = str(run("toolkit", PALETTE_HARNESS)["sheet"])
+    assert ".btn-floating):not(.disabled, [disabled]) { background-color: rgb(0, 0, 250) !important;" in toolkit
+    assert ".btn-flat) { border-radius: 99px !important; text-transform: none !important; }" in toolkit
+    assert ".btn" not in str(run("palette", PALETTE_HARNESS)["sheet"])
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_a_code_editor_takes_the_code_colours_as_a_whole() -> None:
+    """A theme without code colours must not mix its surfaces with the syntax colours of the editor."""
+    themed = str(run("palette", PALETTE_HARNESS)["sheet"])
+    assert ".ace_editor { background-color: rgb(255, 255, 255) !important; color: rgb(2, 2, 2) !important; }" in themed
+    assert ".ace_string { color: rgb(8, 8, 8) !important; }" in themed
+    plain = str(run("plain", PALETTE_HARNESS)["sheet"])
+    assert ".ace_string" not in plain
+    assert ".ace_editor { background-color" not in plain
+    for sheet in (themed, plain):
+        assert ".ace_editor { font-family: Theme Mono !important; }" in sheet
+
+
+@pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
+def test_parts_without_a_theme_value_get_no_rule() -> None:
+    sheet = str(run("toolkit", PALETTE_HARNESS)["sheet"])
+    assert "undefined" not in sheet
+    assert ": !important" not in sheet
+    assert "{  }" not in sheet
+    assert ".toast" not in sheet
 
 
 def test_the_script_carries_no_design_value() -> None:

@@ -115,7 +115,7 @@ class FrontendAdapter:
         """Serve the frontend scripts and have the frontend load them as modules.
 
         One script copies the active theme into same-origin iframes (add-on panels, ``panel_iframe``), one adds the
-        fonts and shapes of the theme to framed apps that use the same component library, and one applies the theme
+        fonts and shapes of the theme to framed apps with the same library or own palettes, and one applies the theme
         font to page text and charts; CSS variables alone reach none of them. The URLs carry the version so a release
         is not shadowed by a cached copy.
 

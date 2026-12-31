@@ -456,6 +456,21 @@ def test_button_labels_meet_aa_at_rest_and_on_hover(name: str, mode: str, role: 
 
 @pytest.mark.parametrize("mode", ["light", "dark"])
 @pytest.mark.parametrize("name", list(THEMES))
+def test_code_stays_readable_on_the_marked_lines_of_framed_editors(name: str, mode: str) -> None:
+    """app-theme.js marks the active line and the selection of a code editor with these two fills."""
+    theme = THEMES[name]
+    line = _token(theme, mode, "ha-color-fill-neutral-normal-resting", "neutral", STOCK_FILL_STEPS[mode]["normal"][0])
+    selection = _token(
+        theme, mode, "ha-color-fill-primary-normal-hover", "primary", STOCK_FILL_STEPS[mode]["normal"][1]
+    )
+    for background, minimum in ((line, CODE_MINIMUM), (selection, GLYPH_MINIMUM)):
+        for key in CODE_TOKENS:
+            ratio = _ratio(_resolve(theme, mode, key), background)
+            assert ratio >= minimum, f"{name} {mode} {key} on {background}: {ratio:.2f}"
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("name", list(THEMES))
 def test_form_fields_are_opaque_and_their_text_and_placeholder_meet_aa(name: str, mode: str) -> None:
     """AD-062: value, label and placeholder (the frontend reads ha-color-neutral-60) reach 4.5:1 on the field."""
     theme = THEMES[name]

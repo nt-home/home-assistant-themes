@@ -253,16 +253,17 @@ For household members who move between dashboards, settings and dialogs, Page an
 
 ###### Description
 
-The Epic covers apps and pages that Home Assistant shows in a frame from the same origin. Colours reach every such page, and apps built on the component library of Home Assistant also receive fonts, shapes and the light or dark mode. Pages from another host and sandboxed frames are out of scope.
+The Epic covers apps and pages that Home Assistant shows in a frame from the same origin. Colours reach every such page. Apps built on the component library of Home Assistant, and apps with a light and a dark palette of their own, also receive fonts, shapes and the light or dark mode. The [feature requirements](./features/framed.app.palettes.feature.requirements.instructions.md) describe the second group. Pages from another host and sandboxed frames are out of scope.
 
 | ID    | Requirement                                                                                                            | Priority | Status |
 | ----- | ---------------------------------------------------------------------------------------------------------------------- | -------- | ------ |
 | PR-09 | Same-origin framed pages receive the colours of the active theme and follow changes of theme and mode.                 | Must     | Built  |
 | PR-10 | Framed apps with the Home Assistant component library also receive fonts, shapes, status colours and mode.             | Should   | Built  |
+| PR-26 | Framed apps with a light and a dark palette of their own take the colours, controls, code colours and mode of the theme. | Should   | Built  |
 
 ###### Business Outcome Hypothesis
 
-For home administrators who open apps inside Home Assistant, Framed App Theming will remove the visual break between Home Assistant and the app unlike styling rules written for single apps, our approach recognises the component library and never an app by name. The leading indicator is the number of rules written for one named app.
+For home administrators who open apps inside Home Assistant, Framed App Theming will remove the visual break between Home Assistant and the app unlike styling rules written for single apps, our approach recognises how an app is built and never an app by name. The leading indicator is the number of rules written for one named app.
 
 ##### Custom Cards and Panels
 
@@ -668,7 +669,7 @@ The appendices define the terms, list the documents and summarise the evidence b
 
 Project documents:
 
-- [Theme technical requirements](./theme.technical.requirements.instructions.md), with decision records D1 to D23.
+- [Theme technical requirements](./theme.technical.requirements.instructions.md), with decision records D1 to D24.
 - [Layer architecture requirements](./layer.architecture.requirements.instructions.md).
 - [Security architecture requirements](./security.architecture.requirements.instructions.md).
 - [Platform technical requirements](./technical.requirements.instructions.md).
