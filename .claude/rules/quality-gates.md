@@ -4,11 +4,11 @@ The keywords MUST, MUST NOT, SHOULD and MAY follow BCP 14 (RFC 2119 and RFC 8174
 
 ## Scope
 
-- These rules add detail to the gate commands listed in the project CLAUDE.md and never replace them.
+- These rules add detail to the gate commands listed in the project AGENTS.md and never replace them.
 
 ## Gate Execution
 
-- The commands in the CLAUDE.md quality gates MUST all pass with zero findings before work is declared done, and the first failing gate MUST stop the sequence.
+- The commands in the AGENTS.md quality gates MUST all pass with zero findings before work is declared done, and the first failing gate MUST stop the sequence.
 - When pyproject.toml or a CI workflow differs from a documented command, the project file MUST win and the documents MUST be updated.
 - The command pytest -m "perf or soak" --no-cov MUST be run before a release and after a change to refresh or event-loop code.
 - The six SEC-CHECK greps MUST be run before a release and after a change to credentials, logging or networking.
@@ -23,10 +23,10 @@ The keywords MUST, MUST NOT, SHOULD and MAY follow BCP 14 (RFC 2119 and RFC 8174
 
 ## Enforcement
 
-- Branch protection and the required status checks enforce merging, and the pre-commit hook of ruff check and ruff format enforces local checks.
+- Branch protection and the required status checks enforce merging once they are switched on in the repository settings, and the CI workflow runs the same checks as the local gates.
 
 ## Sources
 
-- CLAUDE.md
+- AGENTS.md
 - technical.implementation.instructions.md
 - coding.instructions.md

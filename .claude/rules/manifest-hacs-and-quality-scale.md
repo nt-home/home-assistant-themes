@@ -12,6 +12,7 @@ The keywords MUST, MUST NOT, SHOULD and MAY follow BCP 14 (RFC 2119 and RFC 8174
 
 ## Scope
 
+- Rules about a device, host, credential, key, certificate, coordinator, poll or action apply only when the product has such a part, which it does not have today (decision D23).
 - These rules apply to the contract files of the integration.
 
 ## Manifest
@@ -19,7 +20,7 @@ The keywords MUST, MUST NOT, SHOULD and MAY follow BCP 14 (RFC 2119 and RFC 8174
 - manifest.json MUST contain the keys domain, name, codeowners, config_flow, documentation, integration_type, iot_class, issue_tracker, requirements and version.
 - manifest.json keys MUST be ordered with domain, then name, then the remaining keys alphabetically, which hassfest checks.
 - manifest.json MUST NOT list in requirements a package that Home Assistant already ships, and the device library MUST be pinned exactly.
-- manifest.json MUST set iot_class to local_polling and integration_type to device unless the product requirements state otherwise.
+- manifest.json MUST set iot_class to calculated and integration_type to service (decision D8).
 - The manifest version MUST equal the release version.
 - The manifest quality_scale key MUST be added only after hassfest passes for the claimed tier.
 

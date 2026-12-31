@@ -10,6 +10,7 @@ The keywords MUST, MUST NOT, SHOULD and MAY follow BCP 14 (RFC 2119 and RFC 8174
 
 ## Scope
 
+- Rules about a device, host, credential, key, certificate, coordinator, poll or action apply only when the product has such a part, which it does not have today (decision D23).
 - These rules apply to every Python file of the integration package and to the architecture test.
 
 ## Dependency Direction

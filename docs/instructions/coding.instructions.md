@@ -1,6 +1,17 @@
 ## Overview
 
-This document sets the coding standards and low-level development instructions for the custom Home Assistant integration, a Python product intended for publication through the Home Assistant Marketplace. It follows the project requirements documents at [layer architecture requirements](../requirements/layer.architecture.requirements.instructions.md), [security architecture requirements](../requirements/security.architecture.requirements.instructions.md) and [technical requirements](../requirements/technical.requirements.instructions.md.md), and it governs how the codebase is structured, named, checked, secured, reviewed and delivered. Its scope is day-to-day development and maintenance of this integration only; product behaviour is defined by the requirements documents, and any conflict is resolved in favour of the security requirements for security matters and the more specific requirement otherwise.
+This document sets the coding standards and low-level development instructions for the custom Home Assistant integration, a Python product intended for publication through the Home Assistant Marketplace. It follows the project requirements documents at [layer architecture requirements](../requirements/layer.architecture.requirements.instructions.md), [security architecture requirements](../requirements/security.architecture.requirements.instructions.md) and [technical requirements](../requirements/technical.requirements.instructions.md), and it governs how the codebase is structured, named, checked, secured, reviewed and delivered. Its scope is day-to-day development and maintenance of this integration only; product behaviour is defined by the requirements documents, and any conflict is resolved in favour of the security requirements for security matters and the more specific requirement otherwise.
+
+**Applicability.** These instructions also cover integrations that talk to a device. This project has no device library, coordinator, polling, network access or credentials (D23 of the [theme technical requirements](../requirements/theme.technical.requirements.instructions.md)), so the rules below apply as the table states. The samples that show devices, hosts or credentials are illustrations.
+
+| Rules                                   | State in this project                                                                                                                                                                        |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI-032, CI-033                          | Not applicable, because nothing is refreshed on a schedule.                                                                                                                                  |
+| CI-062, CI-063, CI-064, CI-070          | Not applicable while the integration holds no credentials, keys or sensitive data.                                                                                                           |
+| CI-065                                  | Applies to theme files, which are treated as untrusted input by `domain/validation.py` and the catalog.                                                                                      |
+| CI-011, CI-014                          | Apply without a coordinator. The shared object is the `ThemeManager` in `entry.runtime_data`, and `ThemePack` is the immutable model.                                                        |
+| CI-071                                  | Applies to theme changes and refused changes, which are logged with the prefix `Audit:`.                                                                                                     |
+| All other rules                         | Apply in full. `pyproject.toml`, `requirements_test.txt` and `.github/workflows/ci.yml` hold the values in force.                                                                            |
 
 ## Architectural Foundation
 
@@ -68,7 +79,7 @@ The linter and the reviewer enforce CI-002 by flagging functions that grow beyon
 
 ## Key Technologies & Frameworks
 
-The stack below is the current baseline confirmed against primary sources on 2026-11-25; each item may be replaced only through a recorded decision that updates this document in the same change.
+The stack below is the current baseline confirmed against primary sources on 2026-11-25, with the Ruff and Pylint versions taken from `requirements_test.txt` on 2026-12-31; each item may be replaced only through a recorded decision that updates this document in the same change.
 
 ### Key Technologies
 
@@ -77,8 +88,8 @@ The stack below is the current baseline confirmed against primary sources on 202
 | Python                    | 3.14 or newer (host provides at least 3.14.2) | Implementation language for every module and sample                    | Technical requirements technology stack; platform project metadata |
 | Platform runtime          | Host-provided single asynchronous event loop  | Executes all integration code; blocking work must be offloaded         | Technical requirements performance targets                         |
 | Platform storage registry | Host-provided                                 | Persists configuration and encrypted credentials; no separate database | Security requirements SR-001 and SR-020                            |
-| Ruff                      | 0.17.6                                        | Formatter and primary linter                                           | Platform code style; current release on the Python package index   |
-| Pylint                    | 4.1.5                                         | Secondary linter with project-specific checks                          | Platform code style                                                |
+| Ruff                      | 0.17.7                                        | Formatter and primary linter                                           | Platform code style; current release on the Python package index   |
+| Pylint                    | 4.2.0                                         | Secondary linter with project-specific checks                          | Platform code style                                                |
 | mypy                      | 2.4.1                                         | Static type checker                                                    | Technical requirements code quality gates                          |
 | pytest                    | 9.2.0                                         | Test runner                                                            | Technical requirements testing strategy                            |
 | Hosted workflow runner    | Host-provided                                 | Continuous integration gates                                           | Technical requirements deployment strategy                         |
@@ -97,11 +108,12 @@ An item is replaced by updating its row with the new confirmed version and re-ru
 ```toml
 # Minimal project configuration showing the agreed tool integration (CI-048, CI-049, CI-050)
 [tool.ruff]
-line-length = 88
+line-length = 120
 target-version = "py314"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"]
+select = ["E", "F", "I", "UP", "B", "ASYNC", "S", "SIM", "D"]
+ignore = ["D203", "D213"]
 
 [tool.mypy]
 python_version = "3.14"
@@ -317,13 +329,13 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Lint and format check
         run: ruff check . && ruff format --check .
       - name: Type check
-        run: mypy .
+        run: mypy custom_components
       - name: Tests with coverage
-        run: pytest --cov-fail-under=90
+        run: pytest --cov-fail-under=95
 ```
 
 The workflow file above is validated as part of this document's sample checks, and branch protection makes it mandatory.
@@ -337,11 +349,11 @@ The workflow file above is validated as part of this document's sample checks, a
 ```toml
 # Linter configuration (CI-048)
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"]
-ignore = []
+select = ["E", "F", "I", "UP", "B", "ASYNC", "S", "SIM", "D"]
+ignore = ["D203", "D213"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["S101"]
+"tests/*" = ["S101", "S105", "S106", "S104", "D"]
 ```
 
 The configuration is parsed during this document's sample validation and is applied by the gate shown under Code Quality Enforcement.
@@ -349,12 +361,12 @@ The configuration is parsed during this document's sample validation and is appl
 ### Formatting Standards
 
 - CI-051 (Must): Format every file with Ruff's formatter before committing and never hand-format code. Rationale: one formatter ends style debate and keeps diffs minimal (platform code style).
-- CI-052 (Must): Use a line length of 88, four-space indentation, sorted imports and double quotes as configured below. Rationale: fixed settings make output reproducible everywhere.
+- CI-052 (Must): Use a line length of 120, four-space indentation, sorted imports and double quotes as configured below. Rationale: fixed settings make output reproducible everywhere.
 
 ```toml
 # Formatter configuration (CI-051, CI-052)
 [tool.ruff]
-line-length = 88
+line-length = 120
 target-version = "py314"
 
 [tool.ruff.format]
@@ -556,8 +568,8 @@ The obligations above are summarised from the official texts linked in Reference
 
 **Tools**
 
-- Ruff 0.17.6 release. Astral, 2026. https://pypi.org/project/ruff/
-- Pylint 4.1.5 release. Pylint developers, 2026. https://pypi.org/project/pylint/
+- Ruff 0.17.7 release. Astral, 2026. https://pypi.org/project/ruff/
+- Pylint 4.2.0 release. Pylint developers, 2026. https://pypi.org/project/pylint/
 - mypy 2.4.1 release. mypy community, 2026. https://pypi.org/project/mypy/
 - pytest 9.2.0 release. pytest developers, 2026. https://pypi.org/project/pytest/
 

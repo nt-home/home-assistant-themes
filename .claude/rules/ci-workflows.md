@@ -29,9 +29,9 @@ The keywords MUST, MUST NOT, SHOULD and MAY follow BCP 14 (RFC 2119 and RFC 8174
 
 ## Enforcement
 
-- A workflow change MUST NOT be pushed by Claude and the permission deny rule for git push enforces that, so this file only explains the intent.
+- A workflow change MUST NOT be pushed by Claude unless the user asks for it, and the permission ask rule for git push confirms that, so this file only explains the intent.
 
 ## Sources
 
 - technical.implementation.instructions.md
-- CLAUDE.md
+- AGENTS.md

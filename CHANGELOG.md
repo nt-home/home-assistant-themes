@@ -4,6 +4,30 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-12-31
+
+### Added
+
+- Added `product.requirements.instructions.md` documentation with the product vision, objectives and requirements PR-01 to PR-25, including dashboards as planned scope
+- Added notes to the layer, security, technical, coding and implementation documents that state which parts apply to this product
+- Added the build status of every theme requirement and decision record D23 to the documentation
+- Added `.claude/settings.json` configuration, which asks before a push, tag or release and blocks reading key and environment files
+- Added `*.key` to `.gitignore`
+
+### Changed
+
+- Renamed `CLAUDE.md` to `AGENTS.md` and rewrote it for this project; the agent rules refer to the new name
+- Renamed `technical.requirements.instructions.md.md` to `technical.requirements.instructions.md`
+- Updated the documented line length, tool versions, coverage gate and closed open items to match the project files
+- Bumped version to 1.10.1
+
+### Fixed
+
+- Fixed links in the theme and Apple Design documents that opened the platform requirements instead of the theme requirements
+- Fixed the glass sample of the Apple Design document, which showed outdated values for the sidebar and the dialog scrim
+- Fixed the agent rules for theme files, which never loaded for the packaged theme, and rules that contradicted the recorded design decisions
+- Fixed a reference to devices of another project in the platform technical requirements
+
 ## [1.10.0] - 2026-12-29
 
 ### Added
@@ -526,7 +550,8 @@ First stable release. A full audit of the integration found no breaking issue an
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
-[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.10.0...HEAD
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.10.1...HEAD
+[1.10.1]: https://github.com/nt-home/home-assistant-themes/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.7.0...v1.8.0

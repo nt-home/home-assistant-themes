@@ -1,7 +1,6 @@
 ---
 paths:
-  - "themes/**/*.yaml"
-  - "tokens/**/*.yaml"
+  - "custom_components/*/themes/**/*.yaml"
   - "docs/samples/**/*.yaml"
 ---
 
@@ -11,6 +10,7 @@ The keywords MUST, MUST NOT, SHOULD and MAY follow BCP 14 (RFC 2119 and RFC 8174
 
 ## Scope
 
+- A recorded deviation D-D01 to D-D16 of the Apple Design instructions overrides the rule it names.
 - These rules apply to colour, typography, shape, spacing and motion values of the Apple Design theme, and the exact values live in the Foundations section of the Apple Design instructions.
 
 ## Colour
