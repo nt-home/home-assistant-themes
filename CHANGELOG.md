@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-31
+
+### Added
+
+- Added theme variables for the least size of small text (`themes-app-caption-size`) and of code (`themes-app-code-size`) in framed apps with their own palettes
+- Added tests for the text sizes, the code size and the row height of framed apps
+- Added decision record D25 to the documentation
+
+### Changed
+
+- Changed the code in framed editors to at least 15 px, the body text size of the packaged themes; a larger size picked in the app is kept
+- Updated the `README.md` documentation with the text sizes of framed apps
+- Bumped version to 1.12.0
+
+### Fixed
+
+- Fixed small text in framed apps, such as timestamps in file lists, which was about 7 px and is now at least 12 px in the regular weight and the colour of secondary text
+- Fixed list rows of framed apps that would cut off a second line of text
+
 ## [1.11.0] - 2026-12-31
 
 ### Added
@@ -569,7 +588,8 @@ First stable release. A full audit of the integration found no breaking issue an
 - Updated `README.md` documentation
 - Updated `theme.technical.requirements.instructions.md` documentation with decision records D7 to D10
 
-[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.11.0...HEAD
+[Unreleased]: https://github.com/nt-home/home-assistant-themes/compare/v1.12.0...HEAD
+[1.12.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.10.1...v1.11.0
 [1.10.1]: https://github.com/nt-home/home-assistant-themes/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/nt-home/home-assistant-themes/compare/v1.9.0...v1.10.0
