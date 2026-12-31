@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file. The format 
 
 ## [Unreleased]
 
+### Changed
+
+- Changed the review rule in the documentation and the agent rules to a single maintainer: no second reviewer is required, and decision record D24 states the reason and the accepted risk
+
 ## [1.10.1] - 2026-12-31
 
 ### Added

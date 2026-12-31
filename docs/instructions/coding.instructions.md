@@ -318,7 +318,7 @@ The type checker confirms conformance to the protocol at call sites, and the rev
 ### Code Quality Enforcement
 
 - CI-045 (Must): Run the editor checks, the pre-commit hook and the continuous integration gate on every change, and never merge with a failing gate. Rationale: a red gate that is allowed to fail stops protecting anything.
-- CI-046 (Must): Protect the main branch so merges require a green gate and at least one approving review. Rationale: enforced process beats remembered process.
+- CI-046 (Must): Protect the main branch so merges require a green gate. Rationale: enforced process beats remembered process.
 - CI-047 (Should): Keep the gate fast enough to run on every pull request and split slow suites only when measured duration demands it. Rationale: slow gates get bypassed or ignored.
 
 ```yaml
@@ -403,7 +403,7 @@ The strict configuration under Key Frameworks & Libraries and the type checker i
 ### Code Review Standards
 
 - CI-055 (Must): Keep every pull request to one fix, one feature or one refactor so review stays thorough. Rationale: small pull requests are reviewed faster and break less (platform development workflow).
-- CI-056 (Must): Require at least one approving review from someone other than the author before merge. Rationale: independent review catches defects the author has stopped seeing.
+- CI-056 (Must): Have the maintainer review the complete diff against the checklist below before merge, and require an approving review from someone other than the author as soon as a second maintainer exists (decision D24). Rationale: independent review catches defects the author has stopped seeing, but a project with one maintainer cannot provide it.
 - CI-057 (Must): Check every change against the flat review checklist below before approving. Rationale: a shared checklist makes review consistent between reviewers.
 - CI-058 (Should): Trigger a security-focused review whenever a change touches credentials, cryptography, input validation, logging or dependencies. Rationale: those areas carry the security requirements' highest impact.
 - CI-059 (Should): Respond to review comments within two working days and keep the tone constructive and specific. Rationale: stalled reviews stall the whole pipeline.
@@ -416,9 +416,9 @@ The strict configuration under Key Frameworks & Libraries and the type checker i
 - Error paths fail closed and log without exposing internals.
 - Performance targets and unload cleanup are preserved.
 
-The checklist is part of the pull request template, and branch protection enforces the approval rule.
+The maintainer applies the checklist, and branch protection enforces the required checks.
 
-> Assumption: The team provides at least one reviewer other than the author for every change; adjust CI-056 if the team becomes a single maintainer and record the change as a decision.
+> Assumption (closed on 2026-12-31): the project has a single maintainer, so CI-056 was adjusted and decision D24 of the [theme technical requirements](../requirements/theme.technical.requirements.instructions.md) records the change.
 
 ## Security Standards
 

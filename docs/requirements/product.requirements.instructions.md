@@ -515,14 +515,14 @@ The constraints below affect several Epics or the whole product. Limits of a sin
 | Constraint                                                                               | Type           | Impact                                                       | Source                                      |
 | ---------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------ | ------------------------------------------- |
 | The product is free, MIT-licensed and has no budget.                                     | Budget         | Only free tools and services can be used                     | `LICENSE`                                   |
-| Maintenance is done by a small volunteer team.                                           | Resources      | Work is limited to small, independent changes                | Assumption PA-04                            |
+| Maintenance is done by one volunteer maintainer.                                         | Resources      | Work is limited to small, independent changes                | Decision D24                                |
 | Home Assistant releases monthly.                                                         | Timeline       | Compatibility work recurs every month                        | Theme technical requirements, Operational Considerations |
 | Only the latest version receives fixes.                                                  | Business rule  | Users must update to receive a fix                           | Theme technical requirements, D15           |
 | Support runs through the issue tracker without fixed hours.                              | Support        | Security reports are acknowledged within 7 days              | `SECURITY.md`                               |
 | No maintenance window exists, because updates are installed by the user.                 | Operations     | An update needs a restart and a reload of the browser page   | `README.md`, E08                            |
 | Dashboards use native cards only, and custom cards and layout tools stay out of scope.   | Scope          | No third-party frontend code is needed                       | Pull request 32, assumption PA-03           |
 
-> Assumption PA-04: The size of the maintainer team is not documented.
+> Assumption PA-04 (closed on 2026-12-31): the project has a single maintainer (decision D24).
 
 ### Ecosystem & System Dependencies
 
@@ -668,7 +668,7 @@ The appendices define the terms, list the documents and summarise the evidence b
 
 Project documents:
 
-- [Theme technical requirements](./theme.technical.requirements.instructions.md), with decision records D1 to D23.
+- [Theme technical requirements](./theme.technical.requirements.instructions.md), with decision records D1 to D24.
 - [Layer architecture requirements](./layer.architecture.requirements.instructions.md).
 - [Security architecture requirements](./security.architecture.requirements.instructions.md).
 - [Platform technical requirements](./technical.requirements.instructions.md).

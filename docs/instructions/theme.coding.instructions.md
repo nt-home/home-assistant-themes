@@ -615,7 +615,7 @@ The enforcement pipeline has four stages. Editor checks run ruff, mypy and yamll
 
 | ID     | Priority | Rule                                                                                                                                 | Rationale                                                     | Enforcement        |
 | ------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- | ------------------ |
-| QE-001 | Must     | The default branch is protected, requires pull requests, required status checks and one approving review and blocks force pushes.    | Protection keeps unreviewed code out of releases (TR-SEC-04). | Repository ruleset |
+| QE-001 | Must     | The default branch is protected, requires the status checks and blocks force pushes (D24).                                           | Protection keeps unreviewed code out of releases (TR-SEC-04). | Repository ruleset |
 | QE-002 | Must     | A failing required check blocks merge and is never bypassed by an administrator without a recorded reason.                           | Gates are worthless if bypassed.                              | Ruleset            |
 | QE-003 | Must     | CI uses the same commands as the local pipeline (TR-ARC-03).                                                                         | Identical commands give identical results.                    | Review             |
 | QE-004 | Must     | Workflows declare minimum `permissions`, pin actions by full commit SHA and never use `pull_request_target` with untrusted checkout. | Hardened workflows resist injection (TR-SEC-02, TR-SEC-03).   | actionlint, zizmor |
@@ -737,7 +737,7 @@ def parse_surface(raw: object) -> Surface:
 
 | ID     | Priority | Rule                                                                                                                                        | Rationale                                             | Enforcement      |
 | ------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ---------------- |
-| CR-001 | Must     | Every change is merged through a pull request approved by someone other than the author.                                                    | A second pair of eyes finds defects.                  | Ruleset          |
+| CR-001 | Must     | Every change is merged through a pull request that the maintainer reviewed (D24).                                                           | A review of the full diff finds defects.              | Ruleset          |
 | CR-002 | Should   | A pull request changes at most 400 lines of non-generated code.                                                                             | Small changes receive better reviews.                 | Review           |
 | CR-003 | Must     | A reviewer responds within 3 working days and a change that waits longer is escalated.                                                      | Slow reviews stall the project.                       | Maintainer rota  |
 | CR-004 | Must     | Changes to workflows, validator rules, the value allow-list, dependencies or release steps need review by a maintainer named in CODEOWNERS. | These changes alter the security posture (TR-SEC-02). | CODEOWNERS       |

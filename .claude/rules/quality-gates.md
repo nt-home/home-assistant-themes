@@ -19,7 +19,8 @@ The keywords MUST, MUST NOT, SHOULD and MAY follow BCP 14 (RFC 2119 and RFC 8174
 - Each pull request MUST contain exactly one fix, one feature or one refactor.
 - A change touching credentials, cryptography, validation, logging or dependencies MUST receive a security-focused review.
 - A merge MUST NOT happen while a required gate fails.
-- Branch protection MUST keep the required checks, one non-author approving review and no force pushes.
+- Branch protection MUST keep the required checks and block force pushes, and it requires no approving review while the project has a single maintainer (decision D24).
+- The maintainer MUST check every pull request against the review checklist of the coding instructions before merging it.
 
 ## Enforcement
 
