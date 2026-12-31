@@ -9,6 +9,7 @@ The documents in `docs/` define the product, and the code shows what is built.
 | Need                                                                | Read                                                                   |
 | ------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | Product scope, objectives and requirements (PR)                     | `docs/requirements/product.requirements.instructions.md`               |
+| Requirements of single features                                     | `docs/requirements/features/`                                          |
 | Theme requirements (TR), decision records (D) and build status      | `docs/requirements/theme.technical.requirements.instructions.md`       |
 | Theme YAML rules (TH) and value safety                              | `docs/instructions/theme.coding.instructions.md`                       |
 | Visual design values (AD) and deviations (D-D)                      | `docs/instructions/apple-design.instructions.md`                       |
